@@ -1,0 +1,186 @@
+plugins {
+    id 'idea'
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev.legacyforge'
+    id 'org.jetbrains.kotlin.jvm'
+}
+
+rootProject.tasks.named('wrapper', Wrapper).configure {
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = "${minecraft_version}-${mod_loader}-${mod_version}"
+group = "${mod_group_id}"
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+evaluationDependsOn(':GenesisLib')
+
+legacyForge {
+    version = project.minecraft_version + '-' + project.forge_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        client {
+            client()
+            programArguments.addAll("--username", "Dev")
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        server {
+            server()
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            gameDirectory = file('build/game-test-run')
+            systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+            systemProperty 'ias.skipDisableScanning', 'true'
+            programArguments.addAll '--mod', project.mod_id, '--all',
+                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'java.io.tmpdir', 'E:/GenesisDeps/tmp'
+            if (name == 'client') {
+                ideName = 'Genesis - 客户端调试'
+            } else {
+                disableIdeRun()
+            }
+            systemProperty 'forge.logging.console.level', 'info'
+            systemProperty 'mixin.verbose', 'false'
+            systemProperty 'mixin.export', 'false'
+            systemProperty 'mixin.dumpTargetOnFailure', 'true'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        genesis_api {
+            sourceSet(project(':GenesisLib').sourceSets.main)
+        }
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+// Only the protection runtime is optional. The HUD is always Java.
+ext.protectionBuildInput = providers.gradleProperty('protectionBuildInput')
+        .map { !it.equalsIgnoreCase('false') }
+        .orElse(false)
+if (protectionBuildInput.get()) {
+    sourceSets.main.java.srcDir 'gradle/protection/src/main/java'
+    sourceSets.main.resources.srcDir 'gradle/protection/src/main/resources'
+}
+def editionInputName = "pureJava-${protectionBuildInput.get() ? 'protected' : 'plain'}"
+def spellHudResourceOutput = "resources/${editionInputName}"
+sourceSets.main.java.destinationDirectory.set(layout.buildDirectory.dir("classes/java/${editionInputName}"))
+sourceSets.main.output.resourcesDir = layout.buildDirectory.dir(spellHudResourceOutput).get().asFile
+
+sourceSets.main.resources.srcDir 'src/generated/resources'
+tasks.named('jar', Jar) {
+    archiveClassifier.set(protectionBuildInput.get() ? 'pure-java-protection-input' : 'pure-java')
+}
+
+apply from: 'gradle/dependencies.gradle'
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+}
+
+jar {
+    // Forge treats a top-level transformation service JAR as a service, not a normal mod.
+    // Only the explicitly marked architecture probe currently supplies this declaration.
+    exclude 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+    manifest.attributes([
+            "FMLModType"  : "MOD",
+            "MixinConfigs": "${mod_id}.mixins.json"
+    ])
+}
+
+tasks.withType(ProcessResources).configureEach {
+    filteringCharset = 'UTF-8'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            forge_version          : forge_version,
+            forge_version_range    : forge_version_range,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_credits            : mod_credits,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = "UTF-8"
+    options.compilerArgs += [
+            "-AoutRefMapFile=${buildDir}/${spellHudResourceOutput}/${mod_id}.refmap.json",
+            "-AdefaultObfuscationEnv=searge",
+            "-Xlint:-deprecation",
+            "-Xlint:-removal"
+    ]
+}
+
+tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+    kotlinOptions.freeCompilerArgs += ['-java-parameters']
+    kotlinOptions.jvmTarget = '17'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            artifact jar
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/mcmodsrepo"
+        }
+    }
+}
+
+kotlin {
+    jvmToolchain(17)
+}
+
+apply from: 'gradle/protection.gradle'
+apply from: 'gradle/distribution.gradle'
+
+idea.module {
+    excludeDirs += files('.gradle', 'build', 'run', 'buildSrc/build', 'buildSrc/.gradle').files
+}

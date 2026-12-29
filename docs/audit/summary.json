@@ -1,0 +1,265 @@
+{
+  "revisions": {
+    "old": {
+      "repository": "old",
+      "commit": "2ab80e83361d7adceb6a9d9949b16dd6a27b088b"
+    },
+    "main": {
+      "directory": "neo/src",
+      "upstreamBase": "24676fa951b9ab271c0315f4b26010df5a0e2132"
+    },
+    "lib": {
+      "directory": "neo/src-lib",
+      "upstreamBase": "b4ad3d25a1d614f7619fad6ec033e3bfc8c9ee3d"
+    }
+  },
+  "sources": {
+    "old": 435,
+    "main": 316,
+    "lib": 113
+  },
+  "unmatchedSources": 275,
+  "spells": {
+    "old": 34,
+    "new": 22,
+    "missing": [
+      {
+        "cls": "WarpedBloodBurstSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/chaos/WarpedBloodBurstSpell.java",
+        "id": "warped_blood_burst",
+        "school": "chaos",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "FateWedgeSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/FateWedgeSpell.java",
+        "id": "fate_wedge",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "PerfectEvasionSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/PerfectEvasionSpell.java",
+        "id": "perfect_evasion",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "AbsoluteEqualitySpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/AbsoluteEqualitySpell.java",
+        "id": "absolute_equality",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "MyriadArrowsSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/MyriadArrowsSpell.java",
+        "id": "myriad_arrows",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "LifeAndDeathRealmSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/LifeAndDeathRealmSpell.java",
+        "id": "life_and_death_realm",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "StellarSoulControlSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/StellarSoulControlSpell.java",
+        "id": "stellar_soul_control",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "UnlimitedBladeWorksSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/UnlimitedBladeWorksSpell.java",
+        "id": "unlimited_blade_works",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "UnparalleledSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/UnparalleledSpell.java",
+        "id": "unparalleled",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "GlazedFlowerRainSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/GlazedFlowerRainSpell.java",
+        "id": "glazed_flower_rain",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "DeadStarDecreeSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/DeadStarDecreeSpell.java",
+        "id": "dead_star_decree",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "SummonPigSwarmSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/SummonPigSwarmSpell.java",
+        "id": "summon_pig_swarm",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "FinalWhisper",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/FinalWhisper.java",
+        "id": "final_whisper",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "NyanCatJetSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/NyanCatJetSpell.java",
+        "id": "nyan_cat_jet",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      },
+      {
+        "cls": "UltimateWhisperSpell",
+        "file": "old/src/main/java/miku/united_as_one/genesis/contents/spell/celestial_source/UltimateWhisperSpell.java",
+        "id": "ultimate_whisper",
+        "school": "celestial_source",
+        "status": "not-registered-in-new"
+      }
+    ],
+    "added": [
+      {
+        "cls": "MeteorSpell",
+        "file": "neo/src/main/java/miku/united_as_one/genesis/content/spell/celestial_source/MeteorSpell.java",
+        "id": "meteor",
+        "school": "celestial_source"
+      },
+      {
+        "cls": "ShatterFistSpell",
+        "file": "neo/src/main/java/miku/united_as_one/genesis/content/spell/chaos/ShatterFistSpell.java",
+        "id": "shatter_fist",
+        "school": "chaos"
+      },
+      {
+        "cls": "SilentAbyssalRealmSpell",
+        "file": "neo/src/main/java/miku/united_as_one/genesis/content/spell/eldritch/SilentAbyssalRealmSpell.java",
+        "id": "silent_abyssal_realm",
+        "school": "eldritch"
+      }
+    ]
+  },
+  "registries": {
+    "items": {
+      "old": 117,
+      "new": 113,
+      "missing": [
+        "arcane_cauldron",
+        "arcane_workbench",
+        "avaritia_infinity_sword",
+        "blood_boss_dagger",
+        "celestial_source_block",
+        "chaos_portal_frame",
+        "infinity_sword",
+        "violet_fragments"
+      ],
+      "added": [
+        "innate_ink",
+        "laevatain",
+        "stellar_dust",
+        "violet_galaxy_fragment"
+      ],
+      "oldFile": "old/src/main/java/miku/united_as_one/genesis/registries/item/ItemRegistry.java",
+      "newFile": "neo/src/main/java/miku/united_as_one/genesis/registries/ItemRegistry.java"
+    },
+    "blocks": {
+      "old": 34,
+      "new": 35,
+      "missing": [
+        "colorful_fruits_bush",
+        "crystal_fruit_bush",
+        "end_arcane_crystal_ore",
+        "nether_arcane_crystal_ore",
+        "phantom_plum_bush",
+        "quietness_sapling",
+        "sway_sapling"
+      ],
+      "added": [
+        "divine_metal_ore",
+        "source_bricks",
+        "source_crystal_block",
+        "source_log",
+        "source_sand",
+        "source_sapling",
+        "source_stone",
+        "violet_galaxy_ore"
+      ],
+      "oldFile": "old/src/main/java/miku/united_as_one/genesis/registries/block/BlockRegistry.java",
+      "newFile": "neo/src/main/java/miku/united_as_one/genesis/registries/BlockRegistry.java"
+    },
+    "effects": {
+      "old": 15,
+      "new": 8,
+      "missing": [
+        "blood_war",
+        "fate_wedge",
+        "glazed_flower_rain",
+        "life_and_death_realm",
+        "perfect_evasion",
+        "stellar_soul_control",
+        "unparalleled"
+      ],
+      "added": [],
+      "oldFile": "old/src/main/java/miku/united_as_one/genesis/registries/effect/EffectRegistry.java",
+      "newFile": "neo/src/main/java/miku/united_as_one/genesis/registries/EffectRegistry.java"
+    },
+    "entities": {
+      "old": 25,
+      "new": 15,
+      "missing": [
+        "blood_boss",
+        "blood_tentacle",
+        "box_entity",
+        "custom_arrow",
+        "dead_star_decree_comet",
+        "dead_star_decree_large_comet",
+        "gungnir_chain_lightning",
+        "gungnir_dagger",
+        "hammer_mob",
+        "lighting_bolt",
+        "magic_circle",
+        "nyan_cat",
+        "special_arrow",
+        "sword_entity",
+        "throw_blood_and_wounds",
+        "tremor_aoe_entity",
+        "ultimate_whisper_arrow",
+        "warden_spellcaster"
+      ],
+      "added": [
+        "melee_damage_text",
+        "melee_proj_base",
+        "meteor_projectile",
+        "meteor_shockwave",
+        "meteor_star",
+        "mithril_impact_ring",
+        "mithril_melee_slash",
+        "protected_zombie_dummy"
+      ],
+      "oldFile": "old/src/main/java/miku/united_as_one/genesis/registries/entity/EntityRegistry.java",
+      "newFile": "neo/src/main/java/miku/united_as_one/genesis/registries/EntityRegistry.java"
+    }
+  },
+  "resources": {
+    "old": 1490,
+    "new": 1607,
+    "missingPaths": 340
+  },
+  "limitations": [
+    "Source matching uses normalized file names, not semantic equivalence.",
+    "Registry inventory covers literal factory calls only; generated variants and aliases need manual review.",
+    "Resource comparison normalizes namespace directories; absent paths can be intentional replacements.",
+    "A matching spell path does not establish old-save compatibility after the mod ID change."
+  ]
+}

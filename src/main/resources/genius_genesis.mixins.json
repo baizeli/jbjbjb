@@ -1,0 +1,60 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "miku.united_as_one.genesis.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "genius_genesis.refmap.json",
+  "mixins": [
+    "ironsspellbooks.gui.arcane_anvil.ArcaneAnvilMenuMixin",
+    "ironsspellbooks.gui.scroll_forge.ScrollForgeMenuInnateMixin",
+    "ironsspellbooks.api.spells.SpellRarityMixin",
+    "ironsspellbooks.item.InkItemMixin",
+    "ironsspellbooks.jei.ScrollForgeRecipeMakerMixin",
+    "ironsspellbooks.spells.ender.MixinComet",
+    "ironsspellbooks.spells.ender.MixinStarfallSpell",
+    "ironsspellbooks.spells.fire.MixinFireBomb",
+    "ironsspellbooks.spells.fire.MixinFlamingStrikeSpell",
+    "ironsspellbooks.spells.fire.MixinMagmaBombSpell",
+    "ironsspellbooks.spells.fire.MixinScorchSpell",
+    "ironsspellbooks.spells.holy.MixinHealingCircleSpell",
+    "ironsspellbooks.spells.holy.MixinWispEntity",
+    "ironsspellbooks.spells.holy.MixinWispSpell",
+    "ironsspellbooks.spells.ice.MixinIceBlockProjectile",
+    "ironsspellbooks.spells.ice.MixinIceBlockSpell",
+    "ironsspellbooks.spells.ice.MixinIcicleProjectile",
+    "ironsspellbooks.spells.ice.MixinIcicleSpell",
+    "ironsspellbooks.spells.lightning.MixinThunderstormEffect",
+    "ironsspellbooks.spells.nature.MixinAcidOrbSpell",
+    "ironsspellbooks.spells.nature.MixinPoisonArrow",
+    "ironsspellbooks.spells.nature.MixinPoisonArrowSpell",
+    "ironsspellbooks.spells.nature.MixinPoisonSplash",
+    "minecraft.ChatFormattingMixin",
+    "minecraft.world.entity.LivingEntityMixin",
+    "minecraft.world.item.ItemStackMixin"
+  ],
+  "client": [
+    "minecraft.client.renderer.GameRendererMixin",
+    "minecraft.client.renderer.entity.ItemRendererMixin",
+    "client.ItemInHandLayerMixin",
+    "client.PlayerModelMixin",
+    "minecraft.client.renderer.LevelRendererMixin",
+    "ironsspellbooks.gui.SpellBarOverlayMixin",
+    "ironsspellbooks.gui.SpellScrollSelectionMixin",
+    "ironsspellbooks.gui.SpellWheelSelectionMixin",
+    "ironsspellbooks.gui.ClientCastingStateMixin",
+    "minecraft.client.gui.font.BakedGlyphAccessor",
+    "minecraft.client.gui.FontAccessor",
+    "minecraft.client.gui.FontMixin",
+    "minecraft.network.chat.TextColorAccessor",
+    "minecraft.client.particle.ParticleEngineAccessor"
+  ],
+  "server": [
+    "minecraft.world.effect.MobEffectMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

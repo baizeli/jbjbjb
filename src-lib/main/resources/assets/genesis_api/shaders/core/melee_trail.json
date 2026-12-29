@@ -1,0 +1,39 @@
+﻿{
+  "blend": {
+    "func": "add",
+    "srcrgb": "srcalpha",
+    "dstrgb": "1-srcalpha"
+  },
+  "vertex": "genesis_api:melee_trail",
+  "fragment": "genesis_api:melee_trail",
+  "attributes": [
+    "Position",
+    "Color",
+    "UV0"
+  ],
+  "samplers": [
+    { "name": "Sampler0" },
+    { "name": "Texture0" },
+    { "name": "Texture1" },
+    { "name": "Texture2" },
+    { "name": "WarpTexture0" },
+    { "name": "ColorTexture0" },
+    { "name": "MainTarget0" },
+    { "name": "BloomTexture0" },
+    { "name": "StarTexture0" }
+  ],
+  "uniforms": [
+    { "name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [ 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0 ] },
+    { "name": "screenSize", "type": "float", "count": 2, "values": [ 1980.0, 1080.0 ] },
+    { "name": "time", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "speed", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "brightness", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "starUV", "type": "matrix2x2", "count": 40, "values": [ 0.0 ] },
+    { "name": "useType", "type": "int", "count": 1, "values": [ 0 ] },
+    { "name": "warpType", "type": "int", "count": 1, "values": [ 0 ] },
+    { "name": "yaw", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "pitch", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "cosmicScale", "type": "float", "count": 1, "values": [ 1.0 ] }
+  ]
+}

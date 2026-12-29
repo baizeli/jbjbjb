@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "miku.united_as_one.core.mixin",
+  "compatibilityLevel": "JAVA_17",
+  "refmap": "genius_genesis.refmap.json",
+  "client": ["ProtectedResourceMixin", "ProtectedClientProbeMixin"],
+  "injectors": {"defaultRequire": 1}
+}

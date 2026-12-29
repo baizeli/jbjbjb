@@ -1,0 +1,74 @@
+plugins {
+    id 'idea'
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev.legacyforge'
+}
+layout.buildDirectory.set(rootProject.layout.buildDirectory.dir('lib'))
+rootProject.properties.findAll { k, v -> k.startsWith('lib_mod_') }.each { k, v ->
+    project.ext.set(k.substring(4), v)
+}
+sourceSets.main.java.setSrcDirs(['main/java'])
+sourceSets.main.resources.setSrcDirs(['main/resources'])
+group = mod_group_id
+version = mod_version
+base { archivesName = mod_id }
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+legacyForge {
+    version = "${minecraft_version}-${forge_version}"
+    accessTransformers = project.files('main/resources/META-INF/accesstransformer.cfg')
+    mods { genesis_api { sourceSet sourceSets.main } }
+}
+sourceSets.main.resources.srcDir 'generated/resources'
+repositories {
+    maven { url uri('E:/GenesisDeps/maven-cache') }
+    exclusiveContent {
+        forRepositories(maven { url uri('E:/GenesisDeps/maven-cache') },
+                maven { url 'https://cursemaven.com' })
+        filter { includeGroup 'curse.maven' }
+    }
+    mavenCentral()
+    flatDir { dirs '../gradle/libs' }
+}
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    compileOnly files("../gradle/libs/l2library-${l2library_version}-slim.jar", '../gradle/libs/l2serial-1.2.2.jar')
+    modCompileOnly 'curse.maven:curios-309927:6418456'
+    modCompileOnly 'curse.maven:oculus-581495:6020952'
+}
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
+    config "${mod_id}.core.mixins.json"
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-AdefaultObfuscationEnv=searge']
+}
+tasks.named('processResources', ProcessResources) {
+    filteringCharset = 'UTF-8'
+    def values = ['minecraft_version','minecraft_version_range','forge_version','forge_version_range',
+                  'loader_version_range','mod_id','mod_name','mod_license','mod_version','mod_authors','mod_description']
+            .collectEntries { [(it): project.property(it)] }
+    inputs.properties values
+    filesMatching(['META-INF/mods.toml','pack.mcmeta']) { expand values + [project: project] }
+}
+tasks.named('jar', Jar) {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.attributes('FMLModType': 'MOD',
+            'MixinConfigs': "${mod_id}.mixins.json,${mod_id}.core.mixins.json")
+}
+// Named classes for sibling compilation; SRG classes for the nested production jar.
+configurations {
+    namedElements { canBeConsumed = true; canBeResolved = false }
+    productionElements { canBeConsumed = true; canBeResolved = false }
+}
+artifacts {
+    namedElements tasks.named('jar')
+    productionElements(tasks.named('reobfJar').flatMap { it.archiveFile }) {
+        builtBy tasks.named('reobfJar')
+    }
+}
+publishing {
+    publications { mavenJava(MavenPublication) { from components.java } }
+}

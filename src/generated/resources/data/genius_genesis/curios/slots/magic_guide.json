@@ -1,0 +1,11 @@
+{
+  "add_cosmetic": false,
+  "conditions": [],
+  "icon": "curios:slot/magic_guide_slot",
+  "operation": "SET",
+  "order": 201,
+  "render_toggle": true,
+  "replace": false,
+  "size": 2,
+  "use_native_gui": true
+}

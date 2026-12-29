@@ -1,0 +1,108 @@
+repositories {
+    maven { url uri('E:/GenesisDeps/maven-cache') }
+    mavenCentral()
+    exclusiveContent {
+        forRepositories(maven { url uri('E:/GenesisDeps/maven-cache') },
+                maven { url 'https://cursemaven.com' })
+        filter {
+            includeGroup "curse.maven"
+        }
+    }
+    maven { url 'https://maven.blamejared.com' }
+    flatDir {
+        dir 'gradle/libs'
+    }
+    maven {
+        url "https://maven.architectury.dev/"
+    }
+    maven {
+        url "https://maven.latvian.dev/releases"
+    }
+    maven {
+        name = "Flemmli97"
+        url = "https://maven.blazing-coop.net/releases"
+    }
+    maven {
+        url "https://maven.tterrag.com/"
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+configurations.configureEach {
+    resolutionStrategy.force(
+            'org.apache.logging.log4j:log4j-api:2.19.0',
+            'org.apache.logging.log4j:log4j-core:2.19.0',
+            'org.slf4j:slf4j-api:2.0.0',
+            'org.slf4j:slf4j-simple:1.7.30',
+            'cpw.mods:modlauncher:10.0.10',
+            'net.minecraftforge:srgutils:0.4.11'
+    )
+}
+
+obfuscation {
+    createRemappingConfiguration(configurations.localRuntime)
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+    implementation project(path: ':GenesisLib', configuration: 'namedElements')
+
+    if (jarJar.toBoolean()) {
+        jarJar project(':GenesisLib')
+        jarJar(modImplementation "com.tterrag.registrate:Registrate:${registrate_version}")
+
+        modImplementation(jarJar("local.libs:l2library:${l2library_version}-slim"))
+        modImplementation(jarJar("local.libs:l2serial:1.2.2"))
+        modImplementation(jarJar("local.libs:l2tabs:0.3.3"))
+    }
+
+    modImplementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.3"))
+
+    modImplementation "curse.maven:cloth-config-348521:10271108"
+    // Required at runtime as a separate mod. Embedding the production-obfuscated
+    // artifact breaks the named userdev acceptance run before our mod can load.
+    modImplementation("com.github.glitchfiend:TerraBlender-forge:1.20.1-3.0.1.10") {
+        transitive = false
+    }
+    modImplementation "curse.maven:attributefix-280510:7612291"
+    modImplementation "curse.maven:suixingxiugai-1349188:7147760"
+
+    modImplementation "curse.maven:jei-238222:9882487"
+    modRuntimeOnly "net.mezzdev.config:mezz_config-1.20.1-forge:0.7.1"
+    modRuntimeOnly "net.mezzdev.config:mezz_config_gui-1.20.1-forge:mc1.20.1-0.7.2"
+    modImplementation "curse.maven:patchouli-306770:7731017"
+
+    modImplementation "curse.maven:caelus-308989:5281700"
+    modImplementation "curse.maven:geckolib-388172:9842853"
+    modImplementation "curse.maven:curios-309927:6418456"
+    modImplementation "curse.maven:irons-spells-n-spellbooks-855414:10427296"
+    modImplementation "curse.maven:irons-lib-1492763:10346675"
+    modCompileOnly "curse.maven:embeddium-908741:5681725"
+    clientAdditionalRuntimeClasspath "curse.maven:embeddium-908741:5681725"
+    modCompileOnly "curse.maven:oculus-581495:6020952"
+    clientAdditionalRuntimeClasspath "curse.maven:oculus-581495:6020952"
+    modCompileOnly "curse.maven:better-brightness-slider-685037:4656287"
+    clientAdditionalRuntimeClasspath "curse.maven:better-brightness-slider-685037:4656287"
+    modImplementation "curse.maven:jade-324717:10373603"
+    modCompileOnly "curse.maven:freecam-by-zergatul-618947:5402097"
+    clientAdditionalRuntimeClasspath "curse.maven:freecam-by-zergatul-618947:5402097"
+    modImplementation "curse.maven:playeranimator-658587:4587214"
+    modImplementation "curse.maven:mmmmmmmmmmmm-225738:6860192"
+    modImplementation "curse.maven:selene-499980:10608809"
+
+    modImplementation "dev.architectury:architectury-forge:${architectury_version}"
+    modImplementation "dev.latvian.mods:rhino-forge:${rhino_version}"
+    modImplementation "dev.latvian.mods:kubejs-forge:${kubejs_version}"
+    modImplementation "io.github.flemmli97:mobbattle:${minecraft_version}-2.5.3-${mod_loader}"
+
+    clientAdditionalRuntimeClasspath "curse.maven:in-game-account-switcher-232676:5457030"
+    clientAdditionalRuntimeClasspath "curse.maven:lan-server-properties-387365:4776657"
+    clientAdditionalRuntimeClasspath "curse.maven:nbtedit-reborn-678133:5984630"
+
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8"
+}

@@ -1,0 +1,361 @@
+import java.time.Duration
+
+// Protection is Native-only. The four-class probe must establish Forge/Mixin ordering first.
+tasks.register('compileProtectionDiscoveryProbe', JavaCompile) {
+    source = files('gradle/scripts/tests/ForgeDiscoveryProbe.java')
+    classpath = configurations.runtimeClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('protection/discovery-classes'))
+    options.release = 17
+    options.compilerArgs = ['-proc:none']
+}
+
+tasks.register('verifyProtectionDiscovery', JavaExec) {
+    group = 'verification'
+    description = 'Checks that the single probe JAR is discovered both as a service and a Forge mod.'
+    dependsOn tasks.named('compileProtectionDiscoveryProbe'), tasks.named('protectedProbeJar')
+    classpath = files(layout.buildDirectory.dir('protection/discovery-classes')) + configurations.runtimeClasspath
+    mainClass.set('ForgeDiscoveryProbe')
+    workingDir(layout.buildDirectory.dir('protection/discovery-run').get().asFile)
+    doFirst { workingDir.mkdirs() }
+    jvmArgs '--add-exports=java.base/sun.security.util=ALL-UNNAMED',
+            '--add-opens=java.base/java.lang.invoke=ALL-UNNAMED',
+            '--add-opens=java.base/java.util.jar=ALL-UNNAMED'
+    args layout.buildDirectory.file("libs/${mod_id}-${version}-protected-probe.jar").get().asFile.absolutePath,
+            layout.buildDirectory.dir('reports/protection').get().asFile.absolutePath
+}
+
+def protectionReobfArchive = layout.buildDirectory.file('protection/reobf-input.jar')
+def protectionSigningKeyPath = providers.gradleProperty('protectionSigningKey')
+        .orElse('E:/GenesisDeps/signing/release-signing-key.pk8')
+tasks.withType(miku.united_as_one.build.protection.ProtectedProbeJarTask).configureEach {
+    edition.set("pure-java-protected")
+    signingKey.set(layout.file(protectionSigningKeyPath.map { file(it) }))
+}
+def manualVmpRoot = layout.buildDirectory.dir('protection/manual-vmp')
+tasks.register('prepareProtectedVmpInput', miku.united_as_one.build.protection.PrepareManualVmpTask) {
+    group = 'protection'
+    description = 'Freezes an existing protected release and creates a one-use manual VMProtect session.'
+    archive.set(layout.file(providers.gradleProperty('vmpArchive').map { file(it) }))
+    sessionsDirectory.set(manualVmpRoot)
+    allowProbe.set(providers.gradleProperty('vmpAllowProbe').map { it.toBoolean() }.orElse(false))
+}
+def selectedVmpSession = providers.gradleProperty('vmpSession').map { value ->
+    def direct = file(value)
+    if (direct.isDirectory()) return direct
+    def byId = manualVmpRoot.get().dir(value).asFile
+    def matches = byId.isDirectory() ? byId.listFiles().findAll { new File(it, 'request.properties').isFile() } : []
+    if (matches.size() != 1) throw new GradleException('vmpSession must be a session path or a BuildId with exactly one prepared edition')
+    matches[0]
+}
+tasks.register('finalizeProtectedVmpJar', miku.united_as_one.build.protection.FinalizeManualVmpTask) {
+    group = 'protection'
+    description = 'Validates manual VMProtect outputs, re-signs the inventory, and emits the final protected JAR.'
+    sessionDirectory.set(layout.dir(selectedVmpSession))
+
+    signingKey.set(layout.file(protectionSigningKeyPath.map { file(it) }))
+    outputJar.set(layout.file(selectedVmpSession.map { session ->
+        def request = new Properties(); new File(session, 'request.properties').withInputStream { request.load(it) }
+        file("build/libs/${mod_id}-${version}-${request.getProperty('edition')}.jar")
+    }))
+}
+def snapshotProtectionReobfInput = tasks.register('snapshotProtectionReobfInput', Copy) {
+    group = 'protection'
+    description = 'Snapshots the completed reobf output so protection never reads the earlier named jar state.'
+    dependsOn tasks.named('reobfJar')
+    from(tasks.named('reobfJar').flatMap { it.archiveFile })
+    into(layout.buildDirectory.dir('protection'))
+    rename { 'reobf-input.jar' }
+}
+
+tasks.register('protectedProbeJar', miku.united_as_one.build.protection.ProtectedProbeJarTask) {
+    group = 'protection'
+    description = 'Builds a host-only Native four-class compatibility probe (not a release).'
+    dependsOn snapshotProtectionReobfInput
+    sourceJar.set(protectionReobfArchive)
+    outputJar.set(layout.buildDirectory.file("libs/${mod_id}-${version}-protected-probe.jar"))
+    reportFile.set(layout.buildDirectory.file('reports/protection/probe.properties'))
+    modId.set(project.mod_id.toString())
+    modVersion.set(project.mod_version.toString())
+    protectedNames.set([
+            'miku/united_as_one/genesis/Genesis',
+            'miku/united_as_one/genesis/effect/spell/chaos/WarpedBarrierEffect',
+            'miku/united_as_one/genesis/mixin/ironsspellbooks/api/spells/SpellRarityMixin',
+            'miku/united_as_one/genesis/client/spellhud/SpellCardAnimationState'
+    ] as Set)
+}
+
+// A named-bytecode probe for userdev; it never uses the main source set as a loaded mod.
+sourceSets.create('protectedLaunch')
+configurations.protectedLaunchRuntimeClasspath.extendsFrom(configurations.runtimeClasspath)
+tasks.register('protectionNamedInput', Jar) {
+    dependsOn tasks.named('classes')
+    from(sourceSets.main.output)
+    exclude 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'
+    archiveFileName.set('named-input.jar')
+    destinationDirectory.set(layout.buildDirectory.dir('protection'))
+    manifest.attributes('FMLModType': 'MOD', 'MixinConfigs': project.mod_id.toString() + '.mixins.json')
+}
+tasks.register('protectedNamedProbeJar', miku.united_as_one.build.protection.ProtectedProbeJarTask) {
+    group = 'protection'
+    dependsOn tasks.named('protectionNamedInput')
+    sourceJar.set(tasks.named('protectionNamedInput', Jar).flatMap { it.archiveFile })
+    outputJar.set(layout.buildDirectory.file('protection/genius_genesis-named-protected-probe.jar'))
+    reportFile.set(layout.buildDirectory.file('reports/protection/named-probe.properties'))
+    modId.set(project.mod_id.toString())
+    modVersion.set(project.mod_version.toString())
+    protectedNames.set(tasks.named('protectedProbeJar').flatMap { it.protectedNames })
+    protectAll.set(providers.gradleProperty('protectionFullProbe').map { it.toBoolean() }.orElse(false))
+    encryptTextures.set(providers.gradleProperty('protectionFullProbe').map { it.toBoolean() }.orElse(false))
+}
+def protectionRuntimeMods = providers.provider {
+    def metadataFile = layout.buildDirectory.file('generated/jarJar/META-INF/jarjar/metadata.json').get().asFile
+    def embeddedArtifacts = metadataFile.isFile()
+            ? (new groovy.json.JsonSlurper().parse(metadataFile).jars
+                    .collect { it.identifier.artifact.toString().toLowerCase(Locale.ROOT) } as Set)
+            : [] as Set
+    configurations.runtimeClasspath.files.findAll { candidate ->
+        if (!candidate.isFile() || !candidate.name.endsWith('.jar') || candidate.name.startsWith('forge-')) return false
+        def lowerName = candidate.name.toLowerCase(Locale.ROOT)
+        // KubeJS is a development-only integration in this project and is not a
+        // declared Genesis runtime dependency. Its userdev access transformer is
+        // incompatible with this flattened external-mod probe.
+        if (lowerName.startsWith('kubejs-forge-')) return false
+        // A named userdev launch cannot consume production-obfuscated nested JARs.
+        // Stage every release JarJar dependency from runtimeClasspath instead;
+        // ModDev resolves these files through its named/remapped artifact transforms.
+        if (embeddedArtifacts.any { lowerName == it + '.jar' || lowerName.startsWith(it + '-') }) return true
+        try (def archive = new java.util.zip.ZipFile(candidate)) {
+            return archive.getEntry('META-INF/mods.toml') != null
+        } catch (java.util.zip.ZipException ignored) {
+            return false
+        }
+    }
+}
+tasks.register('stageProtectedProbeServer', Sync) {
+    dependsOn tasks.named('protectedNamedProbeJar'), tasks.named('jarJar')
+    from(tasks.named('protectedNamedProbeJar').flatMap { it.outputJar })
+    from(protectionRuntimeMods)
+    into(layout.buildDirectory.dir('protection/forge-flat-server/mods'))
+    doLast {
+        // Reuse this project's already accepted EULA only; never auto-accept it.
+        def acceptedEula = file('run/eula.txt')
+        if (acceptedEula.isFile() && acceptedEula.readLines().any { it.trim() == 'eula=true' }) {
+            project.copy {
+                from(acceptedEula)
+                into(layout.buildDirectory.dir('protection/forge-flat-server'))
+            }
+        }
+    }
+}
+legacyForge.runs {
+    protectedProbeServer {
+        server()
+        loadedMods.set([])
+        sourceSet.set(sourceSets.protectedLaunch)
+        gameDirectory.set(layout.buildDirectory.dir('protection/forge-flat-server'))
+        taskBefore(tasks.named('stageProtectedProbeServer'))
+        systemProperty 'mixin.debug.export', 'false'
+        systemProperty 'mixin.dumpTargetOnFailure', 'false'
+        systemProperty 'genius.protection.probe', 'true'
+        programArgument 'nogui'
+    }
+}
+tasks.named('runProtectedProbeServer') {
+    timeout = Duration.ofSeconds(120)
+    standardInput = System.in
+}
+
+// Independent protection tests: unrelated spell-HUD test source sets do not block this suite.
+sourceSets.create('protectionTest') {
+    java.srcDir 'gradle/protection/src/test/java'
+    java.srcDir 'gradle/protection/src/main/java'
+    java.include 'miku/united_as_one/core/protection/**'
+    compileClasspath += sourceSets.main.output
+    runtimeClasspath += sourceSets.main.output
+}
+dependencies {
+    protectionTestImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    protectionTestRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    protectionTestRuntimeOnly 'org.junit.platform:junit-platform-console:1.11.4'
+    protectionTestImplementation 'org.ow2.asm:asm:9.7.1'
+    protectionTestImplementation 'org.ow2.asm:asm-tree:9.7.1'
+    protectionTestImplementation 'org.ow2.asm:asm-commons:9.7.1'
+    protectionTestImplementation 'cpw.mods:modlauncher:10.0.10'
+    protectionTestRuntimeOnly 'cpw.mods:securejarhandler:2.1.10'
+}
+tasks.register('protectionTest', JavaExec) {
+    group = 'verification'
+    description = 'Runs the isolated protection JUnit suite without the game test-worker classloader.'
+    dependsOn tasks.named('protectionTestClasses'), tasks.named('classes')
+    classpath = files(sourceSets.protectionTest.output, sourceSets.main.output) +
+            configurations.protectionTestRuntimeClasspath
+    mainClass.set('org.junit.platform.console.ConsoleLauncher')
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) })
+    args 'execute', '--select-package=miku.united_as_one.core.protection', '--fail-if-no-tests',
+            '--disable-banner', '--details=summary',
+            '--reports-dir=' + layout.buildDirectory.dir('test-results/protectionTestConsole').get().asFile.absolutePath
+}
+
+tasks.register('protectedJar') { dependsOn 'protectedPureJavaJar' }
+tasks.register('protectedPureJavaJar', miku.united_as_one.build.protection.ProtectedJarTask) {
+    group = 'protection'
+    description = 'Internal release task for the pure-Java UI with Native GGC protection.'
+    dependsOn snapshotProtectionReobfInput
+    sourceJar.set(protectionReobfArchive)
+    modId.set(project.mod_id.toString()); modVersion.set(project.mod_version.toString())
+    edition.set('pure-java-protected')
+    windowsBuilder.set(providers.gradleProperty('protectionWindowsBuilder').map { file(it).absolutePath }
+            .orElse(file('gradle/scripts/build-protection-windows.ps1').absolutePath))
+    obfuscationClasses.set(providers.gradleProperty('protectionObfuscationClasses')
+            .map { it.split(',').collect { name -> name.trim().replace('.', '/') }.findAll { !it.isEmpty() } as Set }.orElse([] as Set))
+    outputJar.set(layout.buildDirectory.file("libs/${mod_id}-${version}-pure-java-protected.jar"))
+    reportFile.set(layout.buildDirectory.file('reports/protection/pure-java-release-build.properties'))
+    doFirst {
+        if (!protectionBuildInput.get()) {
+            throw new GradleException('Pure-Java protection requires -PprotectionBuildInput=true')
+        }
+    }
+}
+
+tasks.register('protectedPureJavaFullProbeJar', miku.united_as_one.build.protection.ProtectedJarTask) {
+    group = 'protection'
+    description = 'Internal host-only full protection probe for the pure-Java UI edition.'
+    dependsOn snapshotProtectionReobfInput
+    release.set(false); edition.set('pure-java-protected')
+    sourceJar.set(protectionReobfArchive)
+    modId.set(project.mod_id.toString()); modVersion.set(project.mod_version.toString())
+    outputJar.set(layout.buildDirectory.file("protection/${mod_id}-${version}-pure-java-full-probe.jar"))
+    reportFile.set(layout.buildDirectory.file('reports/protection/pure-java-full-probe.properties'))
+    doFirst {
+        if (!protectionBuildInput.get()) {
+            throw new GradleException('Pure-Java protection probe requires -PprotectionBuildInput=true')
+        }
+    }
+}
+
+tasks.register('verifyProtectedArchive') {
+    group = 'verification'
+    description = 'Checks an existing protected JAR without rebuilding it; set -PprotectedArchive=<path>.'
+    doLast {
+        def archive = providers.gradleProperty('protectedArchive').orNull
+        if (!archive) throw new GradleException('Specify -PprotectedArchive=<existing protected jar>')
+        def requireRelease = !providers.gradleProperty('protectionAllowProbe').map { it.toBoolean() }.orElse(false).get()
+        def result = miku.united_as_one.build.protection.ProtectedArchiveVerifier.verify(file(archive).toPath(), requireRelease)
+        def report = layout.buildDirectory.file('reports/protection/archive-verification.properties').get().asFile
+        report.parentFile.mkdirs()
+        def properties = new Properties(); properties.putAll(result)
+        report.withOutputStream { properties.store(it, 'Static checks only; runtime acceptance is separate') }
+        logger.lifecycle('Protected archive static checks: {}', result)
+    }
+}
+tasks.register('compileProtectionRuntimeProbe', JavaCompile) {
+    source = files('gradle/scripts/tests/ForgeRuntimeProbe.java', 'gradle/scripts/tests/ProtectedArtifactNativeProbe.java')
+    classpath = files()
+    destinationDirectory.set(layout.buildDirectory.dir('protection/runtime-probe-classes'))
+    options.release = 17
+    options.compilerArgs = ['-proc:none']
+}
+tasks.register('compileProtectionTamperMatrix', JavaCompile) {
+    group = 'verification'
+    description = 'Compiles the standalone protected-artifact tamper matrix.'
+    source = files('gradle/scripts/tests/ProtectedArtifactTamperMatrix.java')
+    classpath = files(rootProject.file('buildSrc/build/libs/buildSrc.jar')) + configurations.protectionTestRuntimeClasspath
+    destinationDirectory.set(layout.buildDirectory.dir('protection/tamper-matrix-classes'))
+    options.release = 17
+    options.compilerArgs = ['-proc:none']
+}
+tasks.register('verifyProtectedTamperMatrix', JavaExec) {
+    group = 'verification'
+    description = 'Mutates every signed protection boundary and requires rejection.'
+    dependsOn tasks.named('compileProtectionTamperMatrix')
+    classpath = files(layout.buildDirectory.dir('protection/tamper-matrix-classes'), rootProject.file('buildSrc/build/libs/buildSrc.jar')) +
+            configurations.protectionTestRuntimeClasspath
+    mainClass.set('ProtectedArtifactTamperMatrix')
+    def archive = providers.gradleProperty('protectedArchive')
+    doFirst {
+        if (!archive.isPresent()) throw new GradleException('Specify -PprotectedArchive=<existing protected jar>')
+        setArgs([file(archive.get()).absolutePath,
+                 layout.buildDirectory.file('reports/protection/tamper-matrix.properties').get().asFile.absolutePath])
+    }
+}
+tasks.register('stageProtectedProbeClient', Sync) {
+    dependsOn tasks.named('protectedNamedProbeJar'), tasks.named('jarJar')
+    from(tasks.named('protectedNamedProbeJar').flatMap { it.outputJar })
+    from(protectionRuntimeMods)
+    into(layout.buildDirectory.dir('protection/forge-flat-client/mods'))
+}
+legacyForge.runs {
+    protectedProbeClient {
+        client()
+        loadedMods.set([])
+        sourceSet.set(sourceSets.protectedLaunch)
+        gameDirectory.set(layout.buildDirectory.dir('protection/forge-flat-client'))
+        taskBefore(tasks.named('stageProtectedProbeClient'))
+        systemProperty 'mixin.debug.export', 'false'
+        systemProperty 'mixin.dumpTargetOnFailure', 'false'
+        systemProperty 'genius.protection.probe', 'true'
+        programArguments.addAll('--username', 'ProtectionProbe')
+    }
+}
+tasks.named('runProtectedProbeClient') { timeout = Duration.ofSeconds(180) }
+
+tasks.register('verifyProtectionAcceptance') {
+    group = 'verification'
+    description = 'Release gate: exact-artifact Native/Forge Java 17/21 matrix plus measured performance evidence.'
+    doLast {
+        def selected = providers.gradleProperty('protectedArchive').orNull
+        if (!selected) throw new GradleException('Specify -PprotectedArchive=<release jar>')
+        def archive = file(selected)
+        miku.united_as_one.build.protection.ProtectedArchiveVerifier.verify(archive.toPath(), true)
+        def hash = miku.united_as_one.build.protection.NativeBinary.hash(archive.bytes)
+        def directory = file(providers.gradleProperty('protectionAcceptanceDir').orElse('build/reports/protection/acceptance').get())
+        def reports = []
+        fileTree(directory).matching { include '**/*.properties' }.files.each { candidate ->
+            def values = new Properties(); candidate.withInputStream { values.load(it) }
+            if (values.getProperty('artifactSha256') == hash && values.getProperty('result') == 'PASS') reports.add(values)
+        }
+        def missing = []
+        ['windows', 'linux'].each { platform ->
+            [17, 21].each { major ->
+                if (!reports.any { it.kind == 'native' && it.platform == platform && it.javaMajor == "$major" })
+                    missing.add("Native $platform Java $major")
+                def sides = platform == 'windows' ? ['client', 'server'] : ['server']
+                sides.each { side ->
+                    if (!reports.any { it.kind == 'forge' && it.platform == platform && it.javaMajor == "$major" && it.side == side })
+                        missing.add("Forge $platform Java $major $side")
+                }
+            }
+        }
+        def median = { List<Double> numbers ->
+            def ordered = numbers.sort(false); int middle = ordered.size().intdiv(2)
+            ordered.size() % 2 == 1 ? ordered[middle] : (ordered[middle - 1] + ordered[middle]) / 2d
+        }
+        def samples = { Properties values, String field, int minimum ->
+            def raw = values.getProperty(field, '').split(',').findAll { !it.isBlank() }
+            def numbers = raw.collect { Double.parseDouble(it.trim()) }
+            if (numbers.size() < minimum || numbers.any { !Double.isFinite(it) || it <= 0 })
+                throw new GradleException("Missing/invalid measured samples: $field (need $minimum)")
+            numbers
+        }
+        ['windows', 'linux'].each { platform ->
+            def perf = reports.find { it.kind == 'performance' && it.platform == platform }
+            if (!perf) missing.add("measured $platform performance")
+            else {
+                if (!perf.getProperty('workload', '').trim()) throw new GradleException('Performance report must identify its repeatable workload')
+                def startup = median(samples(perf, 'startupProtectedMillis', 3)) - median(samples(perf, 'startupBaselineMillis', 3))
+                def ticks = median(samples(perf, 'tickProtectedMillis', 2000)) / median(samples(perf, 'tickBaselineMillis', 2000)) - 1d
+                if (startup > 3000d || ticks > 0.01d) throw new GradleException("Performance gate failed: $platform startup=$startup ms tick=$ticks")
+                if (platform == 'windows') {
+                    def frames = median(samples(perf, 'frameProtectedMillis', 1000)) / median(samples(perf, 'frameBaselineMillis', 1000)) - 1d
+                    if (frames > 0.02d) throw new GradleException("Client frame-time gate failed: $frames")
+                }
+            }
+        }
+        def result = [artifactSha256: hash, readyForRelease: missing.isEmpty(), missing: missing]
+        def output = layout.buildDirectory.file('reports/protection/release-verification.json').get().asFile
+        output.parentFile.mkdirs()
+        output.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(result)), 'UTF-8')
+        if (!missing.isEmpty()) throw new GradleException('Release acceptance incomplete: ' + missing.join(', '))
+        logger.lifecycle('Release acceptance passed for SHA-256 {}', hash)
+    }
+}

@@ -1,0 +1,84 @@
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+// These existing checks are executable main programs, not JUnit test classes.
+// Run them explicitly so the standard build actually exercises them.
+def executableChecks = [
+    'client.gui.manuscript.SpellLearningBackgroundTest',
+    'client.spellhud.SpellCardAnimationStateTest',
+    'client.spellhud.SpellCardHudStateTest',
+    'client.spellhud.SpellSchoolColorsTest',
+    'client.spellhud.nativebridge.PureJavaBackendTest',
+    'combat.autoswing.HoldActivationGateTest',
+    'combat.protectedhealth.ProtectedHealthCipherTest',
+    'combat.protectedhealth.ReverseHealthMathTest',
+    'compat.curios.TickSnapshotCacheTest',
+    'content.ContentPackageMigrationTest'
+]
+def executableCheckTasks = executableChecks.withIndex().collect { suffix, index ->
+    def className = "miku.united_as_one.genesis.${suffix}"
+    tasks.named('test', Test) {
+        exclude className.replace('.', '/') + '.class'
+        exclude className.replace('.', '/') + '$*.class'
+    }
+    tasks.register("executableCheck${index + 1}", JavaExec) {
+        group = 'verification'
+        dependsOn tasks.named('testClasses')
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass.set(className)
+        javaLauncher.set(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) })
+        workingDir projectDir
+    }
+}
+tasks.named('check') { dependsOn executableCheckTasks }
+
+def lib = project(':GenesisLib')
+
+def libArchive = lib.tasks.named('reobfJar').flatMap { it.archiveFile }
+def modArchive = tasks.named('reobfJar').flatMap { it.archiveFile }
+
+def verifyDistribution = tasks.register('verifyDistribution', Exec) {
+    group = 'verification'
+    description = 'Verifies production metadata and byte-identical embedded GenesisLib.'
+    dependsOn lib.tasks.named('build'), tasks.named('assemble'), tasks.named('check')
+    commandLine 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
+            '-File', file('gradle/scripts/verify-artifacts.ps1').absolutePath,
+            '-LibJar', libArchive.get().asFile.absolutePath,
+            '-ModJar', modArchive.get().asFile.absolutePath
+}
+def distribution = tasks.register('distribution', Sync) {
+    group = 'distribution'
+    description = 'Collects the standalone Lib and the main mod embedding that same Lib.'
+    dependsOn verifyDistribution
+    from(libArchive)
+    from(modArchive)
+    into layout.projectDirectory.dir('dist')
+    doLast {
+        def digest = { File f ->
+            def md = java.security.MessageDigest.getInstance('SHA-256')
+            f.withInputStream { input ->
+                byte[] buffer = new byte[65536]
+                int n
+                while ((n = input.read(buffer)) > 0) md.update(buffer, 0, n)
+            }
+            md.digest().encodeHex().toString()
+        }
+        def entries = [libArchive.get().asFile, modArchive.get().asFile].collect {
+            [name: it.name, sha256: digest(it)]
+        }
+        file('dist/build-manifest.json').text = groovy.json.JsonOutput.prettyPrint(
+                groovy.json.JsonOutput.toJson([builtAtUtc: java.time.Instant.now().toString(),
+                    edition: 'pureJava', gradleUserHome: gradle.gradleUserHomeDir.absolutePath,
+                    files: entries]))
+    }
+}
+// Never present a previous pair as the result of a failed build.
+gradle.taskGraph.whenReady { graph ->
+    if (graph.hasTask(distribution.get())) delete file('dist/build-manifest.json')
+}
+tasks.named('build') { dependsOn distribution }
+tasks.named('clean') {
+    dependsOn lib.tasks.named('clean')
+    delete layout.projectDirectory.dir('dist')
+}

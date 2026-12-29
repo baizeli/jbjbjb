@@ -1,0 +1,22 @@
+pluginManagement {
+    repositories {
+        maven { url uri('E:/GenesisDeps/maven-cache') }
+        mavenCentral()
+        gradlePluginPortal()
+        maven { url 'https://maven.neoforged.net/releases' }
+    }
+    plugins {
+        id 'net.neoforged.moddev.legacyforge' version '2.0.115'
+        id 'org.jetbrains.kotlin.jvm' version '2.3.0'
+    }
+}
+rootProject.name = 'neo'
+include 'GenesisLib'
+project(':GenesisLib').projectDir = file('src-lib')
+project(':GenesisLib').buildFileName = '../gradle/lib.gradle'
+
+// Keep IDEA imports on the local cache. Use -PideaOnline=true to fetch new dependencies.
+if (Boolean.getBoolean('idea.active') && !gradle.startParameter.refreshDependencies &&
+        !providers.gradleProperty('ideaOnline').map { it.toBoolean() }.getOrElse(false)) {
+    gradle.startParameter.offline = true
+}
