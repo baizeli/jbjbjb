@@ -67,6 +67,7 @@ public final class ClientSetup {
         MinecraftForge.EVENT_BUS.addListener(SpellCardHudClientEvents::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(SpellCardHudClientEvents::onLoggingOut);
         MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onClientTick);
+        MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onLogout);
         MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onRenderHand);
         MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onRightClickItem);
         MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onRightClickBlock);

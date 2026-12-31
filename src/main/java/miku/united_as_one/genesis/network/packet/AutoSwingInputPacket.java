@@ -9,6 +9,10 @@ public record AutoSwingInputPacket(boolean down) {
     private static final AutoSwingInputPacket PRESS = new AutoSwingInputPacket(true);
     private static final AutoSwingInputPacket RELEASE = new AutoSwingInputPacket(false);
 
+    public static AutoSwingInputPacket of(boolean down) {
+        return down ? PRESS : RELEASE;
+    }
+
     public static AutoSwingInputPacket decode(FriendlyByteBuf buffer) {
         return switch (buffer.readUnsignedByte()) {
             case 0 -> RELEASE;

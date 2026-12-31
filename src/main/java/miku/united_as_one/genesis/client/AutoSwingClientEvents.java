@@ -7,8 +7,8 @@ import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.network.packet.AutoSwingInputPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -25,14 +25,19 @@ public final class AutoSwingClientEvents {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        boolean down = minecraft.player != null
-                && minecraft.screen == null
-                && isAutoHoldItem(minecraft.player.getMainHandItem())
-                && isConfiguredInputDown(minecraft.player.getMainHandItem(), minecraft);
+        if (minecraft.getConnection() == null) {
+            wasDown = false;
+            return;
+        }
+        boolean down = isAutoAttacking(minecraft);
         if (down != wasDown) {
             wasDown = down;
-            GenesisNetwork.CHANNEL.sendToServer(new AutoSwingInputPacket(down));
+            GenesisNetwork.CHANNEL.sendToServer(AutoSwingInputPacket.of(down));
         }
+    }
+
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        wasDown = false;
     }
 
     public static void onRenderHand(RenderHandEvent event) {
@@ -81,26 +86,19 @@ public final class AutoSwingClientEvents {
     }
 
     public static boolean isAutoAttacking() {
-        Minecraft minecraft = Minecraft.getInstance();
-        return minecraft.player != null
-                && minecraft.screen == null
-                && isAutoHoldItem(minecraft.player.getMainHandItem())
-                && isConfiguredInputDown(minecraft.player.getMainHandItem(), minecraft);
+        return isAutoAttacking(Minecraft.getInstance());
     }
 
-    private static boolean isAutoHoldItem(ItemStack stack) {
-        Item item = stack.getItem();
-        if (!(item instanceof IAutoSwingItem autoSwingItem)) {
+    private static boolean isAutoAttacking(Minecraft minecraft) {
+        if (minecraft.player == null || minecraft.screen != null) {
             return false;
         }
-        return autoSwingItem.getSwingPipeline(stack).swingMode == SwingPipeline.SwingMode.AUTO_HOLD;
-    }
-
-    private static boolean isConfiguredInputDown(ItemStack stack, Minecraft minecraft) {
+        ItemStack stack = minecraft.player.getMainHandItem();
         if (!(stack.getItem() instanceof IAutoSwingItem autoSwingItem)) {
             return false;
         }
-        return switch (autoSwingItem.getSwingPipeline(stack).inputMode) {
+        SwingPipeline pipeline = autoSwingItem.getSwingPipeline(stack);
+        return pipeline.swingMode == SwingPipeline.SwingMode.AUTO_HOLD && switch (pipeline.inputMode) {
             case ATTACK_HOLD -> minecraft.options.keyAttack.isDown();
             case USE_HOLD -> minecraft.options.keyUse.isDown();
         };

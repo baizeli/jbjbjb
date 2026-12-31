@@ -7,7 +7,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class AutoSwingManager {
@@ -22,10 +21,13 @@ public final class AutoSwingManager {
         STATES.remove(id);
     }
 
+    public static void clear() {
+        STATES.clear();
+    }
+
     public static void onAttackInput(ServerPlayer player, boolean down) {
         ItemStack stack = player.getMainHandItem();
-        Item item = stack.getItem();
-        if (!(item instanceof IAutoSwingItem autoSwingItem)) {
+        if (!(stack.getItem() instanceof IAutoSwingItem autoSwingItem)) {
             State state = STATES.get(player.getUUID());
             if (state != null) {
                 state.holding = false;
@@ -33,33 +35,35 @@ public final class AutoSwingManager {
             return;
         }
 
+        UUID id = player.getUUID();
         SwingPipeline pipeline = autoSwingItem.getSwingPipeline(stack);
-        State state = stateOf(player);
-        if (pipeline.swingMode == SwingPipeline.SwingMode.AUTO_HOLD) {
-            if (down) {
-                state.holding = true;
-                state.idle = 0;
-                if (player.isUsingItem()) {
-                    player.stopUsingItem();
-                }
-                if (pipeline.inputMode == SwingPipeline.InputMode.USE_HOLD) {
-                    state.holdActivation.press();
-                } else if (state.cooldown <= 0) {
-                    fire(player, pipeline, stack, state);
-                }
-            } else {
+        boolean automatic = pipeline.swingMode == SwingPipeline.SwingMode.AUTO_HOLD;
+        if (!down) {
+            State state = STATES.get(id);
+            if (automatic && state != null) {
                 state.holding = false;
                 state.holdActivation.release();
                 if (pipeline.releaseMode == SwingPipeline.ReleaseMode.RESET) {
-                    state.index = 0;
-                    state.lastFired = -1;
+                    state.resetCombo();
                 }
             }
-        } else if (down) {
-            state.idle = 0;
-            if (state.cooldown <= 0) {
-                fire(player, pipeline, stack, state);
+            return;
+        }
+
+        State state = STATES.computeIfAbsent(id, key -> new State());
+        state.idle = 0;
+        if (automatic) {
+            state.holding = true;
+            if (player.isUsingItem()) {
+                player.stopUsingItem();
             }
+            if (pipeline.inputMode == SwingPipeline.InputMode.USE_HOLD) {
+                state.holdActivation.press();
+                return;
+            }
+        }
+        if (state.cooldown <= 0) {
+            fire(player, pipeline, stack, state);
         }
     }
 
@@ -70,52 +74,38 @@ public final class AutoSwingManager {
 
     public static void serverTick(ServerPlayer player) {
         State state = STATES.get(player.getUUID());
-        if (state == null) {
+        if (state == null || state.isIdle()) {
             return;
         }
 
         ItemStack stack = player.getMainHandItem();
-        Item item = stack.getItem();
-        if (!(item instanceof IAutoSwingItem autoSwingItem)) {
+        if (!(stack.getItem() instanceof IAutoSwingItem autoSwingItem)) {
             state.holding = false;
             return;
         }
 
         SwingPipeline pipeline = autoSwingItem.getSwingPipeline(stack);
-        if (pipeline.swingMode == SwingPipeline.SwingMode.AUTO_HOLD) {
-            if (state.holding) {
-                boolean inputReady = pipeline.inputMode != SwingPipeline.InputMode.USE_HOLD
-                        || state.holdActivation.tick()
-                        || state.holdActivation.isActivated();
-                if (inputReady && state.cooldown <= 0) {
-                    fire(player, pipeline, stack, state);
-                } else {
-                    if (state.cooldown > 0) {
-                        state.cooldown--;
-                    }
-                }
-            } else if (state.cooldown > 0) {
-                state.cooldown--;
-            }
-        } else {
-            if (state.cooldown > 0) {
-                state.cooldown--;
-            }
-            if (pipeline.releaseMode == SwingPipeline.ReleaseMode.RESET
-                    && pipeline.advanceMode == SwingPipeline.AdvanceMode.SEQUENTIAL
-                    && pipeline.comboResetTicks > 0
-                    && ++state.idle > pipeline.comboResetTicks) {
-                state.index = 0;
-                state.lastFired = -1;
-            }
+        boolean automatic = pipeline.swingMode == SwingPipeline.SwingMode.AUTO_HOLD;
+        // Charge the hold gate even while the previous stage is cooling down.
+        if (automatic && state.holding && state.inputReady(pipeline) && state.cooldown <= 0) {
+            fire(player, pipeline, stack, state);
+            return;
+        }
+        if (state.cooldown > 0) {
+            state.cooldown--;
+        }
+        if (!automatic && pipeline.releaseMode == SwingPipeline.ReleaseMode.RESET
+                && pipeline.advanceMode == SwingPipeline.AdvanceMode.SEQUENTIAL
+                && pipeline.comboResetTicks > 0
+                && ++state.idle > pipeline.comboResetTicks) {
+            state.resetCombo();
         }
     }
 
-    private static State stateOf(ServerPlayer player) {
-        return STATES.computeIfAbsent(player.getUUID(), key -> new State());
-    }
-
     private static void fire(ServerPlayer player, SwingPipeline pipeline, ItemStack stack, State state) {
+        if (pipeline.advanceMode == SwingPipeline.AdvanceMode.SEQUENTIAL && state.index >= pipeline.stages.size()) {
+            return;
+        }
         if (player.getCooldowns().isOnCooldown(stack.getItem())) {
             return;
         }
@@ -126,16 +116,7 @@ public final class AutoSwingManager {
             state.waitingAttackCooldown = false;
         }
 
-        int index;
-        if (pipeline.advanceMode == SwingPipeline.AdvanceMode.RANDOM) {
-            index = pickRandom(pipeline, state);
-        } else {
-            if (state.index >= pipeline.stages.size()) {
-                return;
-            }
-            index = state.index;
-        }
-
+        int index = pipeline.advanceMode == SwingPipeline.AdvanceMode.RANDOM ? pickRandom(pipeline, state) : state.index;
         SwingPipeline.SwingStage stage = pipeline.stages.get(index);
         if (player.level() instanceof ServerLevel serverLevel) {
             stage.action().perform(player, serverLevel, stack, index);
@@ -200,5 +181,19 @@ public final class AutoSwingManager {
         private int lastFired = -1;
         private boolean waitingAttackCooldown;
         private final HoldActivationGate holdActivation = new HoldActivationGate(USE_HOLD_ACTIVATION_TICKS);
+
+        private void resetCombo() {
+            index = 0;
+            lastFired = -1;
+        }
+
+        private boolean isIdle() {
+            return !holding && cooldown <= 0 && index == 0 && lastFired == -1;
+        }
+
+        private boolean inputReady(SwingPipeline pipeline) {
+            return pipeline.inputMode != SwingPipeline.InputMode.USE_HOLD
+                    || holdActivation.isActivated() || holdActivation.tick();
+        }
     }
 }
