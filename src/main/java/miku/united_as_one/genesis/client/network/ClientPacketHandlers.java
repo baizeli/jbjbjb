@@ -36,8 +36,16 @@ public final class ClientPacketHandlers {
 
         Entity attacker = minecraft.level.getEntity(packet.attackerId());
         Entity target = minecraft.level.getEntity(packet.targetId());
-        if (attacker instanceof LivingEntity livingAttacker && target != null) {
-            SlashEffectAPI.spawnOnEntity(livingAttacker, target, packet.color());
+        if (!(attacker instanceof LivingEntity livingAttacker) || target == null) return;
+
+        switch (packet.kind()) {
+            case MITHRIL -> SlashEffectAPI.spawnOnEntity(livingAttacker, target, 0xFFAEEBFF);
+            case BLOOD_WAR -> {
+                // Each effect rolls its own direction and tilt.
+                for (int i = 0; i < 10; i++) {
+                    SlashEffectAPI.spawnOnEntity(livingAttacker, target, 0xFFBF0D0D);
+                }
+            }
         }
     }
 

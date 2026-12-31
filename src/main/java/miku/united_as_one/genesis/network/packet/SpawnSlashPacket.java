@@ -1,20 +1,28 @@
 package miku.united_as_one.genesis.network.packet;
 
-import miku.united_as_one.genesis.utils.SlashColors;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
 
-public record SpawnSlashPacket(int attackerId, int targetId, int color) {
-    public SpawnSlashPacket(int attackerId, int targetId) {
-        this(attackerId, targetId, SlashColors.MITHRIL_LIGHT_BLUE);
-    }
+public record SpawnSlashPacket(int attackerId, int targetId, Kind kind) {
+    public enum Kind { MITHRIL, BLOOD_WAR }
 
     public static SpawnSlashPacket decode(FriendlyByteBuf buffer) {
-        return new SpawnSlashPacket(buffer.readVarInt(), buffer.readVarInt(), buffer.readInt());
+        int attackerId = buffer.readVarInt();
+        int targetId = buffer.readVarInt();
+        Kind kind = switch (buffer.readUnsignedByte()) {
+            case 0 -> Kind.MITHRIL;
+            case 1 -> Kind.BLOOD_WAR;
+            default -> throw new DecoderException("Invalid slash kind");
+        };
+        return new SpawnSlashPacket(attackerId, targetId, kind);
     }
 
     public void encode(FriendlyByteBuf buffer) {
         buffer.writeVarInt(attackerId);
         buffer.writeVarInt(targetId);
-        buffer.writeInt(color);
+        buffer.writeByte(switch (kind) {
+            case MITHRIL -> 0;
+            case BLOOD_WAR -> 1;
+        });
     }
 }

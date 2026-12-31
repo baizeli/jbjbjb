@@ -25,8 +25,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class GenesisNetwork {
-    // v2 encodes the two slash entity IDs as VarInts. Both peers must agree before play.
-    private static final String PROTOCOL_VERSION = "2";
+    // v3 sends one slash action per hit, with a one-byte kind in place of the color.
+    private static final String PROTOCOL_VERSION = "3";
     private static boolean registered;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(

@@ -21,7 +21,8 @@ public class MithrilSword extends MagicSwordItem {
     @Override
     public boolean hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!attacker.level().isClientSide) {
-            GenesisNetwork.sendToTrackingAndSelf(attacker, new SpawnSlashPacket(attacker.getId(), target.getId()));
+            GenesisNetwork.sendToTrackingAndSelf(attacker,
+                    new SpawnSlashPacket(attacker.getId(), target.getId(), SpawnSlashPacket.Kind.MITHRIL));
         }
         return super.hurtEnemy(stack, target, attacker);
     }

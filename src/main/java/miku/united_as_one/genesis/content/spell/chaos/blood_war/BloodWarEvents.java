@@ -114,11 +114,8 @@ public final class BloodWarEvents {
         Entity entity = event.getSource().causingEntity;
         if (isInvulnerable(entity)) {
             Entity target = event.getEntity();
-            // 在实体受击位置生成刀光
-            var slash = new SpawnSlashPacket(entity.getId(), target.getId(), 0xFFBF0D0D);
-            for (int i = 0; i < 10; ++i) {
-                GenesisNetwork.sendToTrackingAndSelf(entity, slash);
-            }
+            GenesisNetwork.sendToTrackingAndSelf(entity,
+                    new SpawnSlashPacket(entity.getId(), target.getId(), SpawnSlashPacket.Kind.BLOOD_WAR));
             MagicManager.spawnParticles(
                     target.level(), ParticleHelper.BLOOD,
                     target.getX(), target.getY() + target.getBbHeight() / 2.0, target.getZ(),
