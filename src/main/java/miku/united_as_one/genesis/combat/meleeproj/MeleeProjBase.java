@@ -1,69 +1,22 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.ChatFormatting
- *  net.minecraft.core.IdMap
- *  net.minecraft.core.particles.ParticleOptions
- *  net.minecraft.core.particles.ParticleType
- *  net.minecraft.core.registries.BuiltInRegistries
- *  net.minecraft.nbt.CompoundTag
- *  net.minecraft.network.FriendlyByteBuf
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.protocol.Packet
- *  net.minecraft.network.protocol.game.ClientGamePacketListener
- *  net.minecraft.network.syncher.EntityDataAccessor
- *  net.minecraft.network.syncher.EntityDataSerializer
- *  net.minecraft.network.syncher.EntityDataSerializers
- *  net.minecraft.network.syncher.SynchedEntityData
- *  net.minecraft.resources.ResourceLocation
- *  net.minecraft.server.level.ServerLevel
- *  net.minecraft.server.level.ServerPlayer
- *  net.minecraft.sounds.SoundEvent
- *  net.minecraft.sounds.SoundSource
- *  net.minecraft.util.Mth
- *  net.minecraft.world.damagesource.DamageSource
- *  net.minecraft.world.entity.Entity
- *  net.minecraft.world.entity.EntityType
- *  net.minecraft.world.entity.LivingEntity
- *  net.minecraft.world.entity.player.Player
- *  net.minecraft.world.item.Item
- *  net.minecraft.world.item.ItemStack
- *  net.minecraft.world.level.ItemLike
- *  net.minecraft.world.level.Level
- *  net.minecraft.world.phys.AABB
- *  net.minecraft.world.phys.Vec3
- *  net.minecraftforge.entity.IEntityAdditionalSpawnData
- *  net.minecraftforge.network.NetworkHooks
- *  org.joml.Quaternionf
- *  org.joml.Vector3f
- *  org.joml.Vector3fc
- */
 package miku.united_as_one.genesis.combat.meleeproj;
 
-import miku.united_as_one.genesis.combat.meleeproj.IMeleeProjListener;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
-import java.util.ArrayList;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import miku.united_as_one.genesis.network.packet.ResetAttackTickerPacket;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.IdMap;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializer;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
@@ -77,21 +30,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraftforge.network.NetworkHooks;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.joml.Vector3fc;
 
-public class MeleeProjBase
-extends Entity
-implements IEntityAdditionalSpawnData {
+public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData {
     private int trailLength;
     private float[] rotationCache;
     private int segment;
@@ -130,23 +77,22 @@ implements IEntityAdditionalSpawnData {
     private ItemStack displayStack = ItemStack.EMPTY;
     public boolean DEBUG_HITBOX = false;
     private boolean faceOwnerDirection = true;
-    private boolean heldByOwner = false;
     private ParticleOptions hitParticle = null;
     private int particleCount = 0;
     private float particleSpeed = 0.4f;
     private float particleSpeedRandom = 0.0f;
-    private static final EntityDataAccessor<Float> DATA_FACE_YAW = SynchedEntityData.defineId(MeleeProjBase.class, (EntityDataSerializer)EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> DATA_FACE_PITCH = SynchedEntityData.defineId(MeleeProjBase.class, (EntityDataSerializer)EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(MeleeProjBase.class, (EntityDataSerializer)EntityDataSerializers.OPTIONAL_UUID);
-    private static final EntityDataAccessor<Boolean> DATA_HELD = SynchedEntityData.defineId(MeleeProjBase.class, (EntityDataSerializer)EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_FACE_YAW = SynchedEntityData.defineId(MeleeProjBase.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_FACE_PITCH = SynchedEntityData.defineId(MeleeProjBase.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Optional<UUID>> DATA_OWNER = SynchedEntityData.defineId(MeleeProjBase.class, EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Boolean> DATA_HELD = SynchedEntityData.defineId(MeleeProjBase.class, EntityDataSerializers.BOOLEAN);
     private int timer;
     private int waitTimer;
     private int removeTimer;
     private float currentRotation;
     private float prevRotation;
-    private UUID ownerUUID;
     private LivingEntity cachedOwner;
-    private final Set<Integer> alreadyHit = new HashSet<Integer>();
+    private IntOpenHashSet alreadyHit;
+    private MeleeSweep sweep;
     private LivingEntity user = null;
     private SoundEvent onSound = null;
     private SoundEvent swingSound = null;
@@ -289,7 +235,7 @@ implements IEntityAdditionalSpawnData {
     }
 
     public boolean isHeldByOwner() {
-        return (Boolean)this.entityData.get(DATA_HELD) != false && this.getOwnerUUID() != null;
+        return entityData.get(DATA_HELD) && this.getOwnerUUID() != null;
     }
 
     public void setHeldByOwner(boolean v) {
@@ -589,9 +535,8 @@ implements IEntityAdditionalSpawnData {
     }
 
     protected void onSwingStart() {
-        IMeleeProjListener l;
-        Item item;
-        if (!this.level().isClientSide && (item = this.displayStack.getItem()) instanceof IMeleeProjListener && (l = (IMeleeProjListener)item).onMeleeSwingStart(this, this.level(), this.user)) {
+        if (!level().isClientSide && displayStack.getItem() instanceof IMeleeProjListener listener
+                && listener.onMeleeSwingStart(this, level(), user)) {
             return;
         }
         if (this.onSound != null) {
@@ -600,9 +545,8 @@ implements IEntityAdditionalSpawnData {
     }
 
     protected void onSwingHalf() {
-        IMeleeProjListener l;
-        Item item;
-        if (!this.level().isClientSide && (item = this.displayStack.getItem()) instanceof IMeleeProjListener && (l = (IMeleeProjListener)item).onMeleeSwingHalf(this, this.level(), this.user)) {
+        if (!level().isClientSide && displayStack.getItem() instanceof IMeleeProjListener listener
+                && listener.onMeleeSwingHalf(this, level(), user)) {
             return;
         }
         if (this.swingSound != null) {
@@ -611,9 +555,8 @@ implements IEntityAdditionalSpawnData {
     }
 
     protected void onSwingEnd() {
-        IMeleeProjListener l;
-        Item item;
-        if (!this.level().isClientSide && (item = this.displayStack.getItem()) instanceof IMeleeProjListener && (l = (IMeleeProjListener)item).onMeleeSwingEnd(this, this.level(), this.user)) {
+        if (!level().isClientSide && displayStack.getItem() instanceof IMeleeProjListener listener
+                && listener.onMeleeSwingEnd(this, level(), user)) {
             return;
         }
         if (this.endSound != null) {
@@ -621,61 +564,31 @@ implements IEntityAdditionalSpawnData {
         }
     }
 
-    private void HitTarget(LivingEntity le) {
-        IMeleeProjListener l;
-        Player player;
-        LivingEntity livingEntity;
-        Item item;
-        if (this.hurtSound != null) {
-            this.playSwingSound(this.hurtSound, 1.0f, 0.85f + this.random.nextFloat() * 0.4f);
+    private void hitTarget(LivingEntity target) {
+        if (hurtSound != null) {
+            playSwingSound(hurtSound, 1.0F, 0.85F + random.nextFloat() * 0.4F);
         }
-        if (this.user != null && (livingEntity = this.user) instanceof Player) {
-            player = (Player)livingEntity;
-            if (this.shakeIntensity != 0.0f) {
-                ArrayList nPlayers = new ArrayList();
-                Level level = this.level();
-                if (level instanceof ServerLevel) {
-                    ServerLevel serverLevel = (ServerLevel)level;
-                    nPlayers.addAll(serverLevel.players());
-                }
-                MeleeProjHooks.shakeInRadius(player.position, 2.5, this.shakeIntensity, this.shakeTime, MeleeProjHooks.ShakeType.RANDOM, nPlayers);
-            }
+        if (user instanceof Player player && shakeIntensity != 0.0F) {
+            MeleeProjHooks.shakeInRadius(player.position(), 2.5, shakeIntensity, shakeTime);
         }
-        if (!this.level().isClientSide && (item = this.displayStack.getItem()) instanceof IMeleeProjListener && ((l = (IMeleeProjListener)item).onHitTarget(this, this.level(), this.user, le) || l.onHitTarget(this, this.level(), this.user, le, this.hitType))) {
+        if (displayStack.getItem() instanceof IMeleeProjListener listener
+                && (listener.onHitTarget(this, level(), user, target)
+                    || listener.onHitTarget(this, level(), user, target, hitType))) {
             return;
         }
-        if (this.spellDamageSource == null && this.user != null && (livingEntity = this.user) instanceof Player) {
-            player = (Player)livingEntity;
-            le.invulnerableTime = 0;
-            le.hurt(player.damageSources().playerAttack(player), this.damage);
+        if (spellDamageSource == null && user instanceof Player player) {
+            target.invulnerableTime = 0;
+            target.hurt(player.damageSources().playerAttack(player), damage);
         } else {
-            le.hurt(this.damageSource(), this.damage);
+            target.hurt(damageSource(), damage);
         }
-    }
-
-    private void spawnDamageValue(LivingEntity le, float healthBefore, float absorbBefore) {
-        float absorbAfter;
-        float healthAfter = le.getHealth();
-        float actualDamage = healthBefore - healthAfter + (absorbBefore - (absorbAfter = le.getAbsorptionAmount()));
-        if (actualDamage < 0.0f) {
-            actualDamage = 0.0f;
-        }
-        MeleeProjHooks.spawnDamageText(le, actualDamage);
-    }
-
-    private static String formatDamage(float dmg) {
-        float rounded = (float)Math.round(dmg * 10.0f) / 10.0f;
-        if (rounded == (float)((long)rounded)) {
-            return String.valueOf((long)rounded);
-        }
-        return String.valueOf(rounded);
     }
 
     public Quaternionf swingRotation() {
         Quaternionf q = new Quaternionf();
         if (this.faceOwnerDirection) {
-            float yawRad = (float)Math.toRadians(((Float)this.entityData.get(DATA_FACE_YAW)).floatValue());
-            float pitchRad = (float)Math.toRadians(((Float)this.entityData.get(DATA_FACE_PITCH)).floatValue());
+            float yawRad = (float)Math.toRadians(entityData.get(DATA_FACE_YAW));
+            float pitchRad = (float)Math.toRadians(entityData.get(DATA_FACE_PITCH));
             q.rotateY(-yawRad);
             q.rotateX(pitchRad);
             float t = Math.abs(pitchRad) / 1.5707964f;
@@ -690,17 +603,8 @@ implements IEntityAdditionalSpawnData {
         return q;
     }
 
-    public Vector3f arcPointLocal(float angleRad, float radius) {
-        return new Vector3f((float)Math.cos(angleRad) * radius, (float)Math.sin(angleRad) * radius, 0.0f);
-    }
-
-    public Vec3 localToWorld(Vector3f local) {
-        Vector3f r = this.swingRotation().transform(new Vector3f((Vector3fc)local));
-        return new Vec3(this.getX() + (double)r.x, this.getY() + (double)r.y, this.getZ() + (double)r.z);
-    }
-
+    @Override
     public void tick() {
-        float progress;
         LivingEntity livingEntity;
         LivingEntity owner;
         super.tick();
@@ -725,16 +629,15 @@ implements IEntityAdditionalSpawnData {
             this.swingStartCalled = true;
             this.onSwingStart();
         }
-        for (int i = this.trailLength - 1; i > 0; --i) {
-            this.rotationCache[i] = this.rotationCache[i - 1];
-        }
+        System.arraycopy(rotationCache, 0, rotationCache, 1, trailLength - 1);
         this.rotationCache[0] = this.currentRotation;
         this.prevRotation = this.currentRotation;
-        float start = (float)Math.toRadians(this.startAngleDeg);
-        float end = (float)Math.toRadians(this.endAngleDeg);
-        float f = progress = this.timer < this.rotationDuration ? (float)(this.timer + 1) / (float)this.rotationDuration : 1.0f;
-        if (this.timer < this.rotationDuration) {
-            this.currentRotation = start + (end - start) * progress;
+        float progress = 1.0F;
+        if (timer < rotationDuration) {
+            float start = (float) Math.toRadians(startAngleDeg);
+            float end = (float) Math.toRadians(endAngleDeg);
+            progress = (float) (timer + 1) / rotationDuration;
+            currentRotation = start + (end - start) * progress;
         }
         if (!this.swingHalfCalled && progress >= 0.5f) {
             this.swingHalfCalled = true;
@@ -753,24 +656,17 @@ implements IEntityAdditionalSpawnData {
         if (this.timer > this.rotationDuration) {
             ++this.waitTimer;
         }
-        if (this.removeTimer == -100) {
-            if (this.rotationDuration == 1) {
-                if (this.waitTimer >= this.rotationDuration * 2 + 3) {
-                    this.discard();
-                }
-            } else if (this.rotationDuration == 2) {
-                if (this.waitTimer >= this.rotationDuration * 2 + 2) {
-                    this.discard();
-                }
-            } else if (this.rotationDuration == 3) {
-                if (this.waitTimer >= this.rotationDuration * 2 + 1) {
-                    this.discard();
-                }
-            } else if (this.waitTimer >= this.rotationDuration * 2) {
-                this.discard();
-            }
-        } else if (this.waitTimer >= this.rotationDuration * 2 + this.removeTimer) {
-            this.discard();
+        int extraTicks = removeTimer;
+        if (removeTimer == -100) {
+            extraTicks = switch (rotationDuration) {
+                case 1 -> 3;
+                case 2 -> 2;
+                case 3 -> 1;
+                default -> 0;
+            };
+        }
+        if (waitTimer >= rotationDuration * 2 + extraTicks) {
+            discard();
         }
     }
 
@@ -812,71 +708,53 @@ implements IEntityAdditionalSpawnData {
         return new Vec3(ox, oy, oz);
     }
 
+    private MeleeSweep sampleSweep(boolean dust) {
+        if (Math.abs(currentRotation - prevRotation) < 1.0E-5F) {
+            return null;
+        }
+        if (sweep == null || sweep.samples.length != hitboxSamples + 1) {
+            sweep = new MeleeSweep(hitboxSamples);
+        }
+        Vec3 held = getHeldRenderCenter(1.0F);
+        float centerRadius = (innerRadius + outerRadius) * 0.5F + (hitboxExtendOut - hitboxExtendIn) * 0.5F;
+        sweep.halfL = (hitboxLength + hitboxExtendIn + hitboxExtendOut) * 0.5F;
+        sweep.halfW = hitboxWidth * 0.5F;
+        sweep.halfH = hitboxHeight * (dust ? 0.05F : 0.5F);
+        float end = prevRotation + (currentRotation - prevRotation);
+        sweep.sample(held != null ? held : position(), swingRotation(), prevRotation, end, centerRadius);
+        return sweep;
+    }
+
     private void sweepDamage() {
-        List<HitBox> boxes = this.collectHitboxes(1.0f);
-        if (boxes.isEmpty()) {
+        MeleeSweep arc = sampleSweep(false);
+        if (arc == null) {
             return;
         }
-        double minX = Double.MAX_VALUE;
-        double minY = Double.MAX_VALUE;
-        double minZ = Double.MAX_VALUE;
-        double maxX = -1.7976931348623157E308;
-        double maxY = -1.7976931348623157E308;
-        double maxZ = -1.7976931348623157E308;
-        for (HitBox b : boxes) {
-            minX = Math.min(minX, b.center.x);
-            minY = Math.min(minY, b.center.y);
-            minZ = Math.min(minZ, b.center.z);
-            maxX = Math.max(maxX, b.center.x);
-            maxY = Math.max(maxY, b.center.y);
-            maxZ = Math.max(maxZ, b.center.z);
-        }
-        double pad = (double)Math.max(this.hitboxLength, Math.max(this.hitboxWidth, this.hitboxHeight)) + 2.0;
-        AABB broad = new AABB(minX - pad, minY - pad, minZ - pad, maxX + pad, maxY + pad, maxZ + pad);
-        UUID ownerId = this.getOwnerUUID();
-        List<Entity> candidates = this.level().getEntities((Entity)this, broad, e -> e instanceof LivingEntity && !(e instanceof Player) && e.isAlive() && (ownerId == null || !e.getUUID().equals(ownerId)));
-        if (candidates.isEmpty()) {
-            return;
-        }
-        for (Entity e2 : candidates) {
-            Item item;
-            if (this.alreadyHit.contains(e2.getId())) continue;
-            AABB bb = e2.getBoundingBox();
-            boolean hit = false;
-            for (HitBox b : boxes) {
-                if (!MeleeProjBase.obbIntersectsAabb(b, bb)) continue;
-                hit = true;
-                break;
+        double padding = Math.max(hitboxLength, Math.max(hitboxWidth, hitboxHeight)) + 2.0;
+        UUID ownerId = getOwnerUUID();
+        List<Entity> candidates = level().getEntities(this, arc.bounds(padding),
+                entity -> entity instanceof LivingEntity && !(entity instanceof Player)
+                        && entity.isAlive() && !entity.getUUID().equals(ownerId));
+        for (Entity entity : candidates) {
+            if (!(entity instanceof LivingEntity target) || (alreadyHit != null && alreadyHit.contains(target.getId()))
+                    || !arc.intersects(target.getBoundingBox())) {
+                continue;
             }
-            if (!hit) continue;
-            this.alreadyHit.add(e2.getId());
-            if (!(e2 instanceof LivingEntity)) continue;
-            LivingEntity le = (LivingEntity)e2;
-            float healthBefore = le.getHealth();
-            float absorbBefore = le.getAbsorptionAmount();
-            this.HitTarget(le);
-            if (this.level().isClientSide || !((item = this.displayStack.getItem()) instanceof IMeleeProjListener)) continue;
-            IMeleeProjListener l = (IMeleeProjListener)item;
-            if (l.onDisplayDamage(this, this.level(), le, healthBefore, absorbBefore)) {
-                return;
+            if (alreadyHit == null) {
+                alreadyHit = new IntOpenHashSet(4);
             }
-            this.spawnDamageValue(le, healthBefore, absorbBefore);
+            alreadyHit.add(target.getId());
+            float healthBefore = target.getHealth();
+            float absorbBefore = target.getAbsorptionAmount();
+            hitTarget(target);
+            if (displayStack.getItem() instanceof IMeleeProjListener listener) {
+                if (listener.onDisplayDamage(this, level(), target, healthBefore, absorbBefore)) {
+                    return;
+                }
+                float actualDamage = healthBefore - target.getHealth() + (absorbBefore - target.getAbsorptionAmount());
+                MeleeProjHooks.spawnDamageText(target, Math.max(0.0F, actualDamage));
+            }
         }
-    }
-
-    private static boolean obbIntersectsAabb(HitBox b, AABB aabb) {
-        Vec3 ac = aabb.getCenter();
-        double ex = aabb.getXsize() * 0.5;
-        double ey = aabb.getYsize() * 0.5;
-        double ez = aabb.getZsize() * 0.5;
-        Vec3 d = ac.subtract(b.center);
-        return MeleeProjBase.sepOk(d, b.axisL, b.halfL, ex, ey, ez) && MeleeProjBase.sepOk(d, b.axisW, b.halfW, ex, ey, ez) && MeleeProjBase.sepOk(d, b.axisH, b.halfH, ex, ey, ez);
-    }
-
-    private static boolean sepOk(Vec3 d, Vector3f axis, float half, double ex, double ey, double ez) {
-        double aabbProj;
-        double dist = Math.abs(d.x * (double)axis.x + d.y * (double)axis.y + d.z * (double)axis.z);
-        return dist <= (double)half + (aabbProj = ex * (double)Math.abs(axis.x) + ey * (double)Math.abs(axis.y) + ez * (double)Math.abs(axis.z));
     }
 
     private DamageSource damageSource() {
@@ -893,72 +771,35 @@ implements IEntityAdditionalSpawnData {
     }
 
     private void spawnHitboxParticles() {
-        if (this.hitParticle == null || this.particleCount <= 0) {
+        if (hitParticle == null || particleCount <= 0) {
             return;
         }
-        List<HitBox> boxes = this.collectHitboxes(1.0f, true);
-        if (boxes.isEmpty()) {
+        MeleeSweep arc = sampleSweep(true);
+        if (arc == null) {
             return;
         }
-        float sign = Math.signum(this.currentRotation - this.prevRotation);
-        if (sign == 0.0f) {
-            sign = 1.0f;
+        float sign = Math.signum(currentRotation - prevRotation);
+        if (sign == 0.0F) {
+            sign = 1.0F;
         }
-        for (int i = 0; i < this.particleCount; ++i) {
-            HitBox b = boxes.get(this.random.nextInt(boxes.size()));
-            float rl = (this.random.nextFloat() * 2.0f - 1.0f) * b.halfL;
-            float rw = (this.random.nextFloat() * 2.0f - 1.0f) * b.halfW;
-            float rh = (this.random.nextFloat() * 2.0f - 1.0f) * b.halfH;
-            double px = b.center.x + (double)(b.axisL.x * rl) + (double)(b.axisW.x * rw) + (double)(b.axisH.x * rh);
-            double py = b.center.y + (double)(b.axisL.y * rl) + (double)(b.axisW.y * rw) + (double)(b.axisH.y * rh);
-            double pz = b.center.z + (double)(b.axisL.z * rl) + (double)(b.axisW.z * rw) + (double)(b.axisH.z * rh);
-            double vx = b.axisW.x * sign * this.particleSpeed;
-            double vy = b.axisW.y * sign * this.particleSpeed;
-            double vz = b.axisW.z * sign * this.particleSpeed;
-            if (this.particleSpeedRandom > 0.0f) {
-                vx += (double)((this.random.nextFloat() * 2.0f - 1.0f) * this.particleSpeedRandom);
-                vy += (double)((this.random.nextFloat() * 2.0f - 1.0f) * this.particleSpeedRandom);
-                vz += (double)((this.random.nextFloat() * 2.0f - 1.0f) * this.particleSpeedRandom);
+        for (int i = 0; i < particleCount; i++) {
+            MeleeSweep.Sample sample = arc.samples[random.nextInt(arc.samples.length)];
+            float rl = (random.nextFloat() * 2.0F - 1.0F) * arc.halfL;
+            float rw = (random.nextFloat() * 2.0F - 1.0F) * arc.halfW;
+            float rh = (random.nextFloat() * 2.0F - 1.0F) * arc.halfH;
+            double px = sample.x + sample.blade.x * rl + sample.tangent.x * rw + arc.normal.x * rh;
+            double py = sample.y + sample.blade.y * rl + sample.tangent.y * rw + arc.normal.y * rh;
+            double pz = sample.z + sample.blade.z * rl + sample.tangent.z * rw + arc.normal.z * rh;
+            double vx = sample.tangent.x * sign * particleSpeed;
+            double vy = sample.tangent.y * sign * particleSpeed;
+            double vz = sample.tangent.z * sign * particleSpeed;
+            if (particleSpeedRandom > 0.0F) {
+                vx += (random.nextFloat() * 2.0F - 1.0F) * particleSpeedRandom;
+                vy += (random.nextFloat() * 2.0F - 1.0F) * particleSpeedRandom;
+                vz += (random.nextFloat() * 2.0F - 1.0F) * particleSpeedRandom;
             }
-            this.level().addParticle(this.hitParticle, px, py, pz, vx, vy, vz);
+            level().addParticle(hitParticle, px, py, pz, vx, vy, vz);
         }
-    }
-
-    public List<HitBox> collectHitboxes(float partialTicks) {
-        return this.collectHitboxes(partialTicks, false);
-    }
-
-    public List<HitBox> collectHitboxes(float partialTicks, boolean isDust) {
-        ArrayList<HitBox> boxes = new ArrayList<HitBox>();
-        if (Math.abs(this.currentRotation - this.prevRotation) < 1.0E-5f) {
-            return boxes;
-        }
-        Vec3 origin = this.getHeldRenderCenter(partialTicks);
-        double ox = origin != null ? origin.x : this.getX();
-        double oy = origin != null ? origin.y : this.getY();
-        double oz = origin != null ? origin.z : this.getZ();
-        float from = this.prevRotation;
-        float to = this.prevRotation + (this.currentRotation - this.prevRotation) * partialTicks;
-        Quaternionf rot = this.swingRotation();
-        Vector3f planeX = rot.transform(new Vector3f(1.0f, 0.0f, 0.0f)).normalize();
-        Vector3f planeY = rot.transform(new Vector3f(0.0f, 1.0f, 0.0f)).normalize();
-        Vector3f planeN = rot.transform(new Vector3f(0.0f, 0.0f, 1.0f)).normalize();
-        float fullLen = this.hitboxLength + this.hitboxExtendIn + this.hitboxExtendOut;
-        float halfL = fullLen * 0.5f;
-        float halfW = this.hitboxWidth * 0.5f;
-        float halfH = isDust ? this.hitboxHeight * 0.05f : this.hitboxHeight * 0.5f;
-        float centerR = (this.innerRadius + this.outerRadius) * 0.5f + (this.hitboxExtendOut - this.hitboxExtendIn) * 0.5f;
-        for (int s = 0; s <= this.hitboxSamples; ++s) {
-            float a = from + (to - from) * ((float)s / (float)this.hitboxSamples);
-            float cos = (float)Math.cos(a);
-            float sin = (float)Math.sin(a);
-            Vector3f bladeAxis = new Vector3f((Vector3fc)planeX).mul(cos).add((Vector3fc)new Vector3f((Vector3fc)planeY).mul(sin)).normalize();
-            Vector3f tangent = new Vector3f((Vector3fc)planeX).mul(-sin).add((Vector3fc)new Vector3f((Vector3fc)planeY).mul(cos)).normalize();
-            Vector3f localCenter = new Vector3f((Vector3fc)bladeAxis).mul(centerR);
-            Vec3 center = new Vec3(ox + (double)localCenter.x, oy + (double)localCenter.y, oz + (double)localCenter.z);
-            boxes.add(new HitBox(center, bladeAxis, tangent, new Vector3f((Vector3fc)planeN), halfL, halfW, halfH));
-        }
-        return boxes;
     }
 
     public void readAdditionalSaveData(CompoundTag c) {
@@ -999,9 +840,9 @@ implements IEntityAdditionalSpawnData {
             c.putUUID("Owner", ownerId);
         }
         c.putBoolean("FaceDir", this.faceOwnerDirection);
-        c.putBoolean("Held", ((Boolean)this.entityData.get(DATA_HELD)).booleanValue());
-        c.putFloat("FaceYaw", ((Float)this.entityData.get(DATA_FACE_YAW)).floatValue());
-        c.putFloat("FacePitch", ((Float)this.entityData.get(DATA_FACE_PITCH)).floatValue());
+        c.putBoolean("Held", entityData.get(DATA_HELD));
+        c.putFloat("FaceYaw", entityData.get(DATA_FACE_YAW));
+        c.putFloat("FacePitch", entityData.get(DATA_FACE_PITCH));
         c.putBoolean("SwStart", this.swingStartCalled);
         c.putBoolean("SwHalf", this.swingHalfCalled);
         c.putBoolean("SwEnd", this.swingEndCalled);
@@ -1118,27 +959,4 @@ implements IEntityAdditionalSpawnData {
     private static <T extends ParticleOptions> T readParticleOptions(FriendlyByteBuf buf, ParticleType<T> type) {
         return (T)type.getDeserializer().fromNetwork(type, buf);
     }
-
-    public static final class HitBox {
-        public final Vec3 center;
-        public final Vector3f axisL;
-        public final Vector3f axisW;
-        public final Vector3f axisH;
-        public final float halfL;
-        public final float halfW;
-        public final float halfH;
-
-        public HitBox(Vec3 c, Vector3f l, Vector3f w, Vector3f h, float hl, float hw, float hh) {
-            this.center = c;
-            this.axisL = l;
-            this.axisW = w;
-            this.axisH = h;
-            this.halfL = hl;
-            this.halfW = hw;
-            this.halfH = hh;
-        }
-    }
 }
-
-
-

@@ -2,20 +2,17 @@ package miku.united_as_one.genesis.combat.meleeproj;
 
 import io.redspace.ironsspellbooks.api.util.CameraShakeData;
 import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
-import java.util.List;
 import miku.united_as_one.genesis.content.entity.effect.MeleeDamageTextEntity;
 import miku.united_as_one.genesis.registries.EntityRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 public final class MeleeProjHooks {
     private MeleeProjHooks() {
     }
 
-    public static void shakeInRadius(Vec3 center, double radius, float intensity, int durationTicks, ShakeType type,
-                                     List<? extends Player> players) {
+    public static void shakeInRadius(Vec3 center, double radius, float intensity, int durationTicks) {
         if (center == null || radius <= 0.0D || intensity <= 0.0F || durationTicks <= 0) {
             return;
         }
@@ -41,15 +38,5 @@ public final class MeleeProjHooks {
                 0.0F
         );
         level.addFreshEntity(text);
-    }
-
-    public enum ShakeType {
-        RANDOM,
-        HORIZONTAL,
-        VERTICAL,
-        CIRCULAR,
-        EXPLOSION,
-        PULSE,
-        WAVE
     }
 }
