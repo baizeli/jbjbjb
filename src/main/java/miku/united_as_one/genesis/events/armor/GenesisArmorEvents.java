@@ -15,7 +15,7 @@ import io.redspace.ironsspellbooks.setup.PacketDistributor;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.GenesisArmorMaterials;
-import miku.united_as_one.genesis.utils.ArmorSetUtil;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorPiece;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -24,7 +24,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobType;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -32,6 +31,7 @@ import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,25 +54,29 @@ public final class GenesisArmorEvents {
             return;
         }
 
-        Player player = event.player;
-        applyNightVision(player);
+        var helmet = material(event.player, EquipmentSlot.HEAD);
+        if (helmet == GenesisArmorMaterials.DIVINE_METAL || helmet == GenesisArmorMaterials.VIOLET_ZENITH
+                || helmet == GenesisArmorMaterials.CHAOS_SPELL) {
+            event.player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false));
+        }
     }
 
     @SubscribeEvent
     public static void onSpellDamage(SpellDamageEvent event) {
-        LivingEntity target = event.getEntity();
-        if (ArmorSetUtil.hasFullSet(target, GenesisArmorMaterials.VIOLET_ZENITH)) {
+        var set = combatSet(event.getEntity());
+        if (set == GenesisArmorMaterials.VIOLET_ZENITH) {
             event.setAmount(event.getAmount() * 0.5F);
             return;
         }
 
-        if (!ArmorSetUtil.hasFullSet(target, GenesisArmorMaterials.DIVINE_METAL)) {
+        if (set != GenesisArmorMaterials.DIVINE_METAL) {
             return;
         }
 
-        if (event.getSpellDamageSource().spell().getSchoolType() == SchoolRegistry.HOLY.get()) {
+        var school = event.getSpellDamageSource().spell().getSchoolType();
+        if (school == SchoolRegistry.HOLY.get()) {
             event.setAmount(event.getAmount() * 0.1F);
-        } else if (event.getSpellDamageSource().spell().getSchoolType() == SchoolRegistry.BLOOD.get()) {
+        } else if (school == SchoolRegistry.BLOOD.get()) {
             event.setAmount(event.getAmount() * 0.5F);
         }
     }
@@ -81,7 +85,8 @@ public final class GenesisArmorEvents {
     public static void onLivingHurt(LivingHurtEvent event) {
         LivingEntity target = event.getEntity();
 
-        if (ArmorSetUtil.hasFullSet(target, GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL)) {
+        var set = combatSet(target);
+        if (set == GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL) {
             float maxDamage = target.getMaxHealth() * 0.7F;
             if (event.getAmount() > maxDamage) {
                 event.setAmount(maxDamage);
@@ -92,20 +97,17 @@ public final class GenesisArmorEvents {
             return;
         }
 
-        if (ArmorSetUtil.hasFullSet(target, GenesisArmorMaterials.DIVINE_METAL)) {
+        if (set == GenesisArmorMaterials.DIVINE_METAL) {
             reflectUndeadDamage(event, target);
-        }
-
-        if (ArmorSetUtil.hasFullSet(target, GenesisArmorMaterials.VIOLET_ZENITH)) {
+        } else if (set == GenesisArmorMaterials.VIOLET_ZENITH) {
             reflectVioletWave(event, target);
         }
     }
 
     @SubscribeEvent
     public static void onLivingKnockBack(LivingKnockBackEvent event) {
-        LivingEntity entity = event.getEntity();
-        if (ArmorSetUtil.hasFullSet(entity, GenesisArmorMaterials.DIVINE_METAL)
-                || ArmorSetUtil.hasFullSet(entity, GenesisArmorMaterials.VIOLET_ZENITH)) {
+        var set = combatSet(event.getEntity());
+        if (set == GenesisArmorMaterials.DIVINE_METAL || set == GenesisArmorMaterials.VIOLET_ZENITH) {
             event.setCanceled(true);
         }
     }
@@ -113,7 +115,8 @@ public final class GenesisArmorEvents {
     @SubscribeEvent
     public static void onSpellCooldownAdded(SpellCooldownAddedEvent.Pre event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-                || !ArmorSetUtil.hasFullSet(player, GenesisArmorMaterials.VIOLET_ZENITH)
+                || material(player, EquipmentSlot.HEAD) != GenesisArmorMaterials.VIOLET_ZENITH
+                || !matchesBody(player, GenesisArmorMaterials.VIOLET_ZENITH)
                 || player.getRandom().nextFloat() >= 0.3F) {
             return;
         }
@@ -145,25 +148,50 @@ public final class GenesisArmorEvents {
         MANA_REPAIR_PROGRESS.remove(event.getEntity().getUUID());
     }
 
-    private static void applyNightVision(Player player) {
-        if (ArmorSetUtil.isWearing(player, GenesisArmorMaterials.DIVINE_METAL, EquipmentSlot.HEAD)
-                || ArmorSetUtil.isWearing(player, GenesisArmorMaterials.VIOLET_ZENITH, EquipmentSlot.HEAD)
-                || ArmorSetUtil.isWearing(player, GenesisArmorMaterials.CHAOS_SPELL, EquipmentSlot.HEAD)) {
-            player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, false, false));
+    @Nullable
+    private static GenesisArmorMaterials material(LivingEntity entity, EquipmentSlot slot) {
+        return entity.getItemBySlot(slot).getItem() instanceof GenesisArmorPiece armor ? armor.genesisMaterial() : null;
+    }
+
+    @Nullable
+    private static GenesisArmorMaterials combatSet(LivingEntity entity) {
+        var helmet = material(entity, EquipmentSlot.HEAD);
+        if (helmet != GenesisArmorMaterials.DIVINE_METAL && helmet != GenesisArmorMaterials.VIOLET_ZENITH
+                && helmet != GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL) {
+            return null;
         }
+        return matchesBody(entity, helmet) ? helmet : null;
+    }
+
+    private static boolean matchesBody(LivingEntity entity, GenesisArmorMaterials helmet) {
+        return material(entity, EquipmentSlot.CHEST) == helmet
+                && material(entity, EquipmentSlot.LEGS) == helmet
+                && material(entity, EquipmentSlot.FEET) == helmet;
     }
 
     private static float repairGenesisArmorFromMana(ServerPlayer player, float gainedMana) {
-        List<ItemStack> damagedArmor = new ArrayList<>();
+        var armor = player.getInventory().armor;
+        ItemStack first = null;
+        List<ItemStack> damagedArmor = null;
         int totalDamage = 0;
-        for (ItemStack stack : player.getInventory().armor) {
-            if (ArmorSetUtil.isGenesisArmor(stack) && stack.getDamageValue() > 0) {
+        for (int i = 0; i < armor.size(); i++) {
+            ItemStack stack = armor.get(i);
+            if (!(stack.getItem() instanceof GenesisArmorPiece)) continue;
+            int damage = stack.getDamageValue();
+            if (damage <= 0) continue;
+            totalDamage += damage;
+            if (first == null) {
+                first = stack;
+            } else {
+                if (damagedArmor == null) {
+                    damagedArmor = new ArrayList<>(armor.size());
+                    damagedArmor.add(first);
+                }
                 damagedArmor.add(stack);
-                totalDamage += stack.getDamageValue();
             }
         }
 
-        if (damagedArmor.isEmpty()) {
+        if (first == null) {
             MANA_REPAIR_PROGRESS.remove(player.getUUID());
             return 0.0F;
         }
@@ -177,16 +205,20 @@ public final class GenesisArmorEvents {
         }
 
         storedMana += consumedMana;
-        while (storedMana >= MANA_PER_DURABILITY && !damagedArmor.isEmpty()) {
-            ItemStack stack = damagedArmor.get(player.getRandom().nextInt(damagedArmor.size()));
+        int remaining = damagedArmor == null ? 1 : damagedArmor.size();
+        while (storedMana >= MANA_PER_DURABILITY && remaining > 0) {
+            // Even a single piece consumes a random draw in the original repair sequence.
+            int index = player.getRandom().nextInt(remaining);
+            ItemStack stack = damagedArmor == null ? first : damagedArmor.get(index);
             stack.setDamageValue(stack.getDamageValue() - 1);
             storedMana -= MANA_PER_DURABILITY;
             if (stack.getDamageValue() <= 0) {
-                damagedArmor.remove(stack);
+                if (damagedArmor != null) damagedArmor.remove(index);
+                remaining--;
             }
         }
 
-        if (damagedArmor.isEmpty()) {
+        if (remaining == 0) {
             MANA_REPAIR_PROGRESS.remove(playerId);
         } else {
             MANA_REPAIR_PROGRESS.put(playerId, storedMana);
