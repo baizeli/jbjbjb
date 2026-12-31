@@ -6,7 +6,6 @@ import miku.united_as_one.genesis.registries.SpellAttributesRegistry;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -18,32 +17,38 @@ import java.util.UUID;
  * 根据{@code SpellAttributesRegistry.MAX_MANA_PERCENT}同步实体的{@code AttributeRegistry.MAX_MANA}属性
  */
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
-public class AttributeSyncHandler {
+public final class AttributeSyncHandler {
     private static final UUID MAX_MANA_PERCENT_UUID = Mth.createInsecureUUID(RandomSource.createNewThreadLocalInstance());
+    private static final AttributeModifier DEFAULT_MODIFIER = manaModifier(0.0D);
+
+    private AttributeSyncHandler() {}
 
     @SubscribeEvent
     public static void syncMaxManaPercentModifier(LivingEvent.LivingTickEvent event) {
         LivingEntity living = event.getEntity();
-        if (living.level().isClientSide())
-            return;
+        if (living.level().isClientSide()) return;
 
-        AttributeInstance maxMana = living.getAttribute(AttributeRegistry.MAX_MANA.get());
-        if (maxMana == null)
-            return;
+        // Stay on AttributeMap's read path while the modifier is unchanged.
+        var attributes = living.getAttributes();
+        var mana = AttributeRegistry.MAX_MANA.get();
+        boolean present = attributes.hasModifier(mana, MAX_MANA_PERCENT_UUID);
+        if (!present && !attributes.hasAttribute(mana)) return;
 
-        double percent = living.getAttributeValue(SpellAttributesRegistry.MAX_MANA_PERCENT.get());
-        double targetAmount = percent - 1.0D;
+        double amount = living.getAttributeValue(SpellAttributesRegistry.MAX_MANA_PERCENT.get()) - 1.0D;
+        if (present && Double.compare(attributes.getModifierValue(mana, MAX_MANA_PERCENT_UUID), amount) == 0) return;
 
-        AttributeModifier existing = maxMana.getModifier(MAX_MANA_PERCENT_UUID);
-        if (existing != null && Double.compare(existing.getAmount(), targetAmount) == 0)
-            return;
+        var maxMana = living.getAttribute(mana);
+        if (maxMana == null) return;
+        if (present) maxMana.removeModifier(MAX_MANA_PERCENT_UUID);
+        maxMana.addTransientModifier(amount == 0.0D ? DEFAULT_MODIFIER : manaModifier(amount));
+    }
 
-        maxMana.removeModifier(MAX_MANA_PERCENT_UUID);
-        maxMana.addTransientModifier(new AttributeModifier(
+    private static AttributeModifier manaModifier(double amount) {
+        return new AttributeModifier(
                 MAX_MANA_PERCENT_UUID,
                 Genesis.MOD_ID + ":max_mana_percent",
-                targetAmount,
+                amount,
                 AttributeModifier.Operation.MULTIPLY_TOTAL
-        ));
+        );
     }
 }
