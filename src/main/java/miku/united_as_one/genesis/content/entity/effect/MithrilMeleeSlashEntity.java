@@ -14,11 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
@@ -71,7 +67,9 @@ public class MithrilMeleeSlashEntity extends Entity {
             this.moveTo(renderPosition(living));
             if (!this.level().isClientSide && !this.hasHit && this.tickCount >= 2) {
                 this.hasHit = true;
-                this.hitTargets(living);
+                if (living.getMainHandItem().getItem() instanceof MithrilSword sword) {
+                    sword.hitTargets(level(), living, getStage(), getDamageMultiplier());
+                }
             }
         }
         if (!this.level().isClientSide && this.tickCount >= LIFE_TIME) {
@@ -117,41 +115,6 @@ public class MithrilMeleeSlashEntity extends Entity {
 
     public static void spawn(ServerLevel level, LivingEntity owner, int stage, int color, float damageMultiplier) {
         level.addFreshEntity(new MithrilMeleeSlashEntity(level, owner, stage, color, damageMultiplier));
-    }
-
-    private void hitTargets(LivingEntity owner) {
-        ItemStack stack = owner.getMainHandItem();
-        if (!(stack.getItem() instanceof MithrilSword)) {
-            return;
-        }
-        float range = this.getStage() == 2 ? 5.6F : 4.2F;
-        float halfAngleCos = this.getStage() == 2 ? 0.10F : 0.24F;
-        float damage = (float) owner.getAttributeValue(Attributes.ATTACK_DAMAGE) * this.getDamageMultiplier();
-        if (damage <= 0.0F) {
-            return;
-        }
-
-        Vec3 origin = owner.getEyePosition();
-        Vec3 look = owner.getLookAngle().normalize();
-        AABB area = owner.getBoundingBox().inflate(range, 2.0D, range);
-        DamageSource source = owner instanceof Player player
-                ? owner.damageSources().playerAttack(player)
-                : owner.damageSources().mobAttack(owner);
-
-        for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, area,
-                entity -> entity.isAlive() && entity != owner && !owner.isAlliedTo(entity))) {
-            Vec3 toTarget = target.getBoundingBox().getCenter().subtract(origin);
-            double distanceSqr = toTarget.lengthSqr();
-            if (distanceSqr > range * range || distanceSqr < 0.0001D) {
-                continue;
-            }
-            Vec3 direction = toTarget.normalize();
-            if (direction.dot(look) < halfAngleCos) {
-                continue;
-            }
-
-            target.hurt(source, damage);
-        }
     }
 
     private static Vec3 renderPosition(LivingEntity owner) {

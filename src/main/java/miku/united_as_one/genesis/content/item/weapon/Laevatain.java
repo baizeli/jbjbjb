@@ -80,41 +80,45 @@ public class Laevatain extends SwordItem implements IAutoSwingItem, IMeleeProjLi
 
     @Override
     public boolean onHitTarget(MeleeProjBase proj, Level level, LivingEntity attacker, LivingEntity target, int hitType) {
-        if (!level.isClientSide && attacker != null && target != null) {
-            float before = damageState(target);
-            DamageSource source = attacker instanceof Player player
-                    ? attacker.damageSources().playerAttack(player)
-                    : attacker.damageSources().mobAttack(attacker);
-            target.invulnerableTime = 0;
-            if (target.hurt(source, proj.getDamage())) {
-                level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
-                        attacker.getSoundSource(), 2.0F, 1.0F);
-                float actualDamage = Math.max(0.0F, before - damageState(target));
-                if (hitType == 1) {
-                    triggerFinalComboHit(target, attacker, actualDamage);
-                }
+        if (level.isClientSide || attacker == null || target == null) {
+            return true;
+        }
+        float before = hitType == 1 ? damageState(target) : 0.0F;
+        DamageSource source = attackSource(attacker);
+        target.invulnerableTime = 0;
+        if (target.hurt(source, proj.getDamage())) {
+            level.playSound(null, target.getX(), target.getY(), target.getZ(), SoundEvents.PLAYER_ATTACK_STRONG,
+                    attacker.getSoundSource(), 2.0F, 1.0F);
+            if (hitType == 1) {
+                triggerFinalComboHit(target, attacker, Math.max(0.0F, before - damageState(target)));
             }
         }
         return true;
     }
 
+    private static DamageSource attackSource(LivingEntity attacker) {
+        return attacker instanceof Player player
+                ? attacker.damageSources().playerAttack(player)
+                : attacker.damageSources().mobAttack(attacker);
+    }
+
     private static void swingA(ServerPlayer player, ServerLevel level, ItemStack stack, int index) {
-        spawn(player, level, stack, 0.0F, 215.0F, 3, 0.0F, 90.0F, 75.0F, 1.0F, 1, 0, 0);
+        spawn(player, level, stack, 0.0F, 215.0F, 3, 0.0F, 75.0F, 1.0F, 0, 0);
     }
 
     private static void swingB(ServerPlayer player, ServerLevel level, ItemStack stack, int index) {
-        spawn(player, level, stack, 90.0F, 300.0F, 3, 0.0F, 90.0F, -40.0F, 1.0F, 1, 0, 0);
+        spawn(player, level, stack, 90.0F, 300.0F, 3, 0.0F, -40.0F, 1.0F, 0, 0);
     }
 
     private static void swingC(ServerPlayer player, ServerLevel level, ItemStack stack, int index) {
-        spawn(player, level, stack, 250.0F, 0.0F, 2, -45.0F, 90.0F, 75.0F,
-                FINAL_PRIMARY_DAMAGE_MULTIPLIER, 1, 1, 1);
-        spawn(player, level, stack, 0.0F, 230.0F, 4, -45.0F, 90.0F, 90.0F,
-                FINAL_SECONDARY_DAMAGE_MULTIPLIER, 1, 0, 2);
+        spawn(player, level, stack, 250.0F, 0.0F, 2, -45.0F, 75.0F,
+                FINAL_PRIMARY_DAMAGE_MULTIPLIER, 1, 1);
+        spawn(player, level, stack, 0.0F, 230.0F, 4, -45.0F, 90.0F,
+                FINAL_SECONDARY_DAMAGE_MULTIPLIER, 0, 2);
     }
 
     private static void spawn(ServerPlayer player, ServerLevel level, ItemStack stack, float startDeg, float endDeg,
-                              int duration, float rx, float ry, float rz, float damagePower, int removeTime,
+                              int duration, float rx, float rz, float damagePower,
                               int useType, int hitType) {
         MeleeProjBase proj = new MeleeProjBase(EntityRegistry.MELEE_PROJ_BASE.get(), level);
         proj.moveTo(player.getX(), player.getY() + player.getBbHeight() * 0.65D, player.getZ(), player.getYRot(), player.getXRot());
@@ -127,7 +131,7 @@ public class Laevatain extends SwordItem implements IAutoSwingItem, IMeleeProjLi
         proj.setTrailColorTexture(MeleeProjResources.COLOR_7);
         proj.setTrailTexture(MeleeProjResources.TRAIL_9);
         proj.setTrailLength(6);
-        proj.setRemoveTimer(removeTime);
+        proj.setRemoveTimer(1);
         proj.setFirstPersonNoDepth(true);
         proj.setUseType(useType);
         proj.setHitType(hitType);
@@ -157,7 +161,7 @@ public class Laevatain extends SwordItem implements IAutoSwingItem, IMeleeProjLi
         proj.setRotationDuration(duration);
         proj.setDamage((float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * damagePower);
         proj.setPlaneRotXDeg(rx);
-        proj.setPlaneRotYDeg(ry);
+        proj.setPlaneRotYDeg(90.0F);
         proj.setPlaneRotZDeg(rz);
         level.addFreshEntity(proj);
     }
@@ -174,9 +178,7 @@ public class Laevatain extends SwordItem implements IAutoSwingItem, IMeleeProjLi
 
     private static float dealAoeDamage(Level level, LivingEntity attacker, LivingEntity primaryTarget, float damage) {
         AABB area = primaryTarget.getBoundingBox().inflate(AOE_RADIUS);
-        DamageSource source = attacker instanceof Player player
-                ? attacker.damageSources().playerAttack(player)
-                : attacker.damageSources().mobAttack(attacker);
+        DamageSource source = attackSource(attacker);
         float totalDamage = 0.0F;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area,
                 entity -> entity.isAlive() && entity != attacker && entity != primaryTarget && !attacker.isAlliedTo(entity))) {

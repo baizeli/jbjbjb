@@ -241,7 +241,7 @@ public final class ItemRegistry {
 
     private static ItemEntry<MithrilSword> mithrilSword() {
         return Genesis.L2_REGISTRATE
-                .item("mithril_sword", properties -> new MithrilSword(GenesisTiers.MITHRIL, 3, -2.4F, properties))
+                .item("mithril_sword", properties -> new MithrilSword(GenesisTiers.MITHRIL, properties))
                 .initialProperties(ItemRegistry::epicProps)
                 .setData(ProviderType.ITEM_MODEL, (ctx, prov) -> {
                 })
