@@ -1,34 +1,22 @@
 package miku.united_as_one.genesis.network.packet;
 
-import java.util.function.Supplier;
 import miku.united_as_one.genesis.network.GenesisNetwork;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.PacketDistributor;
 
-public class ResetAttackTickerPacket {
+public enum ResetAttackTickerPacket {
+    INSTANCE;
+
     public static void send(ServerPlayer player) {
-        GenesisNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), new ResetAttackTickerPacket());
+        GenesisNetwork.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), INSTANCE);
     }
 
     public static ResetAttackTickerPacket decode(FriendlyByteBuf buffer) {
-        return new ResetAttackTickerPacket();
+        return INSTANCE;
     }
 
-    public static void encode(ResetAttackTickerPacket packet, FriendlyByteBuf buffer) {
-    }
-
-    public static void handle(ResetAttackTickerPacket packet, Supplier<NetworkEvent.Context> contextSupplier) {
-        NetworkEvent.Context context = contextSupplier.get();
-        context.enqueueWork(() -> {
-            LocalPlayer player = Minecraft.getInstance().player;
-            if (player != null) {
-                player.resetAttackStrengthTicker();
-            }
-        });
-        context.setPacketHandled(true);
+    public void encode(FriendlyByteBuf buffer) {
+        // The discriminator is the complete message.
     }
 }
