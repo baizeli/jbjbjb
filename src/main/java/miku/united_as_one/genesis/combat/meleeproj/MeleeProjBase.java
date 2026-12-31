@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import miku.united_as_one.genesis.network.packet.ResetAttackTickerPacket;
-import net.minecraft.core.IdMap;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -605,7 +604,6 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
 
     @Override
     public void tick() {
-        LivingEntity livingEntity;
         LivingEntity owner;
         super.tick();
         if (this.isHeldByOwner() && (owner = this.resolveOwner()) != null) {
@@ -617,13 +615,9 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
             this.zOld = this.getZ();
             this.setPos(cx, cy, cz);
         }
-        if (this.user != null && (livingEntity = this.user) instanceof Player) {
-            Player player = (Player)livingEntity;
-            if (!this.level().isClientSide && player instanceof ServerPlayer) {
-                ServerPlayer serverPlayer = (ServerPlayer)player;
-                serverPlayer.resetAttackStrengthTicker();
-                ResetAttackTickerPacket.send(serverPlayer);
-            }
+        if (user instanceof ServerPlayer player) {
+            player.resetAttackStrengthTicker();
+            ResetAttackTickerPacket.send(player);
         }
         if (!this.swingStartCalled) {
             this.swingStartCalled = true;
@@ -855,6 +849,7 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         }
     }
 
+    @Override
     public void writeSpawnData(FriendlyByteBuf buf) {
         buf.writeVarInt(this.trailLength);
         buf.writeVarInt(this.segment);
@@ -871,24 +866,24 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         buf.writeFloat(this.hitboxLength);
         buf.writeFloat(this.hitboxExtendIn);
         buf.writeFloat(this.hitboxExtendOut);
-        buf.writeInt(this.removeTimer);
+        buf.writeVarInt(removeTimer);
         buf.writeFloat(this.hitboxWidth);
         buf.writeFloat(this.hitboxHeight);
         buf.writeFloat(this.damage);
         buf.writeFloat(this.shakeIntensity);
-        buf.writeInt(this.shakeTime);
-        buf.writeInt(this.hitType);
+        buf.writeVarInt(shakeTime);
+        buf.writeVarInt(hitType);
         buf.writeVarInt(this.hitboxSamples);
         buf.writeVarInt(this.useType);
         buf.writeFloat(this.brightness);
         buf.writeBoolean(this.faceOwnerDirection);
-        buf.writeResourceLocation(this.trailTexture);
-        buf.writeResourceLocation(this.trailColorTexture);
-        buf.writeResourceLocation(this.trailWarpTexture);
-        buf.writeResourceLocation(this.trailTexture0);
-        buf.writeResourceLocation(this.trailTexture1);
-        buf.writeResourceLocation(this.trailTexture2);
-        buf.writeResourceLocation(this.trailBloomTexture);
+        MeleeProjResources.writeTexture(buf, trailTexture);
+        MeleeProjResources.writeTexture(buf, trailColorTexture);
+        MeleeProjResources.writeTexture(buf, trailWarpTexture);
+        MeleeProjResources.writeTexture(buf, trailTexture0);
+        MeleeProjResources.writeTexture(buf, trailTexture1);
+        MeleeProjResources.writeTexture(buf, trailTexture2);
+        MeleeProjResources.writeTexture(buf, trailBloomTexture);
         buf.writeBoolean(this.spellDamageSource != null);
         if (this.spellDamageSource != null) {
             buf.writeResourceLocation(this.spellDamageSource);
@@ -899,19 +894,19 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         }
         buf.writeBoolean(this.firstPersonNoDepth);
         buf.writeItem(this.getDisplayStack());
-        buf.writeInt(this.particleCount);
+        buf.writeVarInt(particleCount);
         buf.writeFloat(this.particleSpeed);
         buf.writeFloat(this.particleSpeedRandom);
         boolean hasParticle = this.hitParticle != null;
         buf.writeBoolean(hasParticle);
         if (hasParticle) {
-            buf.writeId((IdMap)BuiltInRegistries.PARTICLE_TYPE, (Object)this.hitParticle.getType());
+            buf.writeId(BuiltInRegistries.PARTICLE_TYPE, hitParticle.getType());
             this.hitParticle.writeToNetwork(buf);
         }
     }
 
+    @Override
     public void readSpawnData(FriendlyByteBuf buf) {
-        ParticleType type;
         this.trailLength = buf.readVarInt();
         this.segment = buf.readVarInt();
         this.startAngleDeg = buf.readFloat();
@@ -927,36 +922,37 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         this.hitboxLength = buf.readFloat();
         this.hitboxExtendIn = buf.readFloat();
         this.hitboxExtendOut = buf.readFloat();
-        this.removeTimer = buf.readInt();
+        removeTimer = buf.readVarInt();
         this.hitboxWidth = buf.readFloat();
         this.hitboxHeight = buf.readFloat();
         this.damage = buf.readFloat();
         this.shakeIntensity = buf.readFloat();
-        this.shakeTime = buf.readInt();
-        this.hitType = buf.readInt();
+        shakeTime = buf.readVarInt();
+        hitType = buf.readVarInt();
         this.hitboxSamples = buf.readVarInt();
         this.useType = buf.readVarInt();
         this.brightness = buf.readFloat();
         this.faceOwnerDirection = buf.readBoolean();
-        this.trailTexture = buf.readResourceLocation();
-        this.trailColorTexture = buf.readResourceLocation();
-        this.trailWarpTexture = buf.readResourceLocation();
-        this.trailTexture0 = buf.readResourceLocation();
-        this.trailTexture1 = buf.readResourceLocation();
-        this.trailTexture2 = buf.readResourceLocation();
-        this.trailBloomTexture = buf.readResourceLocation();
+        trailTexture = MeleeProjResources.readTexture(buf);
+        trailColorTexture = MeleeProjResources.readTexture(buf);
+        trailWarpTexture = MeleeProjResources.readTexture(buf);
+        trailTexture0 = MeleeProjResources.readTexture(buf);
+        trailTexture1 = MeleeProjResources.readTexture(buf);
+        trailTexture2 = MeleeProjResources.readTexture(buf);
+        trailBloomTexture = MeleeProjResources.readTexture(buf);
         this.spellDamageSource = buf.readBoolean() ? buf.readResourceLocation() : null;
         this.displayTexture = buf.readBoolean() ? buf.readResourceLocation() : null;
         this.firstPersonNoDepth = buf.readBoolean();
         this.setDisplayStack(buf.readItem());
-        this.particleCount = buf.readInt();
+        particleCount = buf.readVarInt();
         this.particleSpeed = buf.readFloat();
         this.particleSpeedRandom = buf.readFloat();
-        this.hitParticle = buf.readBoolean() ? ((type = (ParticleType)buf.readById((IdMap)BuiltInRegistries.PARTICLE_TYPE)) != null ? MeleeProjBase.readParticleOptions(buf, type) : null) : null;
+        ParticleType<?> type = buf.readBoolean() ? buf.readById(BuiltInRegistries.PARTICLE_TYPE) : null;
+        hitParticle = type == null ? null : readParticleOptions(buf, type);
         this.resetSwingState();
     }
 
     private static <T extends ParticleOptions> T readParticleOptions(FriendlyByteBuf buf, ParticleType<T> type) {
-        return (T)type.getDeserializer().fromNetwork(type, buf);
+        return type.getDeserializer().fromNetwork(type, buf);
     }
 }

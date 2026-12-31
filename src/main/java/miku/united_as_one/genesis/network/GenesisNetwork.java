@@ -25,8 +25,8 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 public final class GenesisNetwork {
-    // v3 sends one slash action per hit, with a one-byte kind in place of the color.
-    private static final String PROTOCOL_VERSION = "3";
+    // v4 encodes melee spawn textures by ID and small counters as VarInts.
+    private static final String PROTOCOL_VERSION = "4";
     private static boolean registered;
 
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
