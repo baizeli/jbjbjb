@@ -1,7 +1,6 @@
 package miku.united_as_one.genesis.mixin.minecraft.world.entity;
 
-import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.spell.chaos.ReversePlagueSpell;
+import miku.united_as_one.genesis.content.spell.chaos.reverse_plague.ReversePlagueBindings;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -12,9 +11,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Mixin(LivingEntity.class)
 public class LivingEntityMixin {
     @Inject(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z", at = @At("HEAD"), cancellable = true)
@@ -24,27 +20,17 @@ public class LivingEntityMixin {
         if (!(living.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+        var bindings = ReversePlagueBindings.get(serverLevel);
+        if (bindings.isEmpty()) return;
 
-        Map<LivingEntity, LivingEntity> entityMap = new HashMap<>();
-        ReversePlagueSpell.entityMap.forEach(((uuid, uuid1) -> {
-            LivingEntity livingEntity = (LivingEntity) serverLevel.getEntity(uuid);
-            LivingEntity livingEntity1 = (LivingEntity) serverLevel.getEntity(uuid1);
-            if (livingEntity != null && livingEntity1 != null) {
-                entityMap.put(livingEntity, livingEntity1);
-            }
-        }));
-
-        LivingEntity livingEntity = entityMap.get(living);
-        if (livingEntity != null && livingEntity.getPersistentData().getLong(Genesis.KEY_REMAINING_TIME) >= serverLevel.getGameTime()) {
+        LivingEntity target = bindings.activeTarget(serverLevel, living);
+        if (target != null) {
             if (effectInstance.effect.getCategory() == MobEffectCategory.HARMFUL) {
-                livingEntity.addEffect(effectInstance);
+                target.addEffect(effectInstance);
             }
             cir.cancel();
-        } else {
-            ReversePlagueSpell.entityMap.remove(living.getUUID());
-        }
-
-        if (entityMap.containsValue(living) && living.getPersistentData().getLong(Genesis.KEY_REMAINING_TIME) >= serverLevel.getGameTime() && effectInstance.effect.getCategory() == MobEffectCategory.BENEFICIAL) {
+        } else if (effectInstance.effect.getCategory() == MobEffectCategory.BENEFICIAL
+                && bindings.blocksBenefit(serverLevel, living)) {
             cir.cancel();
         }
     }

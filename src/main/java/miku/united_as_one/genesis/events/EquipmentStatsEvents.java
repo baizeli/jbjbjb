@@ -20,9 +20,9 @@ public final class EquipmentStatsEvents {
 
     @SubscribeEvent
     public static void syncEquipmentStats(OnDatapackSyncEvent event) {
-        EquipmentStatsManager.rebuildFromConfig();
+        // ConfigTypeEntry has already published the snapshot before datapack sync.
         EquipmentStatsManager.refreshPlayers(event.getPlayers());
-        event.getPlayers().forEach(GenesisCurios::refreshConfiguredAttributes);
+        event.getPlayers().forEach(GenesisCurios::invalidate);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -30,7 +30,7 @@ public final class EquipmentStatsEvents {
         for (Attribute attribute : EquipmentStatsManager.controlledEquipmentAttributes(event.getItemStack(), event.getSlotType())) {
             event.removeAttribute(attribute);
         }
-        EquipmentStatsManager.buildEquipmentModifiers(event.getItemStack(), event.getSlotType())
+        EquipmentStatsManager.equipmentModifiers(event.getItemStack(), event.getSlotType())
                 .forEach(event::addModifier);
     }
 
@@ -42,7 +42,7 @@ public final class EquipmentStatsEvents {
         for (Attribute attribute : new HashSet<>(event.getOriginalModifiers().keySet())) {
             event.removeAttribute(attribute);
         }
-        EquipmentStatsManager.buildCurioModifiers(event.getItemStack(), event.getSlotContext())
+        EquipmentStatsManager.curioModifiers(event.getItemStack(), event.getSlotContext())
                 .forEach(event::addModifier);
     }
 }

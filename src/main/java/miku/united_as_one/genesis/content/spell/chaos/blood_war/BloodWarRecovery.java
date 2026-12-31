@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.utils;
+package miku.united_as_one.genesis.content.spell.chaos.blood_war;
 
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import miku.united_as_one.genesis.Genesis;
@@ -13,6 +13,10 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.ITeleporter;
 
@@ -20,14 +24,21 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 
-public class GenesisEntityUtil {
-    public static final String DAMAGE_CLEANER = Genesis.MOD_ID + ":damage_cleaner";
-    public static final String SPELL_POWER_CLEANER = Genesis.MOD_ID + ":spell_power_cleaner";
+final class BloodWarRecovery {
+    private static final String DAMAGE_CLEANER = Genesis.MOD_ID + ":damage_cleaner";
+    private static final String SPELL_POWER_CLEANER = Genesis.MOD_ID + ":spell_power_cleaner";
 
-    public static final UUID DAMAGE_CLEANER_UUID = UUID.fromString("093bc6f5-60ed-4c0e-9ffb-dcc654248270");
-    public static final UUID SPELL_POWER_CLEANER_UUID = UUID.fromString("cd0e2cd9-2ba1-4bcb-ae3d-d7690bf3e495");
+    private static final UUID DAMAGE_CLEANER_UUID = UUID.fromString("093bc6f5-60ed-4c0e-9ffb-dcc654248270");
+    private static final UUID SPELL_POWER_CLEANER_UUID = UUID.fromString("cd0e2cd9-2ba1-4bcb-ae3d-d7690bf3e495");
 
-    public static void applyWeakness(LivingEntity living) {
+    static void recover(ServerPlayer player) {
+        applyWeakness(player);
+        TeleportTarget target = resolveSafeSpawn(player);
+        teleportEntityTo(player, target, calculateSpawnYaw(target));
+        preventWallClipping(player, target.level());
+    }
+
+    private static void applyWeakness(LivingEntity living) {
         // 应用虚弱效果
         AttributeInstance attackDamageInstance = living.getAttribute(Attributes.ATTACK_DAMAGE);
         AttributeInstance spellPowerInstance = living.getAttribute(AttributeRegistry.SPELL_POWER.get());
@@ -52,7 +63,7 @@ public class GenesisEntityUtil {
         );
     }
 
-    public static void removeWeakness(LivingEntity living) {
+    static void removeWeakness(LivingEntity living) {
         AttributeInstance attackDamageInstance = living.getAttribute(Attributes.ATTACK_DAMAGE);
         AttributeInstance spellPowerInstance = living.getAttribute(AttributeRegistry.SPELL_POWER.get());
 
@@ -64,15 +75,14 @@ public class GenesisEntityUtil {
         spellPowerInstance.removeModifier(SPELL_POWER_CLEANER_UUID);
     }
 
-    public record TeleportTarget(
+    private record TeleportTarget(
             ServerLevel level,
             BlockPos anchorPos,   // 床/锚/世界出生点的方块坐标
             Vec3 position,        // 实际可站立位置
-            float yaw,
-            boolean forced
+            float yaw
     ) {}
 
-    public static TeleportTarget resolveSafeSpawn(ServerPlayer player, boolean consumeAnchorCharge) {
+    private static TeleportTarget resolveSafeSpawn(ServerPlayer player) {
         // 尝试获取玩家重生点
         BlockPos respawnPos = player.getRespawnPosition();
         float respawnAngle = player.getRespawnAngle();
@@ -90,22 +100,21 @@ public class GenesisEntityUtil {
 
         // 计算可站立位置
         Optional<Vec3> pos = Player.findRespawnPositionAndUseSpawnBlock(
-                targetLevel, respawnPos, respawnAngle, forced, consumeAnchorCharge);
+                targetLevel, respawnPos, respawnAngle, forced, true);
 
         if (pos.isEmpty()) {
             targetLevel = player.server.overworld();
             respawnPos = targetLevel.getSharedSpawnPos();
             respawnAngle = targetLevel.getSharedSpawnAngle();
-            forced = false;
             pos = Optional.of(Vec3.atBottomCenterOf(respawnPos));
         }
 
-        return new TeleportTarget(targetLevel, respawnPos, pos.get(), respawnAngle, forced);
+        return new TeleportTarget(targetLevel, respawnPos, pos.get(), respawnAngle);
     }
 
-    public static Entity teleportEntityTo(Entity entity, TeleportTarget target, float finalYaw) {
+    private static void teleportEntityTo(ServerPlayer entity, TeleportTarget target, float finalYaw) {
         if (entity.level().dimension() != target.level().dimension()) {
-            return entity.changeDimension(target.level(), new ITeleporter() {
+            entity.changeDimension(target.level(), new ITeleporter() {
                 @Override
                 public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld,
                                           float yaw, Function<Boolean, Entity> repositionEntity) {
@@ -118,7 +127,30 @@ public class GenesisEntityUtil {
             entity.teleportTo(target.position().x, target.position().y, target.position().z);
             entity.setYRot(finalYaw);
             entity.setXRot(0.0F);
-            return entity;
+        }
+    }
+
+    private static float calculateSpawnYaw(TeleportTarget target) {
+        BlockState blockAtSpawn = target.level().getBlockState(target.anchorPos());
+
+        // 计算朝向
+        boolean isAnchor = blockAtSpawn.is(Blocks.RESPAWN_ANCHOR);
+        float finalYaw;
+        if (!blockAtSpawn.is(BlockTags.BEDS) && !isAnchor) {
+            finalYaw = target.yaw();
+        } else {
+            Vec3 toCenter = Vec3.atBottomCenterOf(target.anchorPos()).subtract(target.position()).normalize();
+            finalYaw = (float) Mth.wrapDegrees(
+                    Mth.atan2(toCenter.z, toCenter.x) * (180F / (float) Math.PI) - 90.0F
+            );
+        }
+        return finalYaw;
+    }
+
+    private static void preventWallClipping(ServerPlayer serverPlayer, ServerLevel targetLevel) {
+        // 防卡墙
+        while (!targetLevel.noCollision(serverPlayer) && serverPlayer.getY() < targetLevel.getMaxBuildHeight()) {
+            serverPlayer.setPos(serverPlayer.getX(), serverPlayer.getY() + 1.0, serverPlayer.getZ());
         }
     }
 }

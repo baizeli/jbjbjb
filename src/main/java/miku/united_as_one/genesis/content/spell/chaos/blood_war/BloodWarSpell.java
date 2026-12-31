@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.spell.chaos;
+package miku.united_as_one.genesis.content.spell.chaos.blood_war;
 
 import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -9,7 +9,7 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
-import net.minecraft.nbt.CompoundTag;
+import miku.united_as_one.genesis.content.spell.chaos.ChaosBaseSpell;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -64,9 +64,7 @@ public class BloodWarSpell extends ChaosBaseSpell {
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
         if (entity instanceof ServerPlayer player) {
-            CompoundTag nbt = player.getPersistentData();
-            // 设置无敌标签
-            nbt.putInt(Genesis.KEY_LIFE_TICKS, (int) this.getSpellPower(spellLevel, entity) + nbt.getInt(Genesis.KEY_LIFE_TICKS));
+            BloodWarEvents.extend(player, (int) getSpellPower(spellLevel, entity));
         }
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }

@@ -2,6 +2,7 @@ package miku.bai_ze_li.genesis.api.equipment;
 
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import com.google.common.collect.ImmutableSetMultimap;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -18,6 +19,7 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -29,18 +31,31 @@ import java.util.function.Supplier;
 public final class EquipmentStatsManager {
     private static Supplier<Collection<EquipmentStatsConfig>> configSupplier = Set::of;
     private static String modifierNamespace = "genesis_api";
-    private static volatile Map<ResourceLocation, EquipmentStats> stats = Map.of();
-    private static volatile Map<ResourceLocation, EquipmentStats> previousStats = Map.of();
+    // Publish configuration and its derived modifiers together to both logical sides.
+    private static volatile Snapshot snapshot = new Snapshot(modifierNamespace, Map.of(), Map.of(), Map.of());
+
+    private record Snapshot(String namespace, Map<ResourceLocation, EquipmentStats> stats,
+                            Map<ResourceLocation, EquipmentStats> previous, Map<ResourceLocation, Compiled> items) {}
+
+    private record CurioSlot(String name, int index, Multimap<Attribute, AttributeModifier> modifiers) {}
+
+    private static final class Compiled {
+        final Map<EquipmentSlot, Multimap<Attribute, AttributeModifier>> equipment = new EnumMap<>(EquipmentSlot.class);
+        final Map<EquipmentSlot, Set<Attribute>> controlled = new EnumMap<>(EquipmentSlot.class);
+        // Only the most recently used slot per item. Never retain SlotContext or a player.
+        volatile CurioSlot lastCurio;
+    }
+
 
     private EquipmentStatsManager() {
     }
 
     public static Map<ResourceLocation, EquipmentStats> currentStats() {
-        return stats;
+        return snapshot.stats;
     }
 
     public static EquipmentStats get(ResourceLocation itemId) {
-        return stats.get(itemId);
+        return snapshot.stats.get(itemId);
     }
 
     public static void configure(String modifierNamespace, Supplier<Collection<EquipmentStatsConfig>> configSupplier) {
@@ -48,7 +63,7 @@ public final class EquipmentStatsManager {
         EquipmentStatsManager.configSupplier = configSupplier;
     }
 
-    public static void rebuildFromConfig() {
+    public static synchronized void rebuildFromConfig() {
         Map<ResourceLocation, EquipmentStats> loaded = new LinkedHashMap<>();
         for (EquipmentStatsConfig config : configSupplier.get()) {
             ResourceLocation id = config.getID();
@@ -60,8 +75,18 @@ public final class EquipmentStatsManager {
             } catch (RuntimeException ignored) {
             }
         }
-        previousStats = stats;
-        stats = Map.copyOf(loaded);
+        if (modifierNamespace.equals(snapshot.namespace) && loaded.equals(snapshot.stats)) return;
+        Map<ResourceLocation, Compiled> items = new LinkedHashMap<>();
+        loaded.forEach((id, stats) -> {
+            var compiled = new Compiled();
+            if (hasWeapon(stats)) compileSlot(compiled, id, stats, EquipmentSlot.MAINHAND);
+            if (hasArmor(stats) && ForgeRegistries.ITEMS.getValue(id) instanceof ArmorItem armor) {
+                compileSlot(compiled, id, stats, armor.getEquipmentSlot());
+            }
+            items.put(id, compiled);
+        });
+
+        snapshot = new Snapshot(modifierNamespace, Map.copyOf(loaded), snapshot.stats, Map.copyOf(items));
     }
 
     public static void refreshPlayers(Collection<ServerPlayer> players) {
@@ -76,7 +101,7 @@ public final class EquipmentStatsManager {
                     continue;
                 }
                 removeGeneratedEquipmentModifiers(player, itemId, stack, slot);
-                Multimap<Attribute, AttributeModifier> modifiers = buildEquipmentModifiers(stack, slot);
+                Multimap<Attribute, AttributeModifier> modifiers = equipmentModifiers(stack, slot);
                 if (!modifiers.isEmpty()) {
                     player.getAttributes().addTransientAttributeModifiers(modifiers);
                 }
@@ -94,15 +119,18 @@ public final class EquipmentStatsManager {
     }
 
     public static Multimap<Attribute, AttributeModifier> buildEquipmentModifiers(ItemStack stack, EquipmentSlot slot) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId == null) {
-            return HashMultimap.create();
-        }
-        EquipmentStats itemStats = get(itemId);
-        if (itemStats == null) {
-            return HashMultimap.create();
-        }
+        var modifiers = equipmentModifiers(stack, slot);
+        return modifiers.isEmpty() ? HashMultimap.create() : HashMultimap.create(modifiers);
+    }
 
+    /** Read-only view for attribute events. */
+    public static Multimap<Attribute, AttributeModifier> equipmentModifiers(ItemStack stack, EquipmentSlot slot) {
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        var item = id == null ? null : snapshot.items.get(id);
+        return item == null ? ImmutableSetMultimap.of() : item.equipment.getOrDefault(slot, ImmutableSetMultimap.of());
+    }
+
+    private static void compileSlot(Compiled item, ResourceLocation itemId, EquipmentStats itemStats, EquipmentSlot slot) {
         Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
         if (slot == EquipmentSlot.MAINHAND && itemStats.weapon() != null) {
             addModifier(modifiers, itemId, slot.getName(), Attributes.ATTACK_DAMAGE, EquipmentStatAttributes.ATTACK_DAMAGE,
@@ -112,9 +140,8 @@ public final class EquipmentStatsManager {
             addConfiguredAttributes(modifiers, itemId, slot.getName(), itemStats, false);
         }
 
-        if (stack.getItem() instanceof ArmorItem armorItem
-                && armorItem.getEquipmentSlot() == slot
-                && itemStats.armor() != null) {
+        if (itemStats.armor() != null && ForgeRegistries.ITEMS.getValue(itemId) instanceof ArmorItem armor
+                && armor.getEquipmentSlot() == slot) {
             addModifier(modifiers, itemId, slot.getName(), Attributes.ARMOR, EquipmentStatAttributes.ARMOR,
                     itemStats.armor().armor(), AttributeModifier.Operation.ADDITION);
             addModifier(modifiers, itemId, slot.getName(), Attributes.ARMOR_TOUGHNESS, EquipmentStatAttributes.ARMOR_TOUGHNESS,
@@ -125,22 +152,35 @@ public final class EquipmentStatsManager {
             }
             addConfiguredAttributes(modifiers, itemId, slot.getName(), itemStats, true);
         }
-        return modifiers;
+        item.equipment.put(slot, ImmutableSetMultimap.copyOf(modifiers));
+        Set<Attribute> controlled = new HashSet<>(modifiers.keySet());
+        if (hasArmor(itemStats) && ForgeRegistries.ITEMS.getValue(itemId) instanceof ArmorItem armor
+                && armor.getEquipmentSlot() == slot) {
+            controlled.add(Attributes.KNOCKBACK_RESISTANCE);
+        }
+        item.controlled.put(slot, Set.copyOf(controlled));
     }
 
     public static Multimap<Attribute, AttributeModifier> buildCurioModifiers(ItemStack stack, SlotContext slotContext) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId == null) {
-            return HashMultimap.create();
-        }
-        EquipmentStats itemStats = get(itemId);
-        if (itemStats == null || itemStats.curio() == null) {
-            return HashMultimap.create();
-        }
+        var modifiers = curioModifiers(stack, slotContext);
+        return modifiers.isEmpty() ? HashMultimap.create() : HashMultimap.create(modifiers);
+    }
 
+    /** Read-only view. The generated UUID depends on the slot name and index, not the wearer. */
+    public static Multimap<Attribute, AttributeModifier> curioModifiers(ItemStack stack, SlotContext slot) {
+        var current = snapshot;
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        if (id == null || !hasCurio(current.stats.get(id))) return ImmutableSetMultimap.of();
+        Compiled item = current.items.get(id);
+        CurioSlot last = item.lastCurio;
+        if (last != null && last.index == slot.index() && last.name.equals(slot.identifier())) {
+            return last.modifiers;
+        }
         Multimap<Attribute, AttributeModifier> modifiers = HashMultimap.create();
-        addConfiguredAttributes(modifiers, itemId, curioSlotKey(slotContext), itemStats, false);
-        return modifiers;
+        addConfiguredAttributes(modifiers, id, curioSlotKey(slot), current.stats.get(id), false);
+        var result = ImmutableSetMultimap.copyOf(modifiers);
+        item.lastCurio = new CurioSlot(slot.identifier(), slot.index(), result);
+        return result;
     }
 
     public static boolean controlsCurio(ItemStack stack) {
@@ -150,29 +190,9 @@ public final class EquipmentStatsManager {
     }
 
     public static Set<Attribute> controlledEquipmentAttributes(ItemStack stack, EquipmentSlot slot) {
-        ResourceLocation itemId = ForgeRegistries.ITEMS.getKey(stack.getItem());
-        if (itemId == null) {
-            return Set.of();
-        }
-        EquipmentStats itemStats = get(itemId);
-        Set<ResourceLocation> ids = new HashSet<>();
-
-        if (slot == EquipmentSlot.MAINHAND && hasWeapon(itemStats)) {
-            ids.add(EquipmentStatAttributes.ATTACK_DAMAGE);
-            ids.add(EquipmentStatAttributes.ATTACK_SPEED);
-            addAttributeIds(ids, itemStats);
-        }
-
-        if (stack.getItem() instanceof ArmorItem armorItem
-                && armorItem.getEquipmentSlot() == slot
-                && hasArmor(itemStats)) {
-            ids.add(EquipmentStatAttributes.ARMOR);
-            ids.add(EquipmentStatAttributes.ARMOR_TOUGHNESS);
-            ids.add(EquipmentStatAttributes.KNOCKBACK_RESISTANCE);
-            addAttributeIds(ids, itemStats);
-        }
-
-        return resolveAttributes(ids);
+        ResourceLocation id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+        var item = id == null ? null : snapshot.items.get(id);
+        return item == null ? Set.of() : item.controlled.getOrDefault(slot, Set.of());
     }
 
     public static double getWeaponAttackDamage(ItemStack stack, double fallback) {
@@ -195,7 +215,7 @@ public final class EquipmentStatsManager {
                     }
                     SlotContext slotContext = new SlotContext(stacksHandler.getIdentifier(), player, index, false, true);
                     removeGeneratedCurioModifiers(player, itemId, slotContext);
-                    Multimap<Attribute, AttributeModifier> modifiers = buildCurioModifiers(stack, slotContext);
+                    Multimap<Attribute, AttributeModifier> modifiers = curioModifiers(stack, slotContext);
                     if (!modifiers.isEmpty()) {
                         player.getAttributes().addTransientAttributeModifiers(modifiers);
                     }
@@ -255,8 +275,9 @@ public final class EquipmentStatsManager {
 
     private static void removeGeneratedEquipmentModifiers(ServerPlayer player, ResourceLocation itemId, ItemStack stack, EquipmentSlot slot) {
         Set<ResourceLocation> attributeIds = new HashSet<>();
-        EquipmentStats current = get(itemId);
-        EquipmentStats previous = previousStats.get(itemId);
+        var view = snapshot;
+        EquipmentStats current = view.stats.get(itemId);
+        EquipmentStats previous = view.previous.get(itemId);
 
         if (hasWeapon(current) || hasWeapon(previous)) {
             attributeIds.add(EquipmentStatAttributes.ATTACK_DAMAGE);
@@ -278,8 +299,9 @@ public final class EquipmentStatsManager {
 
     private static void removeGeneratedCurioModifiers(ServerPlayer player, ResourceLocation itemId, SlotContext slotContext) {
         Set<ResourceLocation> attributeIds = new HashSet<>();
-        EquipmentStats current = get(itemId);
-        EquipmentStats previous = previousStats.get(itemId);
+        var view = snapshot;
+        EquipmentStats current = view.stats.get(itemId);
+        EquipmentStats previous = view.previous.get(itemId);
 
         if (hasCurio(current) || hasCurio(previous)) {
             addAttributeIds(attributeIds, current);

@@ -16,6 +16,7 @@ import miku.united_as_one.genesis.client.render.entity.spell.*;
 import miku.united_as_one.genesis.client.render.entity.NoopRenderer;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
 import miku.united_as_one.genesis.client.particle.OverlordParticle;
+import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.registries.EntityRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
@@ -143,6 +144,7 @@ public final class ClientSetup {
         event.registerEntityRenderer(EntityRegistry.METEOR_PROJECTILE.get(), MeteorProjectileRenderer::new);
         event.registerEntityRenderer(EntityRegistry.METEOR_STAR.get(), MeteorStarRenderer::new);
         event.registerEntityRenderer(EntityRegistry.METEOR_SHOCKWAVE.get(), MeteorShockwaveRenderer::new);
+        DeathLaserEntity.setCollisionParticles(DeathLaserRenderer::spawnCollisionParticles);
         event.registerEntityRenderer(EntityRegistry.DEATH_LASER.get(), DeathLaserRenderer::new);
 
         event.registerEntityRenderer(EntityRegistry.MITHRIL_IMPACT_RING.get(), MithrilImpactRingRenderer::new);

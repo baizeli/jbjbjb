@@ -3,6 +3,7 @@ package miku.united_as_one.genesis.registries;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.spell.chaos.*;
+import miku.united_as_one.genesis.content.spell.chaos.blood_war.BloodWarSpell;
 import miku.united_as_one.genesis.content.spell.celestial_source.IFlySpell;
 import miku.united_as_one.genesis.content.spell.celestial_source.MeteorSpell;
 import miku.united_as_one.genesis.content.spell.eldritch.SilentAbyssalRealmSpell;

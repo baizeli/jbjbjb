@@ -108,6 +108,9 @@ mixin {
 }
 
 jar {
+    // Development-only Forge GameTests stay available to runGameTestServer.
+    exclude 'miku/united_as_one/genesis/gametest/**'
+    exclude 'data/genius_genesis/structures/empty.nbt'
     // Forge treats a top-level transformation service JAR as a service, not a normal mod.
     // Only the explicitly marked architecture probe currently supplies this declaration.
     exclude 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'

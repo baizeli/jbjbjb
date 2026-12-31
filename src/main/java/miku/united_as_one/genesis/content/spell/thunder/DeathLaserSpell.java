@@ -39,7 +39,7 @@ public class DeathLaserSpell extends AbstractSpell {
                 Component.translatable(
                         "ui.irons_spellbooks.damage", Utils.stringTruncation(getDamage(spellLevel, caster), 1)
                 ),
-                Component.translatable("ui.irons_spellbooks.radius", getLaserRadius()),
+                Component.translatable("ui.irons_spellbooks.radius", getLaserLength()),
                 Component.translatable(
                         "ui.irons_spellbooks.duration", Utils.timeFromTicks(getDurationTicks(), 1)
                 )
@@ -79,7 +79,7 @@ public class DeathLaserSpell extends AbstractSpell {
         return 20 * 4;
     }
 
-    private int getLaserRadius() {
+    private int getLaserLength() {
         return 20;
     }
 
@@ -93,8 +93,7 @@ public class DeathLaserSpell extends AbstractSpell {
                 deathLaser.setDuration(getDurationTicks());
                 deathLaser.setFollowPlayer(true);
                 deathLaser.setCustomDamage(getDamage(spellLevel, entity));
-                deathLaser.setLaserLength(getLaserRadius());
-                /*deathLaser.setLaserRadius(20);*/
+                deathLaser.setLaserLength(getLaserLength());
                 deathLaser.setRenderStart(true);
                 deathLaser.setRenderEnd(true);
                 level.addFreshEntity(deathLaser);

@@ -8,9 +8,11 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.spell.chaos.reverse_plague.ReversePlagueBindings;
 import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -18,14 +20,14 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 
 @AutoSpellConfig
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ReversePlagueSpell extends ChaosBaseSpell {
     private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "reverse_plague");
     private final DefaultConfig defaultConfig;
-    public static Map<UUID, UUID> entityMap = new HashMap<>();
 
     public ReversePlagueSpell() {
         this.defaultConfig = new DefaultConfig()
@@ -87,7 +89,7 @@ public class ReversePlagueSpell extends ChaosBaseSpell {
 
             // 通过nbt持久化保存持续时间
             living.getPersistentData().putLong(Genesis.KEY_REMAINING_TIME, serverLevel.getGameTime() + 600);
-            entityMap.put(livingEntity.getUUID(), living.getUUID()); // 建立施法者->目标的映射关系
+            ReversePlagueBindings.get((ServerLevel) serverLevel).bind(livingEntity.getUUID(), living.getUUID()); // 建立施法者->目标的映射关系
         }
         super.onServerCastComplete(serverLevel, spellLevel, livingEntity, playerMagicData, cancelled);
     }
