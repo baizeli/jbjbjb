@@ -9,8 +9,8 @@ import io.redspace.ironsspellbooks.entity.spells.devour_jaw.DevourJaw;
 import io.redspace.ironsspellbooks.network.SyncManaPacket;
 import io.redspace.ironsspellbooks.setup.PacketDistributor;
 import io.redspace.ironsspellbooks.spells.blood.DevourSpell;
-import miku.united_as_one.genesis.compat.curios.GenesisCurios;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.compat.curios.GenesisCurios;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
 import miku.united_as_one.genesis.content.item.curios.RunePlusItem;
 import miku.united_as_one.genesis.registries.ItemRegistry;
@@ -25,17 +25,13 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.MobEffectEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import top.theillusivec4.curios.api.event.CurioChangeEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -49,21 +45,6 @@ public final class CurioEvents {
     private static final float LAO_WANG_DROP_CHANCE = 0.02F;
 
     private CurioEvents() {
-    }
-
-    @SubscribeEvent
-    public static void onCurioChanged(CurioChangeEvent event) {
-        GenesisCurios.invalidate(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        GenesisCurios.invalidate(event.getEntity());
-    }
-
-    @SubscribeEvent
-    public static void onLevelUnload(LevelEvent.Unload event) {
-        if (event.getLevel() instanceof Level level) GenesisCurios.unload(level);
     }
 
     @SubscribeEvent

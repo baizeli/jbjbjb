@@ -2,27 +2,50 @@ package miku.united_as_one.genesis.compat.curios;
 
 import java.util.IdentityHashMap;
 import java.util.Map;
-import java.util.function.Supplier;
+import java.util.function.Function;
 
-// One logical level, accessed only on its game thread. Retain at most one tick of queries.
+/** Owned by one logical level and accessed on its game thread. Keys use identity even after a respawn. */
 final class TickSnapshotCache<K, V> {
-    private final Map<K, V> entries = new IdentityHashMap<>();
+    private final Function<K, V> loader;
     private long currentTick;
+    private K firstKey;
+    private V firstValue;
+    private Map<K, V> others;
 
-    V get(K key, long tick, Supplier<V> loader) {
+    TickSnapshotCache(Function<K, V> loader) {
+        this.loader = loader;
+    }
+
+    V get(K key, long tick) {
         if (tick != currentTick) {
-            entries.clear();
             currentTick = tick;
+            firstKey = null;
+            firstValue = null;
+            if (others != null && !others.isEmpty()) others.clear();
         }
-        V value = entries.get(key);
-        if (value == null) {
-            value = loader.get();
-            entries.put(key, value);
+        // Client HUD and single player servers usually ask only about one player.
+        if (key == firstKey) return firstValue;
+        if (others != null) {
+            V value = others.get(key);
+            if (value != null) return value;
         }
-        return value;
+        V loaded = loader.apply(key);
+        if (firstKey == null) {
+            firstKey = key;
+            firstValue = loaded;
+        } else {
+            if (others == null) others = new IdentityHashMap<>(4);
+            others.put(key, loaded);
+        }
+        return loaded;
     }
 
     void invalidate(K key) {
-        entries.remove(key);
+        if (key == firstKey) {
+            firstKey = null;
+            firstValue = null;
+        } else if (others != null) {
+            others.remove(key);
+        }
     }
 }
