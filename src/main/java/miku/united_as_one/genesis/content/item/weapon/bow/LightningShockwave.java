@@ -31,12 +31,12 @@ final class LightningShockwave {
                         && !DamageSources.isFriendlyFireBetween(target, center)
                         && Utils.hasLineOfSight(level, center, target, true));
         // Two sources grant two distinct waves. Share the spatial and visibility queries for this impact.
-        if (bow) wave(level, center, start, owner, lance, targets, lance.getDamage());
-        if (rune) wave(level, center, start, owner, lance, targets, lance.getDamage() * 0.75F);
+        if (bow) wave(level, center, start, owner, lance, targets, lance.getDamage(), rune);
+        if (rune) wave(level, center, start, owner, lance, targets, lance.getDamage() * 0.75F, false);
     }
 
     private static void wave(ServerLevel level, Entity center, Vec3 start, Entity owner, Projectile projectile,
-                             List<LivingEntity> targets, float damage) {
+                             List<LivingEntity> targets, float damage, boolean followedByRune) {
         particles(level, center);
         for (LivingEntity target : targets) {
             if (!target.isAlive() || target.distanceToSqr(center) >= RADIUS * RADIUS) continue;
@@ -45,8 +45,10 @@ final class LightningShockwave {
             MagicManager.spawnParticles(level, ParticleHelper.ELECTRICITY, target.getX(),
                     target.getY() + target.getBbHeight() * 0.5, target.getZ(), 10,
                     target.getBbWidth() / 3, target.getBbHeight() / 3, target.getBbWidth() / 3, 0.1, false);
-            DamageSources.applyDamage(target, damage,
-                    SpellDamageSource.source(projectile, owner, SpellRegistry.SHOCKWAVE_SPELL.get()));
+            var source = SpellDamageSource.source(projectile, owner, SpellRegistry.SHOCKWAVE_SPELL.get());
+            // Only the first of a paired strike yields its hurt cooldown. The last hit uses normal protection.
+            if (followedByRune) source.setIFrames(0);
+            DamageSources.applyDamage(target, damage, source);
         }
         for (int i = 0; i < 7; i++) {
             Vec3 dest = start.add(Utils.getRandomVec3(1.0F).multiply(4.0F, 2.5F, 4.0F).add(0.0F, 4.0F, 0.0F));
