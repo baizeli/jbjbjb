@@ -3,20 +3,17 @@ package miku.united_as_one.genesis.content.item.curios.rune;
 import miku.united_as_one.genesis.compat.curios.GenesisCurios;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.function.Predicate;
-
-public enum RuneType implements Predicate<ItemStack> {
+public enum RuneType {
     LIGHTNING, NATURE, ENDER, HOLY, ICE, BLOOD, FIRE, ELDRITCH;
 
     public boolean equippedBy(@Nullable Entity entity) {
-        return entity instanceof LivingEntity living && GenesisCurios.has(living, this);
-    }
-
-    @Override
-    public boolean test(ItemStack stack) {
-        return stack.getItem() instanceof RunePlusItem item && item.type() == this;
+        if (!(entity instanceof LivingEntity living)) return false;
+        var stacks = GenesisCurios.equipped(living);
+        for (int i = 0; i < stacks.size(); i++) {
+            if (stacks.get(i).getItem() instanceof RunePlusItem item && item.type() == this) return true;
+        }
+        return false;
     }
 }
