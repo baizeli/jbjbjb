@@ -14,7 +14,7 @@ void main() {
     float lengthMask = 1.0 - pow(abs(pos.x), 2.5);
     if (lengthMask <= 0.01) discard;
 
-    float cleaveProgress = vColor.r;
+    float cleaveProgress = vColor.r * 1.14;
     bool isLeftToRight = vColor.g > 0.5;
 
     float currentX = pos.x * 0.5 + 0.5;
@@ -22,12 +22,12 @@ void main() {
         currentX = 1.0 - currentX;
     }
 
-    float wipeMask = smoothstep(cleaveProgress, cleaveProgress - 0.3, currentX);
+    float wipeMask = 1.0 - smoothstep(cleaveProgress - 0.3, cleaveProgress, currentX);
     float finalMask = lengthMask * wipeMask;
     if (finalMask <= 0.01) discard;
 
-    float core = smoothstep(0.15, 0.0, abs(pos.y));
-    float glow = smoothstep(0.8, 0.0, abs(pos.y));
+    float core = 1.0 - smoothstep(0.0, 0.15, abs(pos.y));
+    float glow = 1.0 - smoothstep(0.0, 0.8, abs(pos.y));
 
     vec3 coreColor = slashCoreColor.rgb;
     vec3 glowColor = slashColor.rgb;

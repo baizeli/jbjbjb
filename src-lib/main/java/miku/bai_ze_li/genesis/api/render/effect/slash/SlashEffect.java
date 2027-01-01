@@ -88,7 +88,7 @@ public class SlashEffect {
             return;
         }
 
-        float cleaveProgress = Mth.clamp(smoothStep(0.0F, 1.0F, exactAge / 7.0F) * 1.14F, 0.0F, 1.18F);
+        float cleaveProgress = cleaveChannel(exactAge);
         ShaderInstance ribbonShader = GenesisShaders.getRibbonShader();
         GenesisShaders.setTime(ribbonShader, exactAge);
         GenesisShaders.setSlashColors(ribbonShader, glowR, glowG, glowB, coreR, coreG, coreB);
@@ -106,6 +106,12 @@ public class SlashEffect {
         } finally {
             poseStack.popPose();
         }
+    }
+
+    // POSITION_COLOR_TEX packs each color component into one unsigned byte.
+    // The shader applies the 1.14 overshoot after unpacking this normalized value.
+    static float cleaveChannel(float exactAge) {
+        return smoothStep(0.0F, 7.0F, exactAge);
     }
 
     static void drawRibbon(VertexConsumer vc, Matrix4f matrix, float r, float g, float alpha) {

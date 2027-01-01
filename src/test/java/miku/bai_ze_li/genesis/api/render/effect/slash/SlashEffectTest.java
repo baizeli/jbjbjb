@@ -34,6 +34,22 @@ class SlashEffectTest {
     }
 
     @Test
+    void packedCleaveProgressNeverWrapsDuringTheFade() {
+        var buffer = new RecordingVertices();
+        var matrix = new Matrix4f();
+        int previous = 0;
+        for (int subTick = 0; subTick < 18 * 8; subTick++) {
+            float age = subTick / 8.0F;
+            buffer.vertices.clear();
+            SlashEffect.drawRibbon(buffer, matrix, SlashEffect.cleaveChannel(age), 1, 1);
+            int channel = buffer.vertices.get(0).rgba() >>> 24;
+            assertTrue(channel >= previous, "Cleave moved backwards at " + age);
+            if (age >= 7) assertEquals(255, channel);
+            previous = channel;
+        }
+    }
+
+    @Test
     void lifetimeAndUniformBoundaries() {
         var red = new SlashEffect(Vec3.ZERO, 0, 0, 0xFFBF0D0D);
         var secondRed = new SlashEffect(Vec3.ZERO, 45, 10, 0xFFBF0D0D);
