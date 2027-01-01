@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
+import miku.united_as_one.genesis.content.spell.targeting.SpellTargets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -38,7 +38,7 @@ public class AmenofuwariSpell extends ChaosBaseSpell {
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
             Component.translatable(
-                "ui.irons_spellbooks.distance", 
+                "ui.irons_spellbooks.distance",
                 Utils.stringTruncation(getDistance(spellLevel, caster), 1)
             )
         );
@@ -55,16 +55,14 @@ public class AmenofuwariSpell extends ChaosBaseSpell {
 
     @Override
     public boolean checkPreCastConditions(Level level, int spellLevel, LivingEntity entity, MagicData playerMagicData) {
-        return Utils.preCastTargetHelper(level, entity, playerMagicData, this, (int) Math.ceil(getDistance(spellLevel, entity)), 0.1f);
+        return SpellTargets.select(level, entity, playerMagicData, this, getDistance(spellLevel, entity));
     }
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (level instanceof ServerLevel serverLevel &&
-                playerMagicData.getAdditionalCastData() instanceof TargetEntityCastData targetData) {
-            LivingEntity targetEntity = targetData.getTarget(serverLevel);
-
-            if (targetEntity != null && entity.distanceTo(targetEntity) <= getDistance(spellLevel, entity)) {
+        if (level instanceof ServerLevel server) {
+            LivingEntity targetEntity = SpellTargets.resolve(server, entity, playerMagicData, getDistance(spellLevel, entity));
+            if (targetEntity != null) {
                 Vec3 casterPos = entity.position();
                 Vec3 targetPos = targetEntity.position();
 

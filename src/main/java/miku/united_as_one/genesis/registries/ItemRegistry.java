@@ -10,7 +10,7 @@ import io.redspace.ironsspellbooks.item.armor.UpgradeOrbType;
 import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import miku.bai_ze_li.genesis.api.item.GenesisGoldTooltipParticleItem;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.item.FireBossDagger;
+import miku.united_as_one.genesis.content.item.weapon.FireBossDagger;
 import miku.united_as_one.genesis.content.item.FlyingSwallowThroughWillow;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
 import miku.united_as_one.genesis.content.item.GenesisTiers;

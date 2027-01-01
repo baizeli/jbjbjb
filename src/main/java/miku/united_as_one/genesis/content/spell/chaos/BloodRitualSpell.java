@@ -1,6 +1,7 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
 import io.redspace.ironsspellbooks.api.magic.MagicData;
+import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -37,20 +38,15 @@ public class BloodRitualSpell extends ChaosBaseSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (entity instanceof ServerPlayer serverPlayer) {
-            MagicData casterMagicData = MagicData.getPlayerMagicData(serverPlayer);
-
-            // 回转全部法术
-            casterMagicData.getPlayerCooldowns().clearCooldowns();
-            casterMagicData.getPlayerCooldowns().syncToPlayer(serverPlayer);
-
-            // 回满法力值
-            casterMagicData.setMana(Float.POSITIVE_INFINITY);
-
-            // 设置血量到最大生命值的5%
-            serverPlayer.setHealth((float) (serverPlayer.getMaxHealth() * 0.05));
+        if (castSource == CastSource.SCROLL && entity instanceof ServerPlayer player) {
+            var magic = MagicData.getPlayerMagicData(player);
+            var cooldowns = magic.getPlayerCooldowns();
+            cooldowns.clearCooldowns();
+            cooldowns.syncToPlayer(player);
+            // ChangeManaEvent observers must receive the real cap, even before Iron's clamps mana.
+            magic.setMana((float) player.getAttributeValue(AttributeRegistry.MAX_MANA.get()));
+            player.setHealth(player.getMaxHealth() * 0.05F);
         }
-
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 }
