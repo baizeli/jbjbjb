@@ -1,7 +1,9 @@
 package miku.bai_ze_li.genesis.api.render;
 
+import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
@@ -33,6 +35,8 @@ final class TrailStrip {
     }
 
     void draw(PoseStack.Pose pose, VertexConsumer vertices, boolean shadow) {
+        // Oculus extends NEW_ENTITY with extra IDs. Its packed writer does not preserve all three.
+        boolean packed = vertices.getClass() == BufferBuilder.class && !GenesisShaderCompat.IRIS_SETUP;
         Vector3f normal = pose.normal().transform(new Vector3f(0, 1, 0));
         int last = positions.size() - 1;
         float taper = style.headless() ? 0.18F : 0.05F;
@@ -56,10 +60,10 @@ final class TrailStrip {
                     right.alpha = TrailHelp.calculateAlpha(u, shadow) * style.alphaMultiplier();
                     style.writeColor(u, time, entityId, right.rgb);
                     if (step > 0) {
-                        left.emit(vertices, normal, false);
-                        right.emit(vertices, normal, false);
-                        right.emit(vertices, normal, true);
-                        left.emit(vertices, normal, true);
+                        left.emit(vertices, normal, packed, false);
+                        right.emit(vertices, normal, packed, false);
+                        right.emit(vertices, normal, packed, true);
+                        left.emit(vertices, normal, packed, true);
                     }
                     Edge swap = left;
                     left = right;
@@ -96,11 +100,17 @@ final class TrailStrip {
             matrix.transform(bottom.set((float) (x - dx), (float) (y - dy), (float) (z - dz), 1));
         }
 
-        void emit(VertexConsumer vertices, Vector3f normal, boolean upper) {
+        void emit(VertexConsumer vertices, Vector3f normal, boolean packed, boolean upper) {
             Vector4f p = upper ? top : bottom;
-            // NEW_ENTITY has a packed fast path. Other consumers delegate to the individual attributes.
-            vertices.vertex(p.x, p.y, p.z, rgb[0], rgb[1], rgb[2], alpha, u, upper ? 1.0F : 0.0F,
-                    OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
+            float v = upper ? 1.0F : 0.0F;
+            if (packed) {
+                vertices.vertex(p.x, p.y, p.z, rgb[0], rgb[1], rgb[2], alpha, u, v,
+                        OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
+            } else {
+                vertices.vertex(p.x, p.y, p.z).color(rgb[0], rgb[1], rgb[2], alpha).uv(u, v)
+                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(LightTexture.FULL_BRIGHT)
+                        .normal(normal.x, normal.y, normal.z).endVertex();
+            }
         }
     }
 }
