@@ -3,118 +3,88 @@ package miku.bai_ze_li.genesis.api.render.tooltip;
 import miku.bai_ze_li.genesis.GenesisLib;
 import miku.bai_ze_li.genesis.api.annotation.GenesisTooltipParticles;
 import net.minecraft.client.Minecraft;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.level.LevelEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = GenesisLib.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
-public class TooltipParticleHandler
-{
-    private static int tickCounter = 0;
-    private static ItemStack lastTooltipItem = ItemStack.EMPTY;
-    private static int tooltipX = 0, tooltipY = 0, tooltipWidth = 0, tooltipHeight = 0;
-    private static long lastFrameTime = System.nanoTime();
+@Mod.EventBusSubscriber(modid = GenesisLib.MODID, value = Dist.CLIENT)
+public final class TooltipParticleHandler {
+    private record Style(TooltipParticleSystem.ParticleConfig particles, int rate) {}
 
-    @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event)
-    {
-        if (event.phase == TickEvent.Phase.END) tickCounter++;
+    private static final ClassValue<Style> STYLES = new ClassValue<>() {
+        @Override
+        protected Style computeValue(Class<?> type) {
+            var annotation = type.getAnnotation(GenesisTooltipParticles.class);
+            if (annotation == null) return null;
+            return new Style(GenesisTooltipParticlePresets.create(annotation.preset()), Math.max(1, annotation.spawnRate()));
+        }
+    };
+
+    private static int ticks;
+    private static long lastFrame = System.nanoTime();
+
+    private TooltipParticleHandler() {
     }
 
     @SubscribeEvent
-    public static void onRenderTooltip(RenderTooltipEvent.Pre event)
-    {
-        ItemStack stack = event.getItemStack();
-        TooltipParticleSystem.ParticleConfig config = particleConfig(stack);
-        int spawnRate = particleSpawnRate(stack);
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) ticks++;
+    }
 
-        if (config != null)
-        {
-            tooltipX = 0;
-            tooltipY = 0;
-            tooltipWidth = event.getScreenWidth();
-            tooltipHeight = event.getScreenHeight();
-            lastTooltipItem = stack;
-
-            if (shouldSpawnParticles(stack) && tickCounter % spawnRate == 0) {
-                TooltipParticleSystem.getInstance().spawnParticlesInTooltip(tooltipX, tooltipY, tooltipWidth, tooltipHeight, config);
-            }
+    // Listen only to Pre. The base event also receives Color for this same tooltip.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onRenderTooltip(RenderTooltipEvent.Pre event) {
+        var stack = event.getItemStack();
+        var item = stack.getItem();
+        var style = STYLES.get(item.getClass());
+        TooltipParticleSystem.ParticleConfig config;
+        boolean spawn;
+        if (style != null) {
+            config = style.particles;
+            spawn = ticks % style.rate == 0;
+        } else if (item instanceof ITooltipParticleItem custom) {
+            config = custom.getParticleConfig();
+            if (config == null) return;
+            spawn = ticks % Math.max(1, custom.getParticleSpawnRate()) == 0 && custom.shouldSpawnParticles(stack);
+        } else {
+            return;
         }
+        if (spawn) {
+            TooltipParticleSystem.getInstance().spawnParticlesInTooltip(0, 0, event.getScreenWidth(), event.getScreenHeight(), config);
+        }
+        draw(event.getGraphics());
     }
 
     @SubscribeEvent
-    public static void onRenderTooltipPost(RenderTooltipEvent event)
-    {
-        ItemStack stack = event.getItemStack();
-
-        if (hasTooltipParticles(stack))
-        {
-            long currentTime = System.nanoTime();
-            float deltaTime = (currentTime - lastFrameTime) / 1_000_000_000.0f;
-            lastFrameTime = currentTime;
-            deltaTime = Math.min(deltaTime, 0.05f);
-
-            // 更新粒子
-            TooltipParticleSystem.getInstance().update(deltaTime);
-            TooltipParticleSystem.getInstance().render(event.getGraphics(), 1.0f);
+    public static void onRenderGameOverlay(RenderGuiOverlayEvent.Post event) {
+        if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type() && Minecraft.getInstance().screen == null) {
+            draw(event.getGuiGraphics());
         }
     }
 
-    private static boolean hasTooltipParticles(ItemStack stack) {
-        return particleConfig(stack) != null;
-    }
-
-    private static TooltipParticleSystem.ParticleConfig particleConfig(ItemStack stack) {
-        GenesisTooltipParticles annotation = stack.getItem().getClass().getAnnotation(GenesisTooltipParticles.class);
-        if (annotation != null) {
-            return GenesisTooltipParticlePresets.create(annotation.preset());
-        }
-        if (stack.getItem() instanceof ITooltipParticleItem particleItem) {
-            return particleItem.getParticleConfig();
-        }
-        return null;
-    }
-
-    private static boolean shouldSpawnParticles(ItemStack stack) {
-        if (stack.getItem().getClass().isAnnotationPresent(GenesisTooltipParticles.class)) {
-            return true;
-        }
-        return !(stack.getItem() instanceof ITooltipParticleItem particleItem) || particleItem.shouldSpawnParticles(stack);
-    }
-
-    private static int particleSpawnRate(ItemStack stack) {
-        GenesisTooltipParticles annotation = stack.getItem().getClass().getAnnotation(GenesisTooltipParticles.class);
-        if (annotation != null) {
-            return Math.max(1, annotation.spawnRate());
-        }
-        if (stack.getItem() instanceof ITooltipParticleItem particleItem) {
-            return Math.max(1, particleItem.getParticleSpawnRate());
-        }
-        return 5;
+    private static void draw(GuiGraphics graphics) {
+        var particles = TooltipParticleSystem.getInstance();
+        long now = System.nanoTime();
+        float elapsed = Math.min((now - lastFrame) * 1.0e-9F, 0.05F);
+        lastFrame = now;
+        if (particles.isEmpty()) return;
+        particles.update(elapsed);
+        particles.render(graphics, 1);
     }
 
     @SubscribeEvent
-    public static void onRenderGameOverlay(RenderGuiOverlayEvent.Post event)
-    {
-        if (event.getOverlay() == VanillaGuiOverlay.HOTBAR.type())
-        {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.screen == null)
-            {
-                long currentTime = System.nanoTime();
-                float deltaTime = (currentTime - lastFrameTime) / 1_000_000_000.0f;
-                lastFrameTime = currentTime;
-                deltaTime = Math.min(deltaTime, 0.05f);
-
-                // 依旧更新
-                TooltipParticleSystem.getInstance().update(deltaTime);
-                TooltipParticleSystem.getInstance().render(event.getGuiGraphics(), 1.0f);
-            }
+    public static void unload(LevelEvent.Unload event) {
+        if (event.getLevel().isClientSide()) {
+            TooltipParticleSystem.getInstance().clear();
+            ticks = 0;
+            lastFrame = System.nanoTime();
         }
     }
 }

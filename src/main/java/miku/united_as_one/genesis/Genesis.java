@@ -16,7 +16,7 @@ import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
 import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 import miku.united_as_one.genesis.content.worldgen.FeatureRegistry;
-import miku.united_as_one.genesis.data.equipment.ModEquipmentStatsConfigs;
+import miku.united_as_one.genesis.data.config.GenesisDataConfigs;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.registries.*;
 import net.minecraft.resources.ResourceLocation;
@@ -43,7 +43,7 @@ public class Genesis {
     public Genesis() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        ModEquipmentStatsConfigs.register();
+        GenesisDataConfigs.register();
         SoundRegistry.register(modBus);
         SpellAttributesRegistry.register(modBus);
         SpellSchoolRegistry.register(modBus);

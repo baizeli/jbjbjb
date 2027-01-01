@@ -1,8 +1,8 @@
-package miku.bai_ze_li.genesis.api.render.shader;
+package miku.united_as_one.genesis.data.config;
 
 import dev.xkmc.l2library.serial.config.BaseConfig;
 import dev.xkmc.l2serial.serialization.SerialClass;
-import org.joml.Vector4f;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderEffect;
 
 @SerialClass
 public class GenesisItemShaderConfig extends BaseConfig {
@@ -25,6 +25,6 @@ public class GenesisItemShaderConfig extends BaseConfig {
     public float alpha = 1.0F;
 
     public GenesisItemShaderEffect toEffect() {
-        return new GenesisItemShaderEffect(use_type, scale, new Vector4f(red, green, blue, alpha));
+        return new GenesisItemShaderEffect(use_type, scale, red, green, blue, alpha);
     }
 }

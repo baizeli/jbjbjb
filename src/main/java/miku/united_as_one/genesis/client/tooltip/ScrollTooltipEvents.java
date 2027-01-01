@@ -2,11 +2,11 @@ package miku.united_as_one.genesis.client.tooltip;
 
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.item.Scroll;
-import miku.united_as_one.genesis.Genesis;
-import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderEffect;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderRegistry;
+import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.client.gui.manuscript.SpellLearningBackground;
 import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
+import miku.united_as_one.genesis.data.config.GenesisDataConfigs;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;
@@ -14,19 +14,15 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderTooltipEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
-import org.joml.Vector4f;
 
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE, value = Dist.CLIENT)
 public final class ScrollTooltipEvents {
-    private static final GenesisItemShaderEffect CELESTIAL_SCROLL =
-            new GenesisItemShaderEffect(15, .6F, new Vector4f(.1F, .1F, .1F, 1));
-
     public static void registerShaderResolver() {
         GenesisItemShaderRegistry.registerResolver(stack -> {
             if (!(stack.getItem() instanceof Scroll)) return null;
             try {
                 var spell = ISpellContainer.getOrCreate(stack).getSpellAtIndex(0).getSpell();
-                return SpellSchoolRegistry.CELESTIAL_SOURCE.get().equals(spell.getSchoolType()) ? CELESTIAL_SCROLL : null;
+                return SpellSchoolRegistry.CELESTIAL_SOURCE.get().equals(spell.getSchoolType()) ? GenesisDataConfigs.celestialScroll() : null;
             } catch (RuntimeException invalidScroll) {
                 return null;
             }

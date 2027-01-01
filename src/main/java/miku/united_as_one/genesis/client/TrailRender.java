@@ -8,7 +8,7 @@ import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorProjectileRenderer;
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorStarRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MeleeProjBaseRenderer;
-import miku.united_as_one.genesis.client.render.entity.spell.MithrilMeleeSlashRenderer;
+import miku.united_as_one.genesis.client.render.entity.mithril.MithrilMeleeSlashRenderer;
 import miku.united_as_one.genesis.client.render.entity.iron.ThrownIronRenderer;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;

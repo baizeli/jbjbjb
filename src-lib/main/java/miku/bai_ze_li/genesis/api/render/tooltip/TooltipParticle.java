@@ -1,8 +1,6 @@
 package miku.bai_ze_li.genesis.api.render.tooltip;
 
-import java.awt.*;
-import java.util.ArrayList;
-import java.util.List;
+import java.awt.Color;
 
 public class TooltipParticle
 {
@@ -31,7 +29,6 @@ public class TooltipParticle
     private int currentFrame = 0;
     private int frameTimer = 0;
 
-    private final List<Vector2f> trailPoints = new ArrayList<>();
     // 获取当前帧的UV坐标
     public TooltipParticleSystem.UVCoords getCurrentFrameUV() {return textureInfo.getFrameUV(currentFrame);}
 
@@ -68,12 +65,6 @@ public class TooltipParticle
 
         // 更新序列帧
         updateFrame();
-
-        if (config.enableTrail)
-        {
-            trailPoints.add(new Vector2f(x, y));
-            if (trailPoints.size() > config.trailLength) trailPoints.remove(0);
-        }
 
         // 更新粒子位置
         updatePosition(deltaTime);

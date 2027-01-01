@@ -64,8 +64,7 @@ public final class CosmicBakedModel implements BakedModel {
 
         if (transform.firstPerson() && GenesisShaderCompat.hasDeferredWorldPass()) {
             DEFERRED_HAND_ITEMS.add(new DeferredCosmicItem(stack.copy(), new Matrix4f(poseStack.last().pose()),
-                    new Matrix4f(RenderSystem.getProjectionMatrix()), maskQuads, packedLight, packedOverlay,
-                    new GenesisItemShaderEffect(effect.useType(), effect.scale(), effect.color())));
+                    new Matrix4f(RenderSystem.getProjectionMatrix()), maskQuads, packedLight, packedOverlay, effect));
             return;
         }
         if (buffers instanceof MultiBufferSource.BufferSource source) source.endBatch();
@@ -90,7 +89,7 @@ public final class CosmicBakedModel implements BakedModel {
         AvaritiaShaders.cosmicExternalScale.set(flat ? 100.0F : effect.scale());
         AvaritiaShaders.cosmicOpacity.set(1.0F);
         AvaritiaShaders.useType.set(effect.useType());
-        AvaritiaShaders.cosmicColor.set(effect.color());
+        AvaritiaShaders.cosmicColor.set(effect.red(), effect.green(), effect.blue(), effect.alpha());
         AvaritiaShaders.cosmicScreenSize.set((float) target.width, (float) target.height);
         AvaritiaShaders.cosmicIs2D.set(flat ? 1 : 0);
         CosmicAtlas.applyItemUvs();

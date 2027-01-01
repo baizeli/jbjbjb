@@ -1,18 +1,16 @@
 package miku.bai_ze_li.genesis.api.render.tooltip;
 
 import miku.bai_ze_li.genesis.GenesisLib;
-import com.mojang.blaze3d.platform.GlStateManager;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import com.mojang.math.Axis;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
-import org.joml.Matrix4f;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 @OnlyIn(Dist.CLIENT)
 public class TooltipParticleSystem
@@ -20,7 +18,7 @@ public class TooltipParticleSystem
     private static final TooltipParticleSystem INSTANCE = new TooltipParticleSystem();
     private final List<TooltipParticle> particles = new ArrayList<>();
     private final Random random = new Random();
-    private long lastUpdateTime = System.currentTimeMillis();
+    private final TooltipParticleRenderer renderer = new TooltipParticleRenderer();
     private long lastRenderTime = System.nanoTime();
 
     public static class ParticleTextureInfo {
@@ -28,46 +26,34 @@ public class TooltipParticleSystem
         public final int frameCount;
         public final int frameInterval;
         public final int framesPerRow;
+        private final UVCoords[] frames;
 
         public ParticleTextureInfo(ResourceLocation texture) {
             this(texture, 1, 0, 1);
         }
-        public ParticleTextureInfo(ResourceLocation texture, int frameCount, int frameInterval) {this(texture, frameCount, frameInterval, calculateFramesPerRow(frameCount));}
 
-        public ParticleTextureInfo(ResourceLocation texture, int frameCount, int frameInterval, int framesPerRow)
-        {
+        public ParticleTextureInfo(ResourceLocation texture, int frameCount, int frameInterval) {
+            this(texture, frameCount, frameInterval, (int) Math.ceil(Math.sqrt(frameCount)));
+        }
+
+        public ParticleTextureInfo(ResourceLocation texture, int frameCount, int frameInterval, int framesPerRow) {
             this.texture = texture;
-            this.frameCount = frameCount;
+            this.frameCount = Math.max(1, frameCount);
             this.frameInterval = frameInterval;
-            this.framesPerRow = framesPerRow;
+            this.framesPerRow = this.frameCount == 1 ? 1 : Math.max(1, framesPerRow);
+            frames = new UVCoords[this.frameCount];
+            float width = 1.0F / this.framesPerRow;
+            float height = 1.0F / (int) Math.ceil((double) this.frameCount / this.framesPerRow);
+            for (int i = 0; i < frames.length; i++) {
+                float u = i % this.framesPerRow * width;
+                float v = i / this.framesPerRow * height;
+                frames[i] = new UVCoords(u, v, u + width, v + height);
+            }
         }
 
-        private static int calculateFramesPerRow(int frameCount)
-        {
-            if (frameCount <= 1) return 1;
-            // 计算最接近平方根的整数
-            int sqrt = (int)Math.ceil(Math.sqrt(frameCount));
-            return sqrt;
-        }
-
-        // 指定帧的UV坐标
-        public UVCoords getFrameUV(int frameIndex)
-        {
-            if (frameCount <= 1) return new UVCoords(0, 0, 1, 1);
-
-            frameIndex = frameIndex % frameCount;
-            int col = frameIndex % framesPerRow;
-            int row = frameIndex / framesPerRow;
-
-            float frameWidth = 1.0f / framesPerRow;
-            float frameHeight = 1.0f / (int)Math.ceil((float)frameCount / framesPerRow);
-
-            float u1 = col * frameWidth;
-            float v1 = row * frameHeight;
-            float u2 = u1 + frameWidth;
-            float v2 = v1 + frameHeight;
-
-            return new UVCoords(u1, v1, u2, v2);
+        public UVCoords getFrameUV(int frameIndex) {
+            if (frameIndex >= 0 && frameIndex < frames.length) return frames[frameIndex];
+            return frames[Math.floorMod(frameIndex, frames.length)];
         }
     }
 
@@ -624,94 +610,34 @@ public class TooltipParticleSystem
         }
     }
 
+    boolean isEmpty() {
+        return particles.isEmpty();
+    }
+
     public void update(float deltaTime) {
-        particles.removeIf(particle -> !particle.update(deltaTime));
+        int alive = 0;
+        int size = particles.size();
+        for (int i = 0; i < size; i++) {
+            var particle = particles.get(i);
+            if (!particle.update(deltaTime)) continue;
+            if (alive != i) particles.set(alive, particle);
+            alive++;
+        }
+        for (int i = size - 1; i >= alive; i--) particles.remove(i);
     }
 
-    public void render(GuiGraphics graphics, float partialTicks)
-    {
+    public void render(GuiGraphics graphics, float partialTicks) {
         if (particles.isEmpty()) return;
-
-        long currentTime = System.nanoTime();
-        float frameTime = (currentTime - lastRenderTime) / 1_000_000_000.0f;
-        lastRenderTime = currentTime;
-
-        float actualPartialTicks = Math.min(frameTime * 20.0f, 1.0f);
-
-        particles.sort((a, b) -> Integer.compare(b.depthLayer, a.depthLayer));
-
-        RenderSystem.enableBlend();
-        RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
-
-        for (TooltipParticle particle : particles) renderParticle(graphics, particle, actualPartialTicks);
-
-        // 恢复
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.disableBlend();
+        long now = System.nanoTime();
+        float elapsed = (now - lastRenderTime) / 1_000_000_000.0F;
+        lastRenderTime = now;
+        renderer.render(graphics, particles, Math.min(elapsed * 20, 1));
     }
 
-    private void renderParticle(GuiGraphics graphics, TooltipParticle particle, float partialTicks)
-    {
-        PoseStack poseStack = graphics.pose();
-        poseStack.pushPose();
-
-        float renderX = particle.getRenderX(partialTicks);
-        float renderY = particle.getRenderY(partialTicks);
-
-        poseStack.translate(renderX, renderY, 0);
-
-        // 旋转
-        if (particle.rotationSpeed != 0)
-        {
-            float renderRotation = particle.rotation + particle.rotationSpeed * partialTicks;
-            poseStack.mulPose(Axis.ZP.rotationDegrees(renderRotation));
-        }
-
-        // 计算颜色
-        int renderColor = particle.getCurrentColor();
-        float r = ((renderColor >> 16) & 0xFF) / 255.0f;
-        float g = ((renderColor >> 8) & 0xFF) / 255.0f;
-        float b = (renderColor & 0xFF) / 255.0f;
-
-        // 深度层级明度调整
-        if (particle.config.enableDepthLayers && particle.depthLayer > 0)
-        {
-            float darkening = 1.0f - (particle.depthLayer * particle.config.depthDarkening);
-            r *= darkening;
-            g *= darkening;
-            b *= darkening;
-        }
-
-        RenderSystem.setShaderColor(r, g, b, particle.getCurrentAlpha());
-        RenderSystem.setShaderTexture(0, particle.textureInfo.texture);
-
-        // 渲染大小
-        float renderSize = particle.getCurrentSize();
-        float halfSize = renderSize / 2.0f;
-
-        UVCoords uv = particle.getCurrentFrameUV();
-        renderTexturedQuadWithUV(graphics, -halfSize, -halfSize, renderSize, renderSize, uv);
-
-        poseStack.popPose();
+    public void clear() {
+        particles.clear();
+        lastRenderTime = System.nanoTime();
     }
-
-    private void renderTexturedQuadWithUV(GuiGraphics graphics, float x, float y, float width, float height, UVCoords uv)
-    {
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        Matrix4f matrix = graphics.pose().last().pose();
-        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuilder();
-        bufferBuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-
-        bufferBuilder.vertex(matrix, x, y + height, 0).uv(uv.u1, uv.v2).endVertex();
-        bufferBuilder.vertex(matrix, x + width, y + height, 0).uv(uv.u2, uv.v2).endVertex();
-        bufferBuilder.vertex(matrix, x + width, y, 0).uv(uv.u2, uv.v1).endVertex();
-        bufferBuilder.vertex(matrix, x, y, 0).uv(uv.u1, uv.v1).endVertex();
-
-        BufferUploader.drawWithShader(bufferBuilder.end());
-    }
-
-    public void clear() {particles.clear();}
 
     // 贝塞尔曲线
     public static float calculateBezierValue(BezierCurveType type, float t)

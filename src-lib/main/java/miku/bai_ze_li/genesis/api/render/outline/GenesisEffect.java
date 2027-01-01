@@ -1,26 +1,23 @@
 package miku.bai_ze_li.genesis.api.render.outline;
 
 public enum GenesisEffect {
-    // 瀹氫箟椤哄簭=鍐呴儴绱㈠紩椤哄簭锛屾€ц兘鏈€浼?
-    BLACK_RED("black_red"),      // ordinal=0
-    BLUE_WHITE("blue_white"),    // ordinal=1
-    RAINBOW("rainbow");          // ordinal=2
+    BLACK_RED("black_red"),
+    BLUE_WHITE("blue_white"),
+    RAINBOW("rainbow");
 
-    private static final int CACHE_SIZE = 3;
     private static final GenesisEffect[] ORDINAL_CACHE = values();
-    private static final String[] ID_CACHE = new String[CACHE_SIZE];
 
     private final String id;
 
     GenesisEffect(String id) {
-        this.id = id.intern();
+        this.id = id;
     }
 
     public String getId() {
         return id;
     }
     public static GenesisEffect fromOrdinal(int ordinal) {
-        return (ordinal >= 0 && ordinal < CACHE_SIZE) ? ORDINAL_CACHE[ordinal] : null;
+        return (ordinal >= 0 && ordinal < ORDINAL_CACHE.length) ? ORDINAL_CACHE[ordinal] : null;
     }
 
     public static GenesisEffect byId(String id) {
@@ -36,11 +33,11 @@ public enum GenesisEffect {
     }
 
     public static int getEffectCount() {
-        return CACHE_SIZE;
+        return ORDINAL_CACHE.length;
     }
 
     public static GenesisEffect[] getCachedValues() {
-        return ORDINAL_CACHE;
+        return ORDINAL_CACHE.clone();
     }
 
     public boolean isId(String testId) {
