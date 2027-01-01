@@ -3,7 +3,7 @@ package miku.united_as_one.genesis.gametest.spell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
+import miku.united_as_one.genesis.content.entity.thunder.DeathLaserEntity;
 import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;

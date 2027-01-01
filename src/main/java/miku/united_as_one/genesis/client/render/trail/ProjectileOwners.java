@@ -1,6 +1,7 @@
-package miku.united_as_one.genesis.client;
+package miku.united_as_one.genesis.client.render.trail;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.ToIntFunction;

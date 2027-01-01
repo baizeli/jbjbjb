@@ -8,7 +8,7 @@ import miku.bai_ze_li.genesis.api.render.TrailRenderStyle;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.client.TrailRender;
+import miku.united_as_one.genesis.client.render.trail.TrailRender;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;

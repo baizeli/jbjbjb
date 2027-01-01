@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.mixin.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import miku.united_as_one.genesis.client.MeleeSwingArmHelper;
+import miku.united_as_one.genesis.client.render.trail.MeleeSwingArmHelper;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.layers.ItemInHandLayer;
 import net.minecraft.world.entity.HumanoidArm;

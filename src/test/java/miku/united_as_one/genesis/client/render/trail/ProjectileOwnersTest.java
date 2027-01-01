@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.client;
+package miku.united_as_one.genesis.client.render.trail;
 
 import org.junit.jupiter.api.Test;
 import java.util.Random;

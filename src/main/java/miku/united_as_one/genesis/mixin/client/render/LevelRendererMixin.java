@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.mixin.client.render;
 
-import miku.united_as_one.genesis.client.TrailRender;
+import miku.united_as_one.genesis.client.render.trail.TrailRender;
 import net.minecraft.client.renderer.LevelRenderer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

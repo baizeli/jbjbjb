@@ -2,6 +2,7 @@ package miku.united_as_one.genesis.client;
 
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
 import miku.united_as_one.genesis.client.gui.workbench.ArcaneWorkbenchScreen;
+import miku.united_as_one.genesis.client.input.AutoSwingClientEvents;
 import miku.united_as_one.genesis.client.particle.FlyingSwallowTrail;
 import miku.united_as_one.genesis.client.particle.OverlordParticle;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
@@ -14,8 +15,8 @@ import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
 import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
-import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import miku.united_as_one.genesis.content.particle.GenesisParticles;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;

@@ -6,7 +6,7 @@ import miku.bai_ze_li.genesis.api.render.TrailRenderApi;
 import miku.bai_ze_li.genesis.api.render.TrailRenderStyle;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.client.TrailRender;
+import miku.united_as_one.genesis.client.render.trail.TrailRender;
 import miku.united_as_one.genesis.content.entity.iron.ThrownIron;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;

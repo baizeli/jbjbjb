@@ -1,15 +1,15 @@
-package miku.united_as_one.genesis.client;
+package miku.united_as_one.genesis.client.render.trail;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import miku.bai_ze_li.genesis.api.render.WorldRenderFrame;
 import miku.bai_ze_li.genesis.api.render.outline.GenesisOutlineRenderer;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
+import miku.united_as_one.genesis.client.render.entity.iron.ThrownIronRenderer;
+import miku.united_as_one.genesis.client.render.entity.melee.MeleeProjBaseRenderer;
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorProjectileRenderer;
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorStarRenderer;
-import miku.united_as_one.genesis.client.render.entity.spell.MeleeProjBaseRenderer;
 import miku.united_as_one.genesis.client.render.entity.mithril.MithrilMeleeSlashRenderer;
-import miku.united_as_one.genesis.client.render.entity.iron.ThrownIronRenderer;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;
 import miku.united_as_one.genesis.content.entity.iron.ThrownIron;

@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.entity.spell.thunder;
+package miku.united_as_one.genesis.content.entity.thunder;
 
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;

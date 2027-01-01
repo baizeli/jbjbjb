@@ -3,7 +3,7 @@ package miku.united_as_one.genesis.client.render.entity.mithril;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import miku.united_as_one.genesis.client.TrailRender;
+import miku.united_as_one.genesis.client.render.trail.TrailRender;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjResources;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;
 import net.minecraft.client.renderer.LightTexture;

@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.mixin.client.render;
 
-import miku.united_as_one.genesis.client.MeleeSwingArmHelper;
+import miku.united_as_one.genesis.client.render.trail.MeleeSwingArmHelper;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;

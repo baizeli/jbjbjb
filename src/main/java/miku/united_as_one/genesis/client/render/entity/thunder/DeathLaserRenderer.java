@@ -1,11 +1,11 @@
-package miku.united_as_one.genesis.client.render.entity.spell;
+package miku.united_as_one.genesis.client.render.entity.thunder;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.client.render.GenesisRenderTypes;
-import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
+import miku.united_as_one.genesis.content.entity.thunder.DeathLaserEntity;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;

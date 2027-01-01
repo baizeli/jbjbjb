@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.client;
+package miku.united_as_one.genesis.client.render.trail;
 
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import net.minecraft.client.Minecraft;

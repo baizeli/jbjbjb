@@ -1,5 +1,6 @@
-package miku.united_as_one.genesis.client;
+package miku.united_as_one.genesis.client.input;
 
+import miku.united_as_one.genesis.client.render.trail.MeleeSwingArmHelper;
 import miku.united_as_one.genesis.combat.autoswing.IAutoSwingItem;
 import miku.united_as_one.genesis.combat.autoswing.SwingPipeline;
 import miku.united_as_one.genesis.network.GenesisNetwork;

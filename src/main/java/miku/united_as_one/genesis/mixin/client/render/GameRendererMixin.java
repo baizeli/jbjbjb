@@ -1,8 +1,8 @@
 package miku.united_as_one.genesis.mixin.client.render;
 
-import miku.united_as_one.genesis.client.TrailRender;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
 import miku.united_as_one.genesis.client.render.special.SceneCopyTarget;
+import miku.united_as_one.genesis.client.render.trail.TrailRender;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
