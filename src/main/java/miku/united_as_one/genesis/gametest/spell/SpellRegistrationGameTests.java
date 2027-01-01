@@ -2,6 +2,7 @@ package miku.united_as_one.genesis.gametest.spell;
 
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
+import io.redspace.ironsspellbooks.api.config.SpellConfigManager;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
@@ -17,11 +18,14 @@ import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.BeforeBatch;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.event.OnDatapackSyncEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -32,6 +36,12 @@ import java.util.stream.Collectors;
 @GameTestHolder(Genesis.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class SpellRegistrationGameTests {
+    @BeforeBatch(batch = Genesis.MOD_ID)
+    public static void syncSpellConfig(ServerLevel level) {
+        // Iron's activates its loaded config at the first datapack sync. GameTest has no login.
+        SpellConfigManager.onDatapackSync(new OnDatapackSyncEvent(level.getServer().getPlayerList(), null));
+    }
+
     @GameTest(template = "empty", batch = Genesis.MOD_ID)
     public static void registeredSpellsAndEffects(GameTestHelper helper) {
         var spells = SpellRegistry.REGISTRY.get();
@@ -82,6 +92,7 @@ public final class SpellRegistrationGameTests {
                 id + " school");
         helper.assertTrue(defaults.maxLevel == maxLevel && defaults.minRarity == rarity
                 && defaults.cooldownInSeconds == cooldown, id + " default config");
+        helper.assertTrue(spell.getMaxLevel() == maxLevel, id + " active level cap " + spell.getMaxLevel());
         int innate = SpellRarityLevelResolver.findFirstExactLevel(spell, InnateRarity.get());
         helper.assertTrue(innate == (id.equals("blood_control") ? 6 : -1), id + " innate level " + innate);
     }

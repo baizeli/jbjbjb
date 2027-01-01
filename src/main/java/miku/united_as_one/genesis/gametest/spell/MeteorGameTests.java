@@ -13,7 +13,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -33,7 +32,7 @@ public final class MeteorGameTests {
             var meteor = new MeteorProjectileEntity(level, owner, 8, 4, 4);
             meteor.setPos(above);
             meteor.setDeltaMovement(0, -1, 0);
-            meteor.tick();
+            tick(meteor);
             var stars = level.getEntitiesOfClass(MeteorStarEntity.class, area);
             helper.assertTrue(meteor.isRemoved() && stars.size() == 3, "one impact must spawn three stars");
             for (var star : stars) {
@@ -49,22 +48,29 @@ public final class MeteorGameTests {
             helper.assertTrue(restored.getOwner() == owner && restored.tickCount == 80, "age and owner after load");
             restored.setPos(above);
             restored.setDeltaMovement(0, -1, 0);
-            restored.tick();
+            tick(restored);
             helper.assertTrue(restored.isRemoved(), "star removal");
             var waves = level.getEntitiesOfClass(MeteorShockwaveEntity.class, area);
             helper.assertTrue(waves.size() == 2, "final-tick collision must generate only one additional wave");
             for (var wave : waves) {
-                for (int i = 0; i < 15; i++) wave.tick();
+                for (int i = 0; i < 15; i++) tick(wave);
                 helper.assertTrue(!wave.isRemoved(), "early wave expiry");
-                wave.tick();
+                tick(wave);
                 helper.assertTrue(wave.isRemoved(), "wave must expire on tick 16");
             }
             meteor = new MeteorProjectileEntity(level, owner, 8, 4, 4);
-            meteor.setPos(above);
-            meteor.setDeltaMovement(new Vec3(0, 1, 0));
-            for (int i = 0; i < 29; i++) meteor.tick();
-            helper.assertTrue(!meteor.isRemoved(), "early range expiry");
-            meteor.tick();
+            // Test range well clear of the structure, terrain and the three impact paths.
+            meteor.setPos(above.x, level.getMaxBuildHeight() + 1, above.z);
+            meteor.setDeltaMovement(0, 1, 0);
+            for (int i = 0; i < 11; i++) tick(meteor);
+            var flight = meteor.saveWithoutId(new CompoundTag());
+            helper.assertTrue(!meteor.isRemoved() && flight.getDouble("TraveledDistance") == 11, "first 11 blocks");
+            meteor.discard();
+            meteor = EntityRegistry.METEOR_PROJECTILE.get().create(level);
+            meteor.load(flight);
+            for (int i = 11; i < 29; i++) tick(meteor);
+            helper.assertTrue(!meteor.isRemoved() && meteor.getOwner() == owner, "range or owner lost on reload");
+            tick(meteor);
             helper.assertTrue(meteor.isRemoved() && level.getEntitiesOfClass(MeteorStarEntity.class, area).size() == 2,
                     "30-block range expiry must not spawn stars");
         } finally {
@@ -74,6 +80,12 @@ public final class MeteorGameTests {
             owner.discard();
         }
         helper.succeed();
+    }
+
+    private static void tick(Entity entity) {
+        // The world advances the entity's age before calling tick().
+        entity.tickCount++;
+        entity.tick();
     }
 
     private MeteorGameTests() {
