@@ -1,6 +1,7 @@
 plugins { id 'java' }
 repositories {
-    maven { url uri('E:/GenesisDeps/maven-cache') }
+    def depot = providers.environmentVariable('GENESIS_DEPS').orNull
+    if (depot) maven { url = new File(depot, 'maven-cache').toURI() }
     mavenCentral()
 }
 java { toolchain.languageVersion = JavaLanguageVersion.of(17) }

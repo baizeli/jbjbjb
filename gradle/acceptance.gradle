@@ -1,0 +1,34 @@
+// Keep slow Forge runs separate from everyday compilation and ordinary JUnit checks.
+tasks.register('verifyGameTests') {
+    group = 'verification'
+    description = 'Require Forge to discover and pass every checked-in GameTest.'
+    dependsOn 'runGameTestServer'
+    doLast {
+        def sources = fileTree('src/main/java') { include '**/genesis/gametest/**/*.java' }
+        int expected = sources.files.sum { it.getText('UTF-8').count('@GameTest(') } ?: 0
+        def log = layout.buildDirectory.file('game-test-run/logs/latest.log').get().asFile
+        if (!log.isFile() || expected == 0 || !log.getText('UTF-8').contains("All $expected required tests passed")) {
+            throw new GradleException("Expected $expected passing GameTests, see $log")
+        }
+        logger.lifecycle("Verified Forge discovery and execution of $expected GameTests")
+    }
+}
+
+tasks.register('genesisAcceptance') {
+    group = 'verification'
+    description = 'Run the full data, code, GameTest and dual JAR checks and prepare both launch configurations.'
+    dependsOn 'build', 'verifyGeneratedResources', 'verifyGameTests', 'prepareClientRun', 'prepareServerRun'
+    doLast {
+        def results = fileTree(layout.buildDirectory.dir('test-results/test')) { include 'TEST-*.xml' }
+        int tests = 0
+        results.files.each { report ->
+            def suite = new groovy.xml.XmlSlurper().parse(report)
+            if (suite.@failures.toInteger() || suite.@errors.toInteger() || suite.@skipped.toInteger()) {
+                throw new GradleException("Incomplete JUnit run in $report")
+            }
+            tests += suite.@tests.toInteger()
+        }
+        if (!tests) throw new GradleException('No JUnit results')
+        logger.lifecycle("Genesis acceptance passed with $tests JUnit tests. See dist/build-manifest.json for both archives.")
+    }
+}

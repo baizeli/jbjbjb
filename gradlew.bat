@@ -30,12 +30,18 @@ if "%DIRNAME%"=="" set DIRNAME=.
 set APP_BASE_NAME=%~n0
 set APP_HOME=%DIRNAME%
 
-@rem Keep dependencies and temporary build downloads off the system drive.
-set GRADLE_USER_HOME=E:\GenesisDeps\gradle
-if not defined JAVA_HOME for /d %%J in ("%APP_HOME%..\.tools\jdk-17*") do set "JAVA_HOME=%%~fJ"
-set TEMP=E:\GenesisDeps\tmp
-set TMP=E:\GenesisDeps\tmp
+@rem Optional local toolchain depot. A normal Gradle or JAVA_HOME setup also works.
+if not defined GENESIS_DEPS if exist "%APP_HOME%genesis-deps.local" set /p "GENESIS_DEPS="<"%APP_HOME%genesis-deps.local"
+if not defined GENESIS_DEPS goto genesisDepotDone
+if not defined GRADLE_USER_HOME set "GRADLE_USER_HOME=%GENESIS_DEPS%\gradle"
+if not defined JAVA17_HOME for /d %%J in ("%GENESIS_DEPS%\jdk-17*") do set "JAVA17_HOME=%%~fJ"
+if not defined JAVA21_HOME for /d %%J in ("%GENESIS_DEPS%\jdk-21*") do set "JAVA21_HOME=%%~fJ"
+set "TEMP=%GENESIS_DEPS%\tmp"
+set "TMP=%TEMP%"
 if not exist "%TEMP%" mkdir "%TEMP%"
+:genesisDepotDone
+if not defined JAVA_HOME if defined JAVA17_HOME set "JAVA_HOME=%JAVA17_HOME%"
+if not defined JAVA_HOME for /d %%J in ("%APP_HOME%..\.tools\jdk-17*") do set "JAVA_HOME=%%~fJ"
 
 @rem Resolve any "." and ".." in APP_HOME to make it shorter.
 for %%i in ("%APP_HOME%") do set APP_HOME=%%~fi

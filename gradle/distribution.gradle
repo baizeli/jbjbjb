@@ -1,3 +1,5 @@
+apply from: rootProject.file('gradle/verify-archives.gradle')
+
 tasks.withType(Test).configureEach {
     useJUnitPlatform()
 }
@@ -38,14 +40,14 @@ def lib = project(':GenesisLib')
 def libArchive = lib.tasks.named('reobfJar').flatMap { it.archiveFile }
 def modArchive = tasks.named('reobfJar').flatMap { it.archiveFile }
 
-def verifyDistribution = tasks.register('verifyDistribution', Exec) {
+def verifyDistribution = tasks.register('verifyDistribution') {
     group = 'verification'
     description = 'Verifies production metadata and byte-identical embedded GenesisLib.'
     dependsOn lib.tasks.named('build'), tasks.named('assemble'), tasks.named('check')
-    commandLine 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass',
-            '-File', file('gradle/scripts/verify-artifacts.ps1').absolutePath,
-            '-LibJar', libArchive.get().asFile.absolutePath,
-            '-ModJar', modArchive.get().asFile.absolutePath
+    inputs.files(libArchive, modArchive)
+    doLast {
+        project.verifyGenesisJars(modArchive.get().asFile, libArchive.get().asFile)
+    }
 }
 def distribution = tasks.register('distribution', Sync) {
     group = 'distribution'
@@ -67,10 +69,10 @@ def distribution = tasks.register('distribution', Sync) {
         def entries = [libArchive.get().asFile, modArchive.get().asFile].collect {
             [name: it.name, sha256: digest(it)]
         }
-        file('dist/build-manifest.json').text = groovy.json.JsonOutput.prettyPrint(
+        file('dist/build-manifest.json').setText(groovy.json.JsonOutput.prettyPrint(
                 groovy.json.JsonOutput.toJson([builtAtUtc: java.time.Instant.now().toString(),
-                    edition: 'pureJava', gradleUserHome: gradle.gradleUserHomeDir.absolutePath,
-                    files: entries]))
+                    edition: 'pureJava', minecraft: project.minecraft_version, forge: project.forge_version,
+                    files: entries])), 'UTF-8')
     }
 }
 // Never present a previous pair as the result of a failed build.

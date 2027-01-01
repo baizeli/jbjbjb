@@ -20,16 +20,7 @@ legacyForge {
     mods { genesis_api { sourceSet sourceSets.main } }
 }
 sourceSets.main.resources.srcDir 'generated/resources'
-repositories {
-    maven { url uri('E:/GenesisDeps/maven-cache') }
-    exclusiveContent {
-        forRepositories(maven { url uri('E:/GenesisDeps/maven-cache') },
-                maven { url 'https://cursemaven.com' })
-        filter { includeGroup 'curse.maven' }
-    }
-    mavenCentral()
-    flatDir { dirs '../gradle/libs' }
-}
+apply from: rootProject.file('gradle/repositories.gradle')
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     modCompileOnly 'curse.maven:oculus-581495:6020952'

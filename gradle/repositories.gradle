@@ -1,0 +1,21 @@
+// A local Maven mirror is optional. Keep CurseMaven exclusive to CurseForge coordinates.
+def depot = providers.environmentVariable('GENESIS_DEPS').orNull
+repositories {
+    def local = depot ? maven { url = new File(depot, 'maven-cache').toURI() } : null
+    def curse = maven { url 'https://cursemaven.com' }
+    exclusiveContent {
+        if (local != null) forRepositories(local, curse)
+        else forRepositories(curse)
+        filter { includeGroup 'curse.maven' }
+    }
+    mavenCentral()
+    maven {
+        name = 'NeoFormTooling'
+        url = 'https://maven.neoforged.net/releases/'
+        content {
+            includeGroupByRegex 'net\\.neoforged(\\..*)?'
+            includeGroup 'codechicken'
+        }
+    }
+    flatDir { dirs rootProject.file('gradle/libs') }
+}

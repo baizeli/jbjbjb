@@ -14,3 +14,4 @@ build.local.json
 /gradle/protection/native/dist/
 /gradle/protection/native/build*/
 /src/generated/resources/.cache/
+/genesis-deps.local

@@ -66,7 +66,7 @@ legacyForge {
         }
 
         configureEach {
-            systemProperty 'java.io.tmpdir', 'E:/GenesisDeps/tmp'
+            systemProperty 'java.io.tmpdir', System.getProperty('java.io.tmpdir')
             if (name == 'client') {
                 ideName = 'Genesis - 客户端调试'
             } else {
@@ -204,6 +204,7 @@ kotlin {
 apply from: 'gradle/protection.gradle'
 apply from: 'gradle/distribution.gradle'
 apply from: 'gradle/datagen.gradle'
+apply from: 'gradle/acceptance.gradle'
 
 idea.module {
     excludeDirs += files('.gradle', 'build', 'run', 'buildSrc/build', 'buildSrc/.gradle').files

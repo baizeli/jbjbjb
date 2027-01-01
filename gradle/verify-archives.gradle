@@ -1,0 +1,84 @@
+import groovy.json.JsonSlurper
+import java.util.jar.JarFile
+
+def textEntry = { JarFile jar, String path ->
+    def entry = jar.getJarEntry(path)
+    if (entry == null) throw new GradleException("Missing $path in ${jar.name}")
+    jar.getInputStream(entry).withCloseable { it.getText('UTF-8') }
+}
+
+def jsonEntry = { jar, path -> new JsonSlurper().parseText(textEntry(jar, path)) }
+
+def checkArchive = { JarFile jar, String id, String root, List<String> configs ->
+    def names = new HashSet<String>()
+    jar.entries().each { entry ->
+        if (!names.add(entry.name)) throw new GradleException("Duplicate archive entry ${entry.name}")
+        if (entry.name ==~ /(?i).*(?:\.cache\/|\/gametest\/|\/nativebridge\/|vzling|example_mob|LocalHudSmoke|RecordingVertices|Acceptance\.class|data\/genius_genesis\/structures\/empty\.nbt).*/
+                || entry.name ==~ /(?i).*\.(?:dll|so|dylib|ggc)$/) {
+            throw new GradleException("Not a release file: ${entry.name}")
+        }
+    }
+    def toml = textEntry(jar, 'META-INF/mods.toml')
+    if (!(toml =~ /modId\s*=\s*"${id}"/) || toml.contains('${')) {
+        throw new GradleException("Incorrect or unexpanded metadata for $id")
+    }
+    def manifest = jar.manifest.mainAttributes.getValue('MixinConfigs')?.tokenize(',')*.trim()
+    if (manifest == null || manifest.sort() != configs.sort()) throw new GradleException("Invalid MixinConfigs for $id")
+    def refmap = jsonEntry(jar, "${id}.refmap.json").mappings
+    if (!refmap) throw new GradleException("Empty refmap for $id")
+    def declared = new HashSet<String>()
+    configs.each { file ->
+        def config = jsonEntry(jar, file)
+        if (config.refmap != "${id}.refmap.json" || !config.required) throw new GradleException("Invalid $file")
+        ['mixins', 'client', 'server'].each { side ->
+            config[side]?.each { suffix ->
+                def path = (config.package + '.' + suffix).replace('.', '/') + '.class'
+                if (!path.startsWith(root) || !names.contains(path) || !declared.add(path)) {
+                    throw new GradleException("Missing or duplicate Mixin $path")
+                }
+            }
+        }
+    }
+    refmap.keySet().each { name ->
+        if (!declared.contains(name.replace('.', '/') + '.class')) throw new GradleException("Stale refmap entry $name")
+    }
+    def render = refmap.find { name, values -> name.endsWith('/GameRendererMixin') }?.value
+    if (!render || !render.keySet().containsAll(['render', 'resize', 'close'])) throw new GradleException("Missing render mappings for $id")
+    logger.lifecycle("Verified $id with ${declared.size()} Mixins and ${refmap.size()} remapped classes")
+    names
+}
+
+ext.verifyGenesisJars = { File mainJar, File standalone ->
+    new JarFile(mainJar).withCloseable { mod ->
+        new JarFile(standalone).withCloseable { lib ->
+            def classes = checkArchive(mod, 'genius_genesis', 'miku/united_as_one/genesis/mixin/', ['genius_genesis.mixins.json'])
+            def library = checkArchive(lib, 'genesis_api', 'miku/bai_ze_li/genesis/internal/mixin/',
+                    ['genesis_api.mixins.json', 'genesis_api.core.mixins.json'])
+            [
+                'miku/united_as_one/genesis/Genesis.class',
+                'miku/united_as_one/genesis/client/spellhud/animation/SpellCardEngine.class',
+                'data/genius_genesis/damage_type/blood_field.json',
+                'assets/genius_genesis/lang/zh_cn.json'
+            ].each { if (!classes.contains(it)) throw new GradleException("Missing release entry $it") }
+            if (!library.contains('miku/bai_ze_li/genesis/GenesisLib.class')
+                    || library.any { it.startsWith('miku/united_as_one/') }
+                    || classes.any { it.startsWith('miku/bai_ze_li/') }) {
+                throw new GradleException('Invalid boundary between Genesis and the standalone library')
+            }
+            def metadata = jsonEntry(mod, 'META-INF/jarjar/metadata.json')
+            metadata.jars.each { item ->
+                if (!classes.contains(item.path) || item.identifier.artifact.toLowerCase().contains('vzling')) {
+                    throw new GradleException("Invalid JarJar entry ${item.path}")
+                }
+            }
+            def nested = metadata.jars.findAll { it.identifier.artifact in ['GenesisLib', 'genesis_api'] }
+            if (nested.size() != 1) throw new GradleException('Expected exactly one nested GenesisLib')
+            def entry = mod.getJarEntry(nested.first().path)
+            def same = mod.getInputStream(entry).withCloseable { input ->
+                entry.size == standalone.length() && Arrays.equals(input.bytes, standalone.bytes)
+            }
+            if (!same) throw new GradleException('Embedded GenesisLib differs from the standalone production jar')
+            logger.lifecycle('Verified mod IDs, expanded metadata, Mixins, refmaps, JarJar metadata, and identical Lib bytes.')
+        }
+    }
+}
