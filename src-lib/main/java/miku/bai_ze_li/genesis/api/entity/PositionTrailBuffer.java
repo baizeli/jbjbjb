@@ -1,9 +1,9 @@
 package miku.bai_ze_li.genesis.api.entity;
 
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.AbstractList;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -65,27 +65,31 @@ public final class PositionTrailBuffer {
     }
 
     public List<Vec3> snapshot() {
-        List<Vec3> result = new ArrayList<>(size);
-        appendTo(result);
-        return result;
+        Vec3[] copy = new Vec3[size];
+        copyTo(copy, 0);
+        return ObjectArrayList.wrap(copy);
     }
 
-    private void appendTo(List<Vec3> target) {
-        for (int i = 0; i < size; i++) target.add(points[index(i)]);
+    // A wrapped history has at most two contiguous ranges in chronological order.
+    private void copyTo(Vec3[] target, int offset) {
+        int tail = Math.min(points.length - first, size);
+        System.arraycopy(points, first, target, offset, tail);
+        if (tail < size) System.arraycopy(points, 0, target, offset + tail, size - tail);
     }
 
     public List<Vec3> renderSnapshot(Vec3 renderPosition, Vec3 motion) {
-        List<Vec3> result = new ArrayList<>(Math.max(3, size + 1));
-        if (isEmpty()) {
-            result.add(renderPosition.subtract(motion.scale(2.0D)));
-            result.add(renderPosition.subtract(motion));
-            result.add(renderPosition);
-            return result;
+        if (size == 0) {
+            return ObjectArrayList.wrap(new Vec3[]{
+                    renderPosition.subtract(motion.scale(2.0D)), renderPosition.subtract(motion), renderPosition});
         }
-        if (size == 1) result.add(last().subtract(motion));
-        appendTo(result);
-        if (last().distanceToSqr(renderPosition) > 0.000001D) result.add(renderPosition);
-        return result;
+        Vec3 last = last();
+        boolean includeHead = last.distanceToSqr(renderPosition) > 0.000001D;
+        int offset = size == 1 ? 1 : 0;
+        Vec3[] copy = new Vec3[offset + size + (includeHead ? 1 : 0)];
+        if (offset == 1) copy[0] = last.subtract(motion);
+        copyTo(copy, offset);
+        if (includeHead) copy[copy.length - 1] = renderPosition;
+        return ObjectArrayList.wrap(copy);
     }
 
     /** A read-only, live view. Later calls to record and trimTo are visible to the caller. */

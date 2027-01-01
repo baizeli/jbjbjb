@@ -44,6 +44,35 @@ class PositionTrailBufferTest {
     }
 
     @Test
+    void snapshotsStayIndependentAndMutableAcrossWrappedRenderFrames() {
+        for (int capacity : new int[]{1, 2, 25, 37}) {
+            PositionTrailBuffer buffer = new PositionTrailBuffer(capacity);
+            List<Vec3> expected = new ArrayList<>();
+            Vec3 motion = new Vec3(1, -1, 0);
+            for (int frame = 1; frame <= capacity * 3; frame++) {
+                Vec3 current = motion.scale(frame);
+                buffer.record(current);
+                expected.add(current);
+                if (expected.size() > capacity) expected.remove(0);
+                var history = buffer.snapshot();
+                var render = buffer.renderSnapshot(current.add(motion), motion);
+                var vertices = new ArrayList<>(expected);
+                if (vertices.size() == 1) vertices.add(0, current.subtract(motion));
+                vertices.add(current.add(motion));
+                assertEquals(vertices, render);
+                assertEquals(expected, history);
+                history.add(Vec3.ZERO);
+                render.remove(0);
+                assertEquals(expected, buffer.view());
+                if (frame == capacity + 1) {
+                    buffer.trimTo(1);
+                    expected.subList(0, expected.size() - 1).clear();
+                }
+            }
+        }
+    }
+
+    @Test
     void renderFillsMissingPointsWithoutChangingRecordedHistory() {
         var buffer = new PositionTrailBuffer(2);
         Vec3 a = Vec3.ZERO, b = new Vec3(1, 0, 1), c = b.scale(2);
