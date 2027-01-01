@@ -1,10 +1,10 @@
 # Genesis · Forge 1.20.1
 
-在 IDEA 打开仓库根目录，等 Gradle 同步结束。默认配置 **Genesis - 构建两个 Mod** 点绿色运行按钮即可，也可以按 Shift + F10。两份成品都在 [dist](dist)。装本体时已经包含 Lib。
+在 IDEA 打开仓库根目录，等 Gradle 同步结束。默认配置 **Genesis - 构建两个 Mod** 点绿色运行按钮即可，也可以按 Shift + F10。两份成品都在本机的 `dist` 目录。装本体时已经包含 Lib。
 
 | 写代码 | 看资料 |
 | --- | --- |
-| [本体源码](src/main/java) · [资源](src/main/resources) · [测试](src/test) | [本体待办](docs/本体待办.md) · [重写进度与验收](docs/重写进度.md) · [原始计划表](docs/main/genesis_rewrite_plan.xlsx) · [67 项对照](docs/重写计划对照.md) |
+| [源码包结构](docs/源码包结构.md) · [本体源码](src/main/java) · [资源](src/main/resources) · [测试](src/test) | [本体待办](docs/本体待办.md) · [重写进度与验收](docs/重写进度.md) · [原始计划表](docs/main/genesis_rewrite_plan.xlsx) · [67 项对照](docs/重写计划对照.md) |
 | [Lib 源码](src-lib/main/java) · [资源](src-lib/main/resources) | [迁移任务](docs/迁移任务表.md) · [清单](docs/迁移清单.csv) · [计划](docs/迁移计划书.md) |
 | [共用版本](gradle.properties) · [前置配置](gradle/dependencies.gradle) | [验收记录](docs/验证记录.md) · [迁移对比](docs/迁移总结与未迁移清单.md) |
 
@@ -22,7 +22,7 @@
 
 ## 构建约定
 
-命令行执行 `.\gradlew.bat build --offline` 与 IDEA 双包配置等价。普通编译不保证更新发布 JAR。以 [清单](dist/build-manifest.json) 的时间和哈希确认最近一次成功输出。
+命令行执行 `.\gradlew.bat build --offline` 与 IDEA 双包配置等价。普通编译不保证更新发布 JAR。以本机 `dist/build-manifest.json` 中的时间和哈希确认最近一次成功输出。
 
 ### 完整验收
 
