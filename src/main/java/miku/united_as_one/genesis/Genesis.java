@@ -43,7 +43,7 @@ public class Genesis {
     public Genesis() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
-        ModEquipmentStatsConfigs.init();
+        ModEquipmentStatsConfigs.register();
         SoundRegistry.register(modBus);
         SpellAttributesRegistry.register(modBus);
         SpellSchoolRegistry.register(modBus);

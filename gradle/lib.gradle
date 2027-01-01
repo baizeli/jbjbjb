@@ -33,7 +33,6 @@ repositories {
 dependencies {
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
     compileOnly files("../gradle/libs/l2library-${l2library_version}-slim.jar", '../gradle/libs/l2serial-1.2.2.jar')
-    modCompileOnly 'curse.maven:curios-309927:6418456'
     modCompileOnly 'curse.maven:oculus-581495:6020952'
 }
 mixin {

@@ -1,7 +1,8 @@
-package miku.bai_ze_li.genesis.api.equipment;
+package miku.united_as_one.genesis.data.equipment;
 
 import dev.xkmc.l2library.serial.config.BaseConfig;
 import dev.xkmc.l2serial.serialization.SerialClass;
+import miku.bai_ze_li.genesis.api.equipment.EquipmentStats;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
