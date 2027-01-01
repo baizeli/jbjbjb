@@ -16,8 +16,7 @@ import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import io.redspace.ironsspellbooks.particle.ZapParticleOption;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.compat.curios.GenesisCurios;
-import miku.united_as_one.genesis.content.item.curios.RunePlusItem;
+import miku.united_as_one.genesis.content.item.curios.rune.RuneType;
 import miku.united_as_one.genesis.content.item.weapon.bow.ThunderLongBow;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -76,7 +75,7 @@ public final class BowProjectileEvents {
         if (lanceProjectile.getPersistentData().getBoolean(ThunderLongBow.PROJECTILE_MARKER)) {
             summonShockwave(lanceProjectile.level(), 4.0F, lanceProjectile.getDamage(), target, player, lanceProjectile);
         }
-        if (GenesisCurios.has(player, RunePlusItem::isLightning)) {
+        if (RuneType.LIGHTNING.equippedBy(player)) {
             summonShockwave(lanceProjectile.level(), 4.0F, lanceProjectile.getDamage() * 0.75F, target, player, lanceProjectile);
         }
     }
@@ -90,7 +89,7 @@ public final class BowProjectileEvents {
             return;
         }
         Entity target = impactTarget(event, magicArrow);
-        if (!(target instanceof LivingEntity) || !GenesisCurios.has(player, RunePlusItem::isEnder)) {
+        if (!(target instanceof LivingEntity) || !RuneType.ENDER.equippedBy(player)) {
             return;
         }
 

@@ -12,7 +12,7 @@ import io.redspace.ironsspellbooks.spells.blood.DevourSpell;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.compat.curios.GenesisCurios;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
-import miku.united_as_one.genesis.content.item.curios.RunePlusItem;
+import miku.united_as_one.genesis.content.item.curios.rune.RuneType;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -53,11 +53,11 @@ public final class CurioEvents {
         if (GenesisCurios.has(player, EternalRing::test)) {
             event.setSpellLevel(event.getSpellLevel() + 1);
         }
-        if (GenesisCurios.has(player, RunePlusItem::isNature)
+        if (RuneType.NATURE.equippedBy(player)
                 && SpellRegistry.ACID_ORB_SPELL.get().getSpellId().equals(event.getSpellId())) {
             event.setManaCost(Mth.ceil((float) event.getManaCost() / 2.0F));
         }
-        if (GenesisCurios.has(player, RunePlusItem::isBlood)
+        if (RuneType.BLOOD.equippedBy(player)
                 && SpellRegistry.BLOOD_STEP_SPELL.get().getSpellId().equals(event.getSpellId())) {
             BLOOD_STEP_USED.put(player.getUUID(), event.getSpellLevel());
         }
@@ -76,7 +76,7 @@ public final class CurioEvents {
         }
 
         if (source.getEntity() instanceof ServerPlayer player
-                && GenesisCurios.has(player, RunePlusItem::isBlood)
+                && RuneType.BLOOD.equippedBy(player)
                 && source.getDirectEntity() instanceof BloodSlashProjectile) {
             MagicData data = MagicData.getPlayerMagicData(player);
             AttributeInstance maxMana = player.getAttribute(AttributeRegistry.MAX_MANA.get());

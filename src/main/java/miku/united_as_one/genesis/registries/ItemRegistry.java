@@ -4,23 +4,31 @@ import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.ProviderType;
 import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
-import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
 import io.redspace.ironsspellbooks.item.InkItem;
+import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
 import io.redspace.ironsspellbooks.item.armor.UpgradeOrbType;
 import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import miku.bai_ze_li.genesis.api.item.GenesisGoldTooltipParticleItem;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.item.weapon.FireBossDagger;
+import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.content.item.FlyingSwallowThroughWillow;
-import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
 import miku.united_as_one.genesis.content.item.GenesisTiers;
 import miku.united_as_one.genesis.content.item.InfiniteShrivingStoneItem;
 import miku.united_as_one.genesis.content.item.VioletGalaxyIngotItem;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
 import miku.united_as_one.genesis.content.item.curios.GenesisCurseItem;
 import miku.united_as_one.genesis.content.item.curios.LaoWang237Curio;
-import miku.united_as_one.genesis.content.item.curios.RunePlusItem;
+import miku.united_as_one.genesis.content.item.curios.rune.RunePlusItem;
+import miku.united_as_one.genesis.content.item.curios.rune.RuneType;
+import miku.united_as_one.genesis.content.item.spell.CelestialSourceSpellBook;
+import miku.united_as_one.genesis.content.item.spell.CelestialSourceStaff;
+import miku.united_as_one.genesis.content.item.spell.ChaosSpellBook;
+import miku.united_as_one.genesis.content.item.spell.ChaosStaff;
+import miku.united_as_one.genesis.content.item.spell.DiskSpellBook;
+import miku.united_as_one.genesis.content.item.spell.LightningSpellBook;
+import miku.united_as_one.genesis.content.item.spell.ManuscriptItem;
 import miku.united_as_one.genesis.content.item.tool.DivineMetalAxe;
 import miku.united_as_one.genesis.content.item.tool.DivineMetalHoe;
 import miku.united_as_one.genesis.content.item.tool.DivineMetalPickaxe;
@@ -29,22 +37,15 @@ import miku.united_as_one.genesis.content.item.tool.VioletAxe;
 import miku.united_as_one.genesis.content.item.tool.VioletHoe;
 import miku.united_as_one.genesis.content.item.tool.VioletPickaxe;
 import miku.united_as_one.genesis.content.item.tool.VioletShovel;
-import miku.united_as_one.genesis.content.item.weapon.MithrilSword;
-import miku.united_as_one.genesis.content.item.weapon.Laevatain;
-import miku.united_as_one.genesis.content.item.spell.CelestialSourceSpellBook;
-import miku.united_as_one.genesis.content.item.spell.ManuscriptItem;
-import miku.united_as_one.genesis.content.item.spell.CelestialSourceStaff;
-import miku.united_as_one.genesis.content.item.spell.ChaosSpellBook;
-import miku.united_as_one.genesis.content.item.spell.ChaosStaff;
-import miku.united_as_one.genesis.content.item.spell.DiskSpellBook;
-import miku.united_as_one.genesis.content.item.spell.LightningSpellBook;
 import miku.united_as_one.genesis.content.item.upgrade.UpgradeOrbTypes;
-import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
-import miku.united_as_one.genesis.content.fluid.FluidRegistry;
+import miku.united_as_one.genesis.content.item.weapon.FireBossDagger;
+import miku.united_as_one.genesis.content.item.weapon.Laevatain;
+import miku.united_as_one.genesis.content.item.weapon.MithrilSword;
 import miku.united_as_one.genesis.content.item.weapon.bow.FlameBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.FrostLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.ThunderLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.WitchcraftBow;
+import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
@@ -165,14 +166,14 @@ public final class ItemRegistry {
     public static final ItemEntry<GenesisCurseItem> GENESIS_CURSE = noModel("genesis_curse", GenesisCurseItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<InfiniteShrivingStoneItem> INFINITE_SHRIVING_STONE = item("infinite_shriving_stone", InfiniteShrivingStoneItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<EternalRing> ETERNAL_RING = item("eternal_ring", EternalRing::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<RunePlusItem> LIGHTNING_RUNE_PLUS = runePlus("lightning_rune_plus", RunePlusItem.Type.LIGHTNING);
-    public static final ItemEntry<RunePlusItem> NATURE_RUNE_PLUS = runePlus("nature_rune_plus", RunePlusItem.Type.NATURE);
-    public static final ItemEntry<RunePlusItem> ENDER_RUNE_PLUS = runePlus("ender_rune_plus", RunePlusItem.Type.ENDER);
-    public static final ItemEntry<RunePlusItem> HOLY_RUNE_PLUS = runePlus("holy_rune_plus", RunePlusItem.Type.HOLY);
-    public static final ItemEntry<RunePlusItem> ICE_RUNE_PLUS = runePlus("ice_rune_plus", RunePlusItem.Type.ICE);
-    public static final ItemEntry<RunePlusItem> BLOOD_RUNE_PLUS = runePlus("blood_rune_plus", RunePlusItem.Type.BLOOD);
-    public static final ItemEntry<RunePlusItem> FIRE_RUNE_PLUS = runePlus("fire_rune_plus", RunePlusItem.Type.FIRE);
-    public static final ItemEntry<RunePlusItem> ELDRITCH_RUNE_PLUS = runePlusNoModel("eldritch_rune_plus", RunePlusItem.Type.ELDRITCH);
+    public static final ItemEntry<RunePlusItem> LIGHTNING_RUNE_PLUS = runePlus("lightning_rune_plus", RuneType.LIGHTNING);
+    public static final ItemEntry<RunePlusItem> NATURE_RUNE_PLUS = runePlus("nature_rune_plus", RuneType.NATURE);
+    public static final ItemEntry<RunePlusItem> ENDER_RUNE_PLUS = runePlus("ender_rune_plus", RuneType.ENDER);
+    public static final ItemEntry<RunePlusItem> HOLY_RUNE_PLUS = runePlus("holy_rune_plus", RuneType.HOLY);
+    public static final ItemEntry<RunePlusItem> ICE_RUNE_PLUS = runePlus("ice_rune_plus", RuneType.ICE);
+    public static final ItemEntry<RunePlusItem> BLOOD_RUNE_PLUS = runePlus("blood_rune_plus", RuneType.BLOOD);
+    public static final ItemEntry<RunePlusItem> FIRE_RUNE_PLUS = runePlus("fire_rune_plus", RuneType.FIRE);
+    public static final ItemEntry<RunePlusItem> ELDRITCH_RUNE_PLUS = runePlusNoModel("eldritch_rune_plus", RuneType.ELDRITCH);
 
     // 法术书与法杖
     public static final ItemEntry<ChaosSpellBook> CHAOS_SPELL_BOOK = noModel("chaos_spell_book", properties -> new ChaosSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
@@ -227,11 +228,11 @@ public final class ItemRegistry {
         return item(id, Item::new, epicProps().stacksTo(16), tab);
     }
 
-    private static ItemEntry<RunePlusItem> runePlus(String id, RunePlusItem.Type type) {
+    private static ItemEntry<RunePlusItem> runePlus(String id, RuneType type) {
         return item(id, properties -> new RunePlusItem(type, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     }
 
-    private static ItemEntry<RunePlusItem> runePlusNoModel(String id, RunePlusItem.Type type) {
+    private static ItemEntry<RunePlusItem> runePlusNoModel(String id, RuneType type) {
         return noModel(id, properties -> new RunePlusItem(type, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     }
 
