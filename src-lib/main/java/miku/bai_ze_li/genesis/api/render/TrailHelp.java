@@ -9,6 +9,7 @@ import org.joml.Matrix4f;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.ObjIntConsumer;
 
 public final class TrailHelp {
     private static final Vec3 UP = new Vec3(0, 1, 0);
@@ -43,36 +44,59 @@ public final class TrailHelp {
 
     public static List<Vec3[]> calculatePerpendicularSets(List<Vec3> directions, int planeCount) {
         List<Vec3[]> result = new ArrayList<>(directions.size());
-        for (Vec3 dir : directions) {
-            Vec3[] perps = new Vec3[planeCount];
-            Vec3 ref = Math.abs(dir.y) > 0.99 ? RIGHT : UP;
-            Vec3 perp1 = ref.cross(dir).normalize();
-            Vec3 perp2 = dir.cross(perp1).normalize();
-            for (int p = 0; p < planeCount; p++) {
-                double angle = p * Math.PI / planeCount;
-                double cos = Math.cos(angle);
-                double sin = Math.sin(angle);
-                perps[p] = perp1.scale(cos).add(perp2.scale(sin)).normalize();
+        for (Vec3 direction : directions) {
+            Vec3[] axes = new Vec3[planeCount];
+            Vec3 side = sideAxis(direction);
+            Vec3 up = direction.cross(side).normalize();
+            for (int plane = 0; plane < planeCount; plane++) {
+                axes[plane] = rotateAxis(side, up, plane * Math.PI / planeCount);
             }
-            result.add(perps);
+            result.add(axes);
         }
         return result;
     }
 
+    // Group by draw order, without a direction list or a separate array per point.
+    static Vec3[][] crossedAxes(List<Vec3> positions) {
+        Vec3[][] axes = new Vec3[2][positions.size()];
+        forEachDirection(positions, (direction, index) -> {
+            Vec3 side = sideAxis(direction);
+            Vec3 up = direction.cross(side).normalize();
+            axes[0][index] = rotateAxis(side, up, 0);
+            axes[1][index] = rotateAxis(side, up, Math.PI / 2);
+        });
+        return axes;
+    }
+
+    private static Vec3 sideAxis(Vec3 direction) {
+        Vec3 reference = Math.abs(direction.y) > 0.99 ? RIGHT : UP;
+        return reference.cross(direction).normalize();
+    }
+
+    private static Vec3 rotateAxis(Vec3 side, Vec3 up, double angle) {
+        double cos = Math.cos(angle);
+        double sin = Math.sin(angle);
+        return new Vec3(side.x * cos + up.x * sin, side.y * cos + up.y * sin, side.z * cos + up.z * sin).normalize();
+    }
+
     public static List<Vec3> calculateSmoothDirections(List<Vec3> positions) {
-        int last = positions.size() - 1;
         List<Vec3> directions = new ArrayList<>(positions.size());
-        if (last < 1) return directions;
+        forEachDirection(positions, (direction, index) -> directions.add(direction));
+        return directions;
+    }
+
+    private static void forEachDirection(List<Vec3> positions, ObjIntConsumer<Vec3> output) {
+        int last = positions.size() - 1;
+        if (last < 1) return;
         Vec3 previous = positions.get(1).subtract(positions.get(0)).normalize();
-        directions.add(previous);
+        output.accept(previous, 0);
         for (int i = 1; i < last; i++) {
             Vec3 next = positions.get(i + 1).subtract(positions.get(i)).normalize();
             Vec3 sum = previous.add(next);
-            directions.add(sum.lengthSqr() < 0.001 ? previous : sum.normalize());
+            output.accept(sum.lengthSqr() < 0.001 ? previous : sum.normalize(), i);
             previous = next;
         }
-        directions.add(previous);
-        return directions;
+        output.accept(previous, last);
     }
 
     public static float[] interpolateGradientColor(float position, List<Integer> colors) {

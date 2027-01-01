@@ -16,10 +16,9 @@ import java.util.List;
 
 /** Geometry shared by the base and overlay passes of a single trail. */
 final class TrailStrip {
-    private static final int PLANES = 2;
     private static final int SUBDIVISIONS = 5;
     private final List<Vec3> positions;
-    private final List<Vec3[]> perpendiculars;
+    private final Vec3[][] perpendiculars;
     private final TrailRenderStyle style;
     private final float time;
     private final int entityId;
@@ -28,7 +27,7 @@ final class TrailStrip {
 
     TrailStrip(List<Vec3> positions, TrailRenderStyle style, float time, int entityId) {
         this.positions = positions;
-        this.perpendiculars = TrailHelp.calculatePerpendicularSets(TrailHelp.calculateSmoothDirections(positions), PLANES);
+        this.perpendiculars = TrailHelp.crossedAxes(positions);
         this.style = style;
         this.time = time;
         this.entityId = entityId;
@@ -40,12 +39,12 @@ final class TrailStrip {
         Vector3f normal = pose.normal().transform(new Vector3f(0, 1, 0));
         int last = positions.size() - 1;
         float taper = style.headless() ? 0.18F : 0.05F;
-        for (int plane = 0; plane < PLANES; plane++) {
+        for (Vec3[] plane : perpendiculars) {
             for (int i = 0; i < last; i++) {
                 Vec3 a = positions.get(i);
                 Vec3 b = positions.get(i + 1);
-                Vec3 start = perpendiculars.get(i)[plane];
-                Vec3 end = perpendiculars.get(i + 1)[plane];
+                Vec3 start = plane[i];
+                Vec3 end = plane[i + 1];
                 float u0 = (float) i / last;
                 float u1 = (float) (i + 1) / last;
                 Edge left = first;

@@ -98,6 +98,22 @@ class TrailRenderTest {
     }
 
     @Test
+    void crossedAxesMatchArbitraryPlaneApiAtVerticalTurnsAndRepeatedPoints() {
+        var path = List.of(Vec3.ZERO, Vec3.ZERO, new Vec3(0, 4, 0), new Vec3(0, 17, 0), Vec3.ZERO,
+                new Vec3(-0.3, 7, 4), new Vec3(0.09, -6, 0.01), new Vec3(1, 0, 3));
+        var expected = TrailHelp.calculatePerpendicularSets(TrailHelp.calculateSmoothDirections(path), 2);
+        var actual = TrailHelp.crossedAxes(path);
+        assertEquals(2, actual.length);
+        for (int plane = 0; plane < 2; plane++) {
+            assertEquals(path.size(), actual[plane].length);
+            for (int i = 0; i < path.size(); i++) {
+                assertEquals(expected.get(i)[plane], actual[plane][i]);
+            }
+        }
+        assertTrue(TrailHelp.calculateSmoothDirections(List.of(Vec3.ZERO)).isEmpty());
+    }
+
+    @Test
     void oldColorCallbacksAndNewOutputBuffersHaveIdenticalChannels() {
         var palette = List.of(0xFF0000, 0x00FF00, 0x0000FF);
         var old = TrailRenderStyle.builder(TEXTURE, (u, t, id) -> TrailHelp.interpolateGradientColor(u, palette)).build();
