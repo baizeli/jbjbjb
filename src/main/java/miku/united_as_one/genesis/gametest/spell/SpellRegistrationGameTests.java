@@ -1,5 +1,6 @@
 package miku.united_as_one.genesis.gametest.spell;
 
+import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.mojang.serialization.JsonOps;
 import io.redspace.ironsspellbooks.api.config.SpellConfigManager;
@@ -26,10 +27,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.OnDatapackSyncEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 import net.minecraftforge.registries.ForgeRegistries;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -74,6 +78,25 @@ public final class SpellRegistrationGameTests {
         spell(helper, "frost_thrust_array", SchoolRegistry.ICE_RESOURCE, SpellRarity.LEGENDARY, 3, 60);
         spell(helper, "snow_burial", SchoolRegistry.ICE_RESOURCE, SpellRarity.LEGENDARY, 1, 240);
         spell(helper, "death_laser", SchoolRegistry.LIGHTNING_RESOURCE, SpellRarity.LEGENDARY, 3, 16);
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = Genesis.MOD_ID)
+    public static void spellNamesAndIcons(GameTestHelper helper) throws IOException {
+        // Use the packaged resources directly. The dedicated server does not load client asset packs.
+        var assets = ModList.get().getModFileById(Genesis.MOD_ID).getFile().findResource("assets", Genesis.MOD_ID);
+        var en = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
+        var zh = JsonParser.parseString(Files.readString(assets.resolve("lang/zh_cn.json"))).getAsJsonObject();
+        var spells = SpellRegistry.REGISTRY.get();
+        for (var id : paths(spells.getKeys())) {
+            var spell = spells.getValue(Genesis.id(id));
+            var key = spell.getComponentId();
+            helper.assertTrue(en.has(key) && !en.get(key).getAsString().isBlank(), "missing English " + key);
+            helper.assertTrue(zh.has(key) && !zh.get(key).getAsString().isBlank(), "missing Chinese " + key);
+            var icon = spell.getSpellIconResource();
+            helper.assertTrue(icon.getNamespace().equals(Genesis.MOD_ID) && Files.isRegularFile(assets.resolve(icon.getPath())),
+                    "missing icon " + icon);
+        }
         helper.succeed();
     }
 
