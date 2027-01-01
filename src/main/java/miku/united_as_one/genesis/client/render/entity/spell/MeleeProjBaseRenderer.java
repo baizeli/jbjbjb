@@ -154,7 +154,8 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
         poseStack.pushPose();
         poseStack.translate(baseTranslation.x, baseTranslation.y, baseTranslation.z);
         poseStack.mulPose(entity.swingRotation());
-        VertexConsumer consumer = bufferSource.getBuffer(GenesisRenderType.bladeTrail(entity.getTrailTexture()));
+        RenderType trailType = GenesisRenderType.bladeTrail(entity.getTrailTexture());
+        VertexConsumer consumer = bufferSource.getBuffer(trailType);
 
         float innerRadius = entity.getInnerRadius();
         float outerRadius = entity.getOuterRadius();
@@ -185,6 +186,8 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
             rot1 = rot2;
         }
         poseStack.popPose();
+        // Complete this strip before the next entity replaces its samplers or warp uniforms.
+        if (bufferSource instanceof MultiBufferSource.BufferSource source) source.endBatch(trailType);
     }
 
     private static void setupMeleeTrailShader(MeleeProjBase entity, float partialTicks, int useType, int warpType, Integer mainTarget) {
@@ -199,9 +202,8 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
         shader.setSampler("BloomTexture0", textureManager.getTexture(entity.getTrailBloomTexture()).getId());
         shader.setSampler("WarpTexture0", textureManager.getTexture(entity.getTrailWarpTexture()).getId());
         shader.setSampler("StarTexture0", atlas.getId());
-        if (mainTarget != null) {
-            shader.setSampler("MainTarget0", mainTarget);
-        }
+        // A resize deletes the previous warp texture. Clear its sampler on the normal pass.
+        shader.setSampler("MainTarget0", mainTarget);
         CosmicAtlas.applyTrailUvs(shader);
         float shaderTime = minecraft.level != null ? (minecraft.level.getGameTime() + partialTicks) * 0.05F : (entity.tickCount + partialTicks) * 0.05F;
         shader.safeGetUniform("time").set(shaderTime);
