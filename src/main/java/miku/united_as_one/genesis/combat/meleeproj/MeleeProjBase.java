@@ -567,8 +567,8 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         if (hurtSound != null) {
             playSwingSound(hurtSound, 1.0F, 0.85F + random.nextFloat() * 0.4F);
         }
-        if (user instanceof Player player && shakeIntensity != 0.0F) {
-            MeleeProjHooks.shakeInRadius(player.position(), 2.5, shakeIntensity, shakeTime);
+        if (user instanceof Player player && shakeIntensity > 0.0F) {
+            MeleeProjHooks.shakeInRadius(player, 2.5F, shakeTime);
         }
         if (displayStack.getItem() instanceof IMeleeProjListener listener
                 && (listener.onHitTarget(this, level(), user, target)
