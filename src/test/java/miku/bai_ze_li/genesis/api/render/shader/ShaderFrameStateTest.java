@@ -23,7 +23,7 @@ class ShaderFrameStateTest {
             });
             state.begin(true);
             assertEquals(bits == 7, state.active());
-            assertFalse(state.hasDeferredPass(), "Lib alone must not suppress its normal pass");
+            assertFalse(state.hasDeferredPass(), "Do not suppress the normal pass before the world camera is captured");
             state.markDeferredPass();
             assertEquals(bits == 7, state.hasDeferredPass());
             state.end();

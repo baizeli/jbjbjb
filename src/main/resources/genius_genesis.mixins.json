@@ -45,8 +45,7 @@
     "minecraft.client.gui.font.BakedGlyphAccessor",
     "minecraft.client.gui.FontAccessor",
     "minecraft.client.gui.FontMixin",
-    "minecraft.network.chat.TextColorAccessor",
-    "minecraft.client.particle.ParticleEngineAccessor"
+    "minecraft.network.chat.TextColorAccessor"
   ],
   "server": [
     "minecraft.world.effect.MobEffectMixin"

@@ -2,6 +2,7 @@ package miku.bai_ze_li.genesis.mixin.client;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import miku.bai_ze_li.genesis.api.render.WorldRenderFrame;
 import miku.bai_ze_li.genesis.api.render.outline.GenesisEffect;
 import miku.bai_ze_li.genesis.api.render.outline.GenesisItemOutlineRegistry;
 import miku.bai_ze_li.genesis.api.render.outline.GenesisOutlineRenderer;
@@ -46,11 +47,13 @@ public abstract class GameRendererMixin {
 
     @Inject(method = {"resize", "close"}, at = @At("HEAD"))
     private void genesis$releaseOutlineBuffers(CallbackInfo ci) {
+        WorldRenderFrame.clear();
         GenesisOutlineRenderer.releaseBuffers();
     }
 
     @Inject(method = "render", at = @At("HEAD"))
     private void genesis$beginShaderFrame(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
+        WorldRenderFrame.clear();
         GenesisShaderCompat.beginFrame(renderLevel && minecraft.level != null);
     }
 
@@ -162,6 +165,7 @@ public abstract class GameRendererMixin {
     )
     private void genesis$renderDeferredOutlines(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
         if (renderLevel) {
+            WorldRenderFrame.renderDeferredEffects();
             GenesisOutlineRenderer.renderDeferredOutlines(partialTicks, itemInHandRenderer, lightTexture);
         }
     }
@@ -171,6 +175,7 @@ public abstract class GameRendererMixin {
         try {
             GenesisOutlineRenderer.flushGuiPass();
         } finally {
+            WorldRenderFrame.clear();
             GenesisShaderCompat.endFrame();
         }
     }

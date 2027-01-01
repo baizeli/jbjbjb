@@ -23,7 +23,7 @@ public final class GenesisShaderCompat {
         return FRAME.active();
     }
 
-    /** Called by a consumer that will draw the Lib effects after the world pass. */
+    /** The Lib has the camera matrices needed to draw after the world pass. */
     public static void markDeferredWorldPass() {
         FRAME.markDeferredPass();
     }

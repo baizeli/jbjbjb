@@ -10,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
+import miku.bai_ze_li.genesis.api.render.WorldRenderFrame;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
@@ -51,7 +52,6 @@ public class GenesisOutlineRenderer {
     private static int previousWorldFramebuffer = -1;
     private static int previousGuiFramebuffer = -1;
     private static DeferredHandOutline deferredHandOutline = null;
-    private static DeferredWorldContext deferredWorldContext = null;
     private static Object oculusHandRendererInstance = null;
     private static Field oculusHandActiveField = null;
     private static Field oculusHandRenderingSolidField = null;
@@ -78,7 +78,6 @@ public class GenesisOutlineRenderer {
 
     private static void finishWorldFrame() {
         frameItems = null;
-        deferredWorldContext = null;
         clearDeferredHandOutline();
         beginWorldPass();
     }
@@ -180,16 +179,7 @@ public class GenesisOutlineRenderer {
 
     public static void captureLevelRenderContext(PoseStack poseStack, float partialTick,
                                                  Camera camera, Matrix4f projectionMatrix) {
-        if (Minecraft.getInstance().screen != null) {
-            deferredWorldContext = null;
-            return;
-        }
-        deferredWorldContext = new DeferredWorldContext(
-                new Matrix4f(poseStack.last().pose()),
-                new Matrix4f(projectionMatrix),
-                partialTick,
-                camera.getPosition()
-        );
+        WorldRenderFrame.capture(poseStack, partialTick, camera, projectionMatrix);
     }
 
     public static void renderDeferredOutlines(float partialTicks, ItemInHandRenderer itemInHandRenderer,
@@ -209,6 +199,7 @@ public class GenesisOutlineRenderer {
             modelView.pushPose();
             lightTexture.turnOnLightLayer();
             try {
+                WorldRenderFrame deferredWorldContext = WorldRenderFrame.current();
                 if (deferredWorldContext != null) {
                     renderDeferredDroppedItems(mc, buffers, modelView, deferredWorldContext);
                     flushWorldPass(OutlineCompositePass.FIXED_WORLD);
@@ -229,9 +220,9 @@ public class GenesisOutlineRenderer {
     }
 
     private static void renderDeferredDroppedItems(Minecraft mc, MultiBufferSource.BufferSource buffers,
-                                                   PoseStack modelView, DeferredWorldContext context) {
-        float partialTick = context.partialTick;
-        Vec3 cameraPos = context.cameraPos;
+                                                   PoseStack modelView, WorldRenderFrame context) {
+        float partialTick = context.partialTick();
+        Vec3 cameraPos = context.cameraPos();
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
         // Standalone Lib users need no additional hooks. The main mod supplies its existing frame scan.
         Iterable<? extends Entity> candidates = frameItems != null ? frameItems : mc.level.entitiesForRendering();
@@ -245,10 +236,7 @@ public class GenesisOutlineRenderer {
 
             if (pose == null) {
                 buffers.endBatch();
-                RenderSystem.setProjectionMatrix(context.projection, VertexSorting.DISTANCE_TO_ORIGIN);
-                modelView.setIdentity();
-                modelView.mulPoseMatrix(context.modelView);
-                RenderSystem.applyModelViewMatrix();
+                context.applyMatrices(modelView);
                 pose = new PoseStack();
             }
             pose.setIdentity();
@@ -533,8 +521,6 @@ public class GenesisOutlineRenderer {
 
     private record DeferredHandOutline(Matrix4f pose, Matrix3f normal, Matrix4f projection,
                                        float partialTick, int packedLight, GenesisEffect main, GenesisEffect off) {}
-
-    private record DeferredWorldContext(Matrix4f modelView, Matrix4f projection, float partialTick, Vec3 cameraPos) {}
 
     private record OculusHandState(boolean active, boolean renderingSolid) {}
 

@@ -34,9 +34,7 @@ public abstract class GameRendererMixin {
     private void genesis$flushDeferredCosmicItems(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
         if (renderLevel && minecraft.level != null) {
             TrailRender.renderTrail();
-            if (!TrailRender.shouldDeferWorldEffects()) {
-                CosmicBakedModel.flushDeferredHandItems(renderBuffers.bufferSource());
-            }
+            CosmicBakedModel.flushDeferredHandItems(renderBuffers.bufferSource());
         } else {
             CosmicBakedModel.clearDeferredHandItems();
         }

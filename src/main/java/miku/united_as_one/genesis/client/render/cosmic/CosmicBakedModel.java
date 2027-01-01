@@ -108,7 +108,7 @@ public final class CosmicBakedModel implements BakedModel {
             clearDeferredHandItems();
             return;
         }
-        // TrailRender owns RenderSystem's single projection backup slot while this method runs.
+        Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         Matrix4f saved = new Matrix4f(RenderSystem.getProjectionMatrix());
         VertexSorting sorting = RenderSystem.getVertexSorting();
         PoseStack modelView = RenderSystem.getModelViewStack();

@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.mixin.minecraft.client.particle;
+package miku.bai_ze_li.genesis.mixin.client;
 
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleEngine;
