@@ -44,6 +44,11 @@ public abstract class GameRendererMixin {
     @Final
     private LightTexture lightTexture;
 
+    @Inject(method = {"resize", "close"}, at = @At("HEAD"))
+    private void genesis$releaseOutlineBuffers(CallbackInfo ci) {
+        GenesisOutlineRenderer.releaseBuffers();
+    }
+
     @Inject(method = "render", at = @At("HEAD"))
     private void genesis$beginShaderFrame(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
         GenesisShaderCompat.beginFrame(renderLevel && minecraft.level != null);
@@ -66,7 +71,12 @@ public abstract class GameRendererMixin {
     )
     private void genesis$rememberHandOutlinePose(PoseStack poseStack, Camera activeRenderInfo, float partialTicks,
                                                  CallbackInfo ci) {
-        if (GenesisOutlineRenderer.isHandMaskCaptureActive()) {
+        LocalPlayer player = minecraft.player;
+        if (GenesisOutlineRenderer.isHandMaskCaptureActive() || player == null || minecraft.screen != null
+                || (GenesisItemOutlineRegistry.resolve(player.getMainHandItem()) == null
+                && GenesisItemOutlineRegistry.resolve(player.getOffhandItem()) == null)) {
+            genesis$handOutlinePose = null;
+            genesis$handOutlineNormal = null;
             return;
         }
         genesis$handOutlinePose = new Matrix4f(poseStack.last().pose());
@@ -104,7 +114,7 @@ public abstract class GameRendererMixin {
             GenesisOutlineRenderer.queueDeferredHandOutline(
                     originalPose,
                     originalNormal,
-                    new Matrix4f(RenderSystem.getProjectionMatrix()),
+                    RenderSystem.getProjectionMatrix(),
                     partialTicks,
                     packedLight
             );
@@ -129,12 +139,14 @@ public abstract class GameRendererMixin {
         }
 
         lightTexture.turnOnLightLayer();
+        poseStack.pushPose();
         try {
             poseStack.last().pose().set(originalPose);
             poseStack.last().normal().set(originalNormal);
             itemInHandRenderer.renderHandsWithItems(partialTicks, poseStack, bufferSource, player, packedLight);
             bufferSource.endBatch();
         } finally {
+            poseStack.popPose();
             GenesisOutlineRenderer.stopHandMaskCapture();
             lightTexture.turnOffLightLayer();
         }

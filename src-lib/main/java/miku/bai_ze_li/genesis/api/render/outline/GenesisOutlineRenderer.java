@@ -10,8 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import com.mojang.math.Axis;
-import miku.bai_ze_li.genesis.mixin.client.GameRendererAccessor;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
@@ -27,30 +26,27 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
-import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL30;
 
 import java.lang.reflect.Field;
 import java.util.Arrays;
+import java.util.List;
 
 public class GenesisOutlineRenderer {
-    private static final int EFFECT_COUNT = 3;
+    private static final int EFFECT_COUNT = GenesisEffect.getEffectCount();
     private static final float FIXED_OUTLINE_WIDTH = 0.5F;
     private static final TextureTarget[] maskBuffers = new TextureTarget[EFFECT_COUNT];
     private static final boolean[] hasCapturedWorld = new boolean[EFFECT_COUNT];
     private static final boolean[] needsWorldColorComposite = new boolean[EFFECT_COUNT];
     private static final boolean[] hasCapturedGui = new boolean[EFFECT_COUNT];
-    private static final int[] EFFECT_LOOKUP = new int[3];
-
-    private static TextureTarget worldBlurA, worldBlurB;
-    private static TextureTarget guiBlurA, guiBlurB;
+    private static List<ItemEntity> frameItems;
     private static boolean isCapturingWorld = false;
     private static boolean isCapturingGui = false;
     private static boolean isCapturingHandMask = false;
-    private static GenesisEffect activeGuiEffect = null;
     private static InteractionHand activeHandMaskFilter = null;
     private static int previousWorldFramebuffer = -1;
     private static int previousGuiFramebuffer = -1;
@@ -59,47 +55,54 @@ public class GenesisOutlineRenderer {
     private static Object oculusHandRendererInstance = null;
     private static Field oculusHandActiveField = null;
     private static Field oculusHandRenderingSolidField = null;
-    private static Minecraft cachedMinecraft;
-
     private static final Matrix4f IDENTITY_MATRIX = new Matrix4f();
-    private static final Matrix4f SAVED_PROJ_CACHE = new Matrix4f();
 
-    static {
-        EFFECT_LOOKUP[GenesisEffect.BLACK_RED.ordinal()] = 0;
-        EFFECT_LOOKUP[GenesisEffect.BLUE_WHITE.ordinal()] = 1;
-        EFFECT_LOOKUP[GenesisEffect.RAINBOW.ordinal()] = 2;
-        IDENTITY_MATRIX.identity();
+    /** Borrows the caller’s collected drops for this world pass. */
+    public static void setFrameItems(List<ItemEntity> items) {
+        frameItems = items;
     }
 
-    private static int getEffectIndex(GenesisEffect effect) {
-        return EFFECT_LOOKUP[effect.ordinal()];
-    }
-
-    private static boolean isEffectEnabled(int effectIdx) {
-        return true;
-    }
-
-    private static float getEffectWidth(int effectIdx) {
-        return 1.0F;
-    }
-
-    private static Minecraft getMc() {
-        if (cachedMinecraft == null) cachedMinecraft = Minecraft.getInstance();
-        return cachedMinecraft;
-    }
-
-    private static TextureTarget getOrCreateMaskBuffer(int idx) {
-        Minecraft mc = getMc();
-        RenderTarget main = mc.getMainRenderTarget();
-        TextureTarget buf = maskBuffers[idx];
-        if (buf == null) {
-            buf = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
-            buf.setFilterMode(9729);
-            maskBuffers[idx] = buf;
-        } else if (buf.width != main.width || buf.height != main.height) {
-            buf.resize(main.width, main.height, Minecraft.ON_OSX);
+    public static void releaseBuffers() {
+        for (int i = 0; i < maskBuffers.length; i++) {
+            if (maskBuffers[i] != null) {
+                maskBuffers[i].destroyBuffers();
+                maskBuffers[i] = null;
+            }
         }
-        return buf;
+        isCapturingWorld = isCapturingGui = isCapturingHandMask = false;
+        activeHandMaskFilter = null;
+        previousWorldFramebuffer = previousGuiFramebuffer = -1;
+        resetGuiPass();
+        finishWorldFrame();
+    }
+
+    private static void finishWorldFrame() {
+        frameItems = null;
+        deferredWorldContext = null;
+        clearDeferredHandOutline();
+        beginWorldPass();
+    }
+
+    private static void bindMask(int index, boolean[] captured) {
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        TextureTarget mask = maskBuffers[index];
+        if (mask == null) {
+            mask = new TextureTarget(main.width, main.height, true, Minecraft.ON_OSX);
+            maskBuffers[index] = mask;
+            mask.setFilterMode(GL11.GL_LINEAR);
+        } else if (mask.width != main.width || mask.height != main.height) {
+            mask.resize(main.width, main.height, Minecraft.ON_OSX);
+            mask.setFilterMode(GL11.GL_LINEAR);
+            captured[index] = false;
+        }
+        mask.bindWrite(false);
+        RenderSystem.enableDepthTest();
+        RenderSystem.depthMask(true);
+        if (!captured[index]) {
+            RenderSystem.clearColor(0, 0, 0, 0);
+            RenderSystem.clear(GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
+            captured[index] = true;
+        }
     }
 
     public static void beginWorldPass() {
@@ -109,33 +112,20 @@ public class GenesisOutlineRenderer {
 
     public static void startWorldCapture(ItemStack stack, GenesisEffect effect) {
         if (!beginWorldMaskCapture(effect)) return;
-        needsWorldColorComposite[getEffectIndex(effect)] = true;
+        needsWorldColorComposite[effect.ordinal()] = true;
     }
 
     public static boolean beginWorldMaskCapture(GenesisEffect effect) {
-        int idx = getEffectIndex(effect);
-        if (!isEffectEnabled(idx)) return false;
-        TextureTarget mb = getOrCreateMaskBuffer(idx);
+        if (effect == null || isCapturingWorld || isCapturingGui) return false;
+        // Creation and resize can change GL_FRAMEBUFFER_BINDING.
         previousWorldFramebuffer = GL30.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-
-        if (!hasCapturedWorld[idx]) {
-            mb.bindWrite(false);
-            RenderSystem.depthMask(true);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
-            RenderSystem.clear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT | org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-            hasCapturedWorld[idx] = true;
-            needsWorldColorComposite[idx] = false;
-        } else {
-            mb.bindWrite(false);
-        }
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
+        bindMask(effect.ordinal(), hasCapturedWorld);
         isCapturingWorld = true;
         return true;
     }
 
     public static boolean beginHandMaskCapture(GenesisEffect effect, InteractionHand hand) {
-        if (getMc().screen != null) {
+        if (Minecraft.getInstance().screen != null) {
             return false;
         }
         if (!beginWorldMaskCapture(effect)) {
@@ -162,16 +152,16 @@ public class GenesisOutlineRenderer {
 
     public static void queueDeferredHandOutline(Matrix4f pose, Matrix3f normal, Matrix4f projection,
                                                 float partialTick, int packedLight) {
-        Minecraft mc = getMc();
+        Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.screen != null) {
             deferredHandOutline = null;
             return;
         }
 
-        boolean main = GenesisRegistry.getTargetEffect(player.getMainHandItem().getItem()) != null;
-        boolean off = GenesisRegistry.getTargetEffect(player.getOffhandItem().getItem()) != null;
-        if (!main && !off) {
+        GenesisEffect main = GenesisItemOutlineRegistry.resolve(player.getMainHandItem());
+        GenesisEffect off = GenesisItemOutlineRegistry.resolve(player.getOffhandItem());
+        if (main == null && off == null) {
             deferredHandOutline = null;
             return;
         }
@@ -180,8 +170,7 @@ public class GenesisOutlineRenderer {
                 new Matrix4f(pose),
                 new Matrix3f(normal),
                 new Matrix4f(projection),
-                partialTick,
-                packedLight
+                partialTick, packedLight, main, off
         );
     }
 
@@ -191,6 +180,10 @@ public class GenesisOutlineRenderer {
 
     public static void captureLevelRenderContext(PoseStack poseStack, float partialTick,
                                                  Camera camera, Matrix4f projectionMatrix) {
+        if (Minecraft.getInstance().screen != null) {
+            deferredWorldContext = null;
+            return;
+        }
         deferredWorldContext = new DeferredWorldContext(
                 new Matrix4f(poseStack.last().pose()),
                 new Matrix4f(projectionMatrix),
@@ -201,117 +194,76 @@ public class GenesisOutlineRenderer {
 
     public static void renderDeferredOutlines(float partialTicks, ItemInHandRenderer itemInHandRenderer,
                                               LightTexture lightTexture) {
-        Minecraft mc = getMc();
-        if (mc.level == null || mc.player == null) {
-            clearDeferredHandOutline();
-            deferredWorldContext = null;
-            beginWorldPass();
-            return;
-        }
-        if (mc.screen != null) {
-            clearDeferredHandOutline();
-            deferredWorldContext = null;
-            beginWorldPass();
-            return;
-        }
-
-        MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
-        bufferSource.endBatch();
-        flushWorldPass(OutlineCompositePass.HAND);
-        beginWorldPass();
-
-        RenderSystem.backupProjectionMatrix();
-        PoseStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushPose();
-
-        lightTexture.turnOnLightLayer();
+        Minecraft mc = Minecraft.getInstance();
         try {
-            renderDeferredDroppedItems(mc, partialTicks, bufferSource, modelViewStack);
-            bufferSource.endBatch();
-            flushWorldPass(OutlineCompositePass.FIXED_WORLD);
-            beginWorldPass();
+            if (mc.level == null || mc.player == null || mc.screen != null) return;
+            MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
+            if (anyCaptured(hasCapturedWorld)) {
+                buffers.endBatch();
+                flushWorldPass(OutlineCompositePass.HAND);
+            }
+            if (deferredHandOutline == null && frameItems != null && frameItems.isEmpty()) return;
 
-            renderDeferredHandOutline(mc, itemInHandRenderer, bufferSource, modelViewStack);
-            bufferSource.endBatch();
-            flushWorldPass(OutlineCompositePass.HAND);
+            RenderSystem.backupProjectionMatrix();
+            PoseStack modelView = RenderSystem.getModelViewStack();
+            modelView.pushPose();
+            lightTexture.turnOnLightLayer();
+            try {
+                if (deferredWorldContext != null) {
+                    renderDeferredDroppedItems(mc, buffers, modelView, deferredWorldContext);
+                    flushWorldPass(OutlineCompositePass.FIXED_WORLD);
+                }
+                if (deferredHandOutline != null) {
+                    renderDeferredHandOutline(mc, itemInHandRenderer, buffers, modelView);
+                    flushWorldPass(OutlineCompositePass.HAND);
+                }
+            } finally {
+                lightTexture.turnOffLightLayer();
+                modelView.popPose();
+                RenderSystem.restoreProjectionMatrix();
+                RenderSystem.applyModelViewMatrix();
+            }
         } finally {
-            lightTexture.turnOffLightLayer();
-            modelViewStack.popPose();
-            RenderSystem.restoreProjectionMatrix();
-            RenderSystem.applyModelViewMatrix();
-            clearDeferredHandOutline();
-            deferredWorldContext = null;
+            finishWorldFrame();
         }
     }
 
-    private static void renderDeferredDroppedItems(Minecraft mc, float partialTicks,
-                                                   MultiBufferSource.BufferSource bufferSource,
-                                                   PoseStack modelViewStack) {
-        Camera camera = mc.gameRenderer.getMainCamera();
-        DeferredWorldContext context = deferredWorldContext;
-        float framePartialTick = context != null ? context.partialTick : partialTicks;
-        Vec3 cameraPos = context != null ? context.cameraPos : camera.getPosition();
-        Matrix4f projection = context != null
-                ? new Matrix4f(context.projection)
-                : createProjectionMatrix(mc, camera, partialTicks);
-        RenderSystem.setProjectionMatrix(projection, VertexSorting.DISTANCE_TO_ORIGIN);
-
-        modelViewStack.setIdentity();
-        modelViewStack.mulPoseMatrix(createModelViewMatrix(context, camera));
-        RenderSystem.applyModelViewMatrix();
-
+    private static void renderDeferredDroppedItems(Minecraft mc, MultiBufferSource.BufferSource buffers,
+                                                   PoseStack modelView, DeferredWorldContext context) {
+        float partialTick = context.partialTick;
+        Vec3 cameraPos = context.cameraPos;
         EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
-        for (Entity entity : mc.level.entitiesForRendering()) {
-            if (!(entity instanceof ItemEntity itemEntity)) {
-                continue;
+        // Standalone Lib users need no additional hooks. The main mod supplies its existing frame scan.
+        Iterable<? extends Entity> candidates = frameItems != null ? frameItems : mc.level.entitiesForRendering();
+        PoseStack pose = null;
+        for (Entity entity : candidates) {
+            if (!(entity instanceof ItemEntity item) || item.isRemoved()) continue;
+            GenesisEffect effect = GenesisItemOutlineRegistry.resolve(item.getItem());
+            if (effect == null) continue;
+            EntityRenderer<? super ItemEntity> renderer = dispatcher.getRenderer(item);
+            if (!(renderer instanceof ItemEntityRenderer itemRenderer)) continue;
+
+            if (pose == null) {
+                buffers.endBatch();
+                RenderSystem.setProjectionMatrix(context.projection, VertexSorting.DISTANCE_TO_ORIGIN);
+                modelView.setIdentity();
+                modelView.mulPoseMatrix(context.modelView);
+                RenderSystem.applyModelViewMatrix();
+                pose = new PoseStack();
             }
-
-            ItemStack stack = itemEntity.getItem();
-            GenesisEffect effect = stack.isEmpty() ? null : GenesisRegistry.getTargetEffect(stack.getItem());
-            if (effect == null) {
-                continue;
-            }
-
-            EntityRenderer<? super ItemEntity> renderer = dispatcher.getRenderer(itemEntity);
-            if (!(renderer instanceof ItemEntityRenderer itemRenderer)) {
-                continue;
-            }
-
-            double x = Mth.lerp(framePartialTick, itemEntity.xOld, itemEntity.getX()) - cameraPos.x;
-            double y = Mth.lerp(framePartialTick, itemEntity.yOld, itemEntity.getY()) - cameraPos.y;
-            double z = Mth.lerp(framePartialTick, itemEntity.zOld, itemEntity.getZ()) - cameraPos.z;
-
-            PoseStack poseStack = new PoseStack();
-            poseStack.translate(x, y, z);
-            int packedLight = dispatcher.getPackedLightCoords(itemEntity, framePartialTick);
-
-            bufferSource.endBatch();
-            if (!beginWorldMaskCapture(effect)) {
-                continue;
-            }
+            pose.setIdentity();
+            pose.translate(Mth.lerp(partialTick, item.xOld, item.getX()) - cameraPos.x,
+                    Mth.lerp(partialTick, item.yOld, item.getY()) - cameraPos.y,
+                    Mth.lerp(partialTick, item.zOld, item.getZ()) - cameraPos.z);
+            int packedLight = dispatcher.getPackedLightCoords(item, partialTick);
+            if (!beginWorldMaskCapture(effect)) continue;
             try {
-                itemRenderer.render(itemEntity, 0.0F, framePartialTick, poseStack, bufferSource, packedLight);
-                bufferSource.endBatch();
+                itemRenderer.render(item, 0.0F, partialTick, pose, buffers, packedLight);
+                buffers.endBatch();
             } finally {
                 stopWorldMaskCapture();
             }
         }
-    }
-
-    private static Matrix4f createProjectionMatrix(Minecraft mc, Camera camera, float partialTicks) {
-        double fov = ((GameRendererAccessor) mc.gameRenderer).callGetFov(camera, partialTicks, true);
-        return mc.gameRenderer.getProjectionMatrix(fov);
-    }
-
-    private static Matrix4f createModelViewMatrix(DeferredWorldContext context, Camera camera) {
-        if (context != null) {
-            return new Matrix4f(context.modelView);
-        }
-
-        PoseStack viewPoseStack = new PoseStack();
-        viewPoseStack.mulPose(Axis.XP.rotationDegrees(camera.getXRot()));
-        viewPoseStack.mulPose(Axis.YP.rotationDegrees(camera.getYRot() + 180.0F));
-        return new Matrix4f(viewPoseStack.last().pose());
     }
 
     private static void renderDeferredHandOutline(Minecraft mc, ItemInHandRenderer itemInHandRenderer,
@@ -323,7 +275,7 @@ public class GenesisOutlineRenderer {
             return;
         }
 
-        RenderSystem.setProjectionMatrix(new Matrix4f(frame.projection), VertexSorting.DISTANCE_TO_ORIGIN);
+        RenderSystem.setProjectionMatrix(frame.projection, VertexSorting.DISTANCE_TO_ORIGIN);
         modelViewStack.setIdentity();
         RenderSystem.applyModelViewMatrix();
 
@@ -334,8 +286,7 @@ public class GenesisOutlineRenderer {
     private static void renderDeferredHandMask(LocalPlayer player, ItemInHandRenderer itemInHandRenderer,
                                                MultiBufferSource.BufferSource bufferSource,
                                                DeferredHandOutline frame, InteractionHand hand) {
-        ItemStack stack = hand == InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
-        GenesisEffect effect = stack.isEmpty() ? null : GenesisRegistry.getTargetEffect(stack.getItem());
+        GenesisEffect effect = hand == InteractionHand.MAIN_HAND ? frame.main : frame.off;
         if (effect == null) {
             return;
         }
@@ -375,7 +326,7 @@ public class GenesisOutlineRenderer {
             oculusHandActiveField.setBoolean(oculusHandRendererInstance, false);
             oculusHandRenderingSolidField.setBoolean(oculusHandRendererInstance, true);
             return new OculusHandState(previousActive, previousRenderingSolid);
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
             return null;
         }
     }
@@ -389,7 +340,7 @@ public class GenesisOutlineRenderer {
         try {
             oculusHandActiveField.setBoolean(oculusHandRendererInstance, state.active);
             oculusHandRenderingSolidField.setBoolean(oculusHandRendererInstance, state.renderingSolid);
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException | LinkageError | RuntimeException ignored) {
         }
     }
 
@@ -410,68 +361,12 @@ public class GenesisOutlineRenderer {
     }
 
     private static void flushWorldPass(OutlineCompositePass pass) {
-        if (getMc().screen != null) {
+        if (!anyCaptured(hasCapturedWorld)) return;
+        try {
+            if (Minecraft.getInstance().screen == null) composite(pass, hasCapturedWorld);
+        } finally {
             beginWorldPass();
-            return;
         }
-
-        ShaderInstance outlineShader = GenesisShaders.getGenesisOutline();
-        ShaderInstance bloomShader = GenesisShaders.getGenesisBloom();
-        ShaderInstance blurShader = GenesisShaders.getGenesisBloomBlur();
-
-        if (outlineShader == null) {
-            beginWorldPass(); return;
-        }
-
-        Minecraft mc = getMc();
-        RenderTarget main = mc.getMainRenderTarget();
-        boolean anyToRender = false;
-        for (boolean b : hasCapturedWorld) if (b) { anyToRender = true; break; }
-        if (!anyToRender) return;
-
-        SAVED_PROJ_CACHE.set(RenderSystem.getProjectionMatrix());
-        IDENTITY_MATRIX.identity();
-        RenderSystem.setProjectionMatrix(IDENTITY_MATRIX, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-
-        com.mojang.blaze3d.vertex.PoseStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushPose(); modelViewStack.setIdentity(); RenderSystem.applyModelViewMatrix();
-
-        main.bindWrite(true);
-        RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc();
-        RenderSystem.disableDepthTest(); RenderSystem.depthMask(false);
-
-        for (int i = 0; i < EFFECT_COUNT; i++) {
-            if (!hasCapturedWorld[i]) continue;
-            TextureTarget maskBuf = maskBuffers[i];
-            int colorTexId = maskBuf.getColorTextureId();
-            int depthTexId = maskBuf.getDepthTextureId();
-
-            if (needsWorldColorComposite[i]) {
-                drawTexture(colorTexId);
-            }
-
-            RenderSystem.setShader(() -> outlineShader);
-            outlineShader.setSampler("DiffuseSampler", colorTexId);
-            outlineShader.setSampler("DepthSampler", depthTexId);
-            applyGlobalUniforms(outlineShader, i, main, pass);
-            drawQuad();
-
-            if (bloomShader != null && blurShader != null) {
-                runBloomPass(mc, main, i, pass, bloomShader, blurShader);
-            }
-        }
-
-        modelViewStack.popPose(); RenderSystem.applyModelViewMatrix();
-        RenderSystem.setProjectionMatrix(SAVED_PROJ_CACHE, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-
-        RenderSystem.enableDepthTest(); RenderSystem.depthMask(true);
-        RenderSystem.colorMask(true, true, true, true);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc();
-        RenderSystem.activeTexture(org.lwjgl.opengl.GL13.GL_TEXTURE0);
-        RenderSystem.bindTexture(0);
-
-        beginWorldPass();
     }
 
     public static void startGuiCapture(ItemStack stack, GenesisEffect effect) {
@@ -483,24 +378,10 @@ public class GenesisOutlineRenderer {
     }
 
     public static boolean beginGuiMaskCapture(GenesisEffect effect) {
-        int effectIdx = getEffectIndex(effect);
-        if (!isEffectEnabled(effectIdx)) return false;
-
-        TextureTarget mask = getOrCreateMaskBuffer(effectIdx);
+        if (effect == null || isCapturingWorld || isCapturingGui) return false;
         previousGuiFramebuffer = GL30.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-        if (!hasCapturedGui[effectIdx]) {
-            mask.bindWrite(false);
-            RenderSystem.clearColor(0.0F, 0.0F, 0.0F, 0.0F);
-            RenderSystem.clear(org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT | org.lwjgl.opengl.GL11.GL_DEPTH_BUFFER_BIT, Minecraft.ON_OSX);
-            hasCapturedGui[effectIdx] = true;
-        } else {
-            mask.bindWrite(false);
-        }
-
-        RenderSystem.enableDepthTest();
-        RenderSystem.depthMask(true);
+        bindMask(effect.ordinal(), hasCapturedGui);
         isCapturingGui = true;
-        activeGuiEffect = effect;
         return true;
     }
 
@@ -511,7 +392,6 @@ public class GenesisOutlineRenderer {
     public static void stopGuiMaskCapture() {
         if (!isCapturingGui) return;
         isCapturingGui = false;
-        activeGuiEffect = null;
         restoreFramebuffer(previousGuiFramebuffer);
         previousGuiFramebuffer = -1;
         restoreCommonState();
@@ -523,70 +403,58 @@ public class GenesisOutlineRenderer {
     }
 
     public static void flushGuiPass() {
-        if (isCapturingGui) {
-            stopGuiCapture();
-        }
-
-        boolean anyToRender = false;
-        for (boolean b : hasCapturedGui) if (b) { anyToRender = true; break; }
-        if (!anyToRender) return;
-
-        ShaderInstance outlineShader = GenesisShaders.getGenesisOutline();
-        if (outlineShader == null) {
-            resetGuiPass();
-            getMc().getMainRenderTarget().bindWrite(false);
-            return;
-        }
-
-        Minecraft mc = getMc();
-        RenderTarget main = mc.getMainRenderTarget();
-
-        pushFullscreenState();
+        if (isCapturingGui) stopGuiCapture();
+        if (!anyCaptured(hasCapturedGui)) return;
         try {
-            main.bindWrite(false);
+            composite(OutlineCompositePass.GUI, hasCapturedGui);
+        } finally {
+            resetGuiPass();
+        }
+    }
+
+    private static boolean anyCaptured(boolean[] captured) {
+        for (boolean value : captured) if (value) return true;
+        return false;
+    }
+
+    private static void composite(OutlineCompositePass pass, boolean[] captured) {
+        ShaderInstance shader = GenesisShaders.getGenesisOutline();
+        if (shader == null) return;
+
+        RenderTarget main = Minecraft.getInstance().getMainRenderTarget();
+        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        VertexSorting sorting = RenderSystem.getVertexSorting();
+        PoseStack modelView = RenderSystem.getModelViewStack();
+        modelView.pushPose();
+        try {
+            RenderSystem.setProjectionMatrix(IDENTITY_MATRIX, VertexSorting.ORTHOGRAPHIC_Z);
+            modelView.setIdentity();
+            RenderSystem.applyModelViewMatrix();
+            main.bindWrite(pass != OutlineCompositePass.GUI);
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();
             RenderSystem.disableDepthTest();
             RenderSystem.depthMask(false);
-
             for (int i = 0; i < EFFECT_COUNT; i++) {
-                if (!hasCapturedGui[i]) continue;
+                if (!captured[i]) continue;
                 TextureTarget mask = maskBuffers[i];
-                if (mask == null) continue;
+                if (mask == null || mask.width != main.width || mask.height != main.height) continue;
+                int color = mask.getColorTextureId();
+                if (pass != OutlineCompositePass.GUI && needsWorldColorComposite[i]) drawTexture(color);
 
-                int colorTexId = mask.getColorTextureId();
-                int depthTexId = mask.getDepthTextureId();
-
-                RenderSystem.setShader(() -> outlineShader);
-                outlineShader.setSampler("DiffuseSampler", colorTexId);
-                outlineShader.setSampler("DepthSampler", depthTexId);
-                applyGlobalUniforms(outlineShader, i, main, OutlineCompositePass.GUI);
+                RenderSystem.setShader(() -> shader);
+                shader.setSampler("DiffuseSampler", color);
+                shader.setSampler("DepthSampler", mask.getDepthTextureId());
+                applyGlobalUniforms(shader, i, main, pass);
                 drawQuad();
             }
         } finally {
-            popFullscreenState();
-            resetGuiPass();
+            modelView.popPose();
+            RenderSystem.applyModelViewMatrix();
+            RenderSystem.setProjectionMatrix(projection, sorting);
             main.bindWrite(false);
             restoreCommonState();
         }
-    }
-
-    private static void pushFullscreenState() {
-        SAVED_PROJ_CACHE.set(RenderSystem.getProjectionMatrix());
-        IDENTITY_MATRIX.identity();
-        RenderSystem.setProjectionMatrix(IDENTITY_MATRIX, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
-
-        com.mojang.blaze3d.vertex.PoseStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.pushPose();
-        modelViewStack.setIdentity();
-        RenderSystem.applyModelViewMatrix();
-    }
-
-    private static void popFullscreenState() {
-        com.mojang.blaze3d.vertex.PoseStack modelViewStack = RenderSystem.getModelViewStack();
-        modelViewStack.popPose();
-        RenderSystem.applyModelViewMatrix();
-        RenderSystem.setProjectionMatrix(SAVED_PROJ_CACHE, com.mojang.blaze3d.vertex.VertexSorting.ORTHOGRAPHIC_Z);
     }
 
     private static void drawTexture(int textureId) {
@@ -615,75 +483,8 @@ public class GenesisOutlineRenderer {
         if (framebuffer >= 0) {
             GL30.glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
         } else {
-            getMc().getMainRenderTarget().bindWrite(false);
+            Minecraft.getInstance().getMainRenderTarget().bindWrite(false);
         }
-    }
-
-    private static void runBloomPass(Minecraft mc, RenderTarget main, int effectIdx, OutlineCompositePass pass,
-                                     ShaderInstance bloomShader, ShaderInstance blurShader) {
-        if (blurShader == null || bloomShader == null) return;
-        boolean isGui = pass == OutlineCompositePass.GUI;
-        if (isGui) return;
-        int bw = Math.max(64, main.width / (isGui ? 4 : 2));
-        int bh = Math.max(64, main.height / (isGui ? 4 : 2));
-
-        TextureTarget activeBlurA = isGui ? guiBlurA : worldBlurA;
-        TextureTarget activeBlurB = isGui ? guiBlurB : worldBlurB;
-
-        activeBlurA = syncBuffer(activeBlurA, bw, bh);
-        activeBlurB = syncBuffer(activeBlurB, bw, bh);
-
-        if (isGui) { guiBlurA = activeBlurA; guiBlurB = activeBlurB; }
-        else { worldBlurA = activeBlurA; worldBlurB = activeBlurB; }
-
-        RenderSystem.disableBlend();
-        if (blurShader.getUniform("ScreenSize") != null) blurShader.getUniform("ScreenSize").set((float) bw, (float) bh);
-
-        float radius = isGui ? 0.6F : 2.5F;
-        int passes = isGui ? 1 : 4;
-        int srcTex = maskBuffers[effectIdx].getColorTextureId();
-        int blurResult = runBlur(blurShader, srcTex, activeBlurA, activeBlurB, radius / passes, passes);
-
-        main.bindWrite(true);
-        RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc();
-
-        RenderSystem.setShader(() -> bloomShader);
-        bloomShader.setSampler("DiffuseSampler", srcTex);
-        bloomShader.setSampler("NearBlurSampler", srcTex);
-        bloomShader.setSampler("FarBlurSampler", blurResult);
-        applyGlobalUniforms(bloomShader, effectIdx, main, pass);
-
-        if (bloomShader.getUniform("BloomStrength") != null) bloomShader.getUniform("BloomStrength").set(0.0F);
-        if (bloomShader.getUniform("BloomRadius") != null) bloomShader.getUniform("BloomRadius").set(radius);
-        drawQuad();
-    }
-
-    private static int runBlur(ShaderInstance shader, int tex, TextureTarget bufA, TextureTarget bufB, float radius, int passes) {
-        int current = tex;
-        for (int i = 0; i < passes; i++) {
-            if (shader.getUniform("BlurRadius") != null) shader.getUniform("BlurRadius").set(radius);
-            bufA.bindWrite(true);
-            shader.setSampler("DiffuseSampler", current);
-            if (shader.getUniform("BlurDirection") != null) shader.getUniform("BlurDirection").set(1.0F, 0.0F);
-            drawQuad();
-
-            bufB.bindWrite(true);
-            shader.setSampler("DiffuseSampler", bufA.getColorTextureId());
-            if (shader.getUniform("BlurDirection") != null) shader.getUniform("BlurDirection").set(0.0F, 1.0F);
-            drawQuad();
-            current = bufB.getColorTextureId();
-        }
-        return current;
-    }
-
-    private static TextureTarget syncBuffer(TextureTarget buffer, int w, int h) {
-        if (buffer == null) {
-            TextureTarget newBuf = new TextureTarget(w, h, false, Minecraft.ON_OSX);
-            newBuf.setFilterMode(9729); return newBuf;
-        } else if (buffer.width != w || buffer.height != h) {
-            buffer.resize(w, h, Minecraft.ON_OSX); buffer.setFilterMode(9729);
-        }
-        return buffer;
     }
 
     private static void applyGlobalUniforms(ShaderInstance shader, int effectIdx, RenderTarget target, OutlineCompositePass pass) {
@@ -707,7 +508,7 @@ public class GenesisOutlineRenderer {
                 if (shader.getUniform("ColorMode") != null) shader.getUniform("ColorMode").set(2.0F);
         }
 
-        float outlineWidth = pass == OutlineCompositePass.HAND ? getEffectWidth(effectIdx) : FIXED_OUTLINE_WIDTH;
+        float outlineWidth = pass == OutlineCompositePass.HAND ? 1.0F : FIXED_OUTLINE_WIDTH;
         if (shader.getUniform("OutlineWidth") != null) shader.getUniform("OutlineWidth").set(outlineWidth);
         if (shader.getUniform("Softness") != null) shader.getUniform("Softness").set(isGui ? 0.65F : 1.35F);
         if (shader.getUniform("DepthWeight") != null) shader.getUniform("DepthWeight").set(isGui ? 0.0F : 1.15F);
@@ -730,46 +531,12 @@ public class GenesisOutlineRenderer {
         BufferUploader.drawWithShader(builder.end());
     }
 
-    private static final class DeferredHandOutline {
-        private final Matrix4f pose;
-        private final Matrix3f normal;
-        private final Matrix4f projection;
-        private final float partialTick;
-        private final int packedLight;
+    private record DeferredHandOutline(Matrix4f pose, Matrix3f normal, Matrix4f projection,
+                                       float partialTick, int packedLight, GenesisEffect main, GenesisEffect off) {}
 
-        private DeferredHandOutline(Matrix4f pose, Matrix3f normal, Matrix4f projection,
-                                    float partialTick, int packedLight) {
-            this.pose = pose;
-            this.normal = normal;
-            this.projection = projection;
-            this.partialTick = partialTick;
-            this.packedLight = packedLight;
-        }
-    }
+    private record DeferredWorldContext(Matrix4f modelView, Matrix4f projection, float partialTick, Vec3 cameraPos) {}
 
-    private static final class DeferredWorldContext {
-        private final Matrix4f modelView;
-        private final Matrix4f projection;
-        private final float partialTick;
-        private final Vec3 cameraPos;
-
-        private DeferredWorldContext(Matrix4f modelView, Matrix4f projection, float partialTick, Vec3 cameraPos) {
-            this.modelView = modelView;
-            this.projection = projection;
-            this.partialTick = partialTick;
-            this.cameraPos = cameraPos;
-        }
-    }
-
-    private static final class OculusHandState {
-        private final boolean active;
-        private final boolean renderingSolid;
-
-        private OculusHandState(boolean active, boolean renderingSolid) {
-            this.active = active;
-            this.renderingSolid = renderingSolid;
-        }
-    }
+    private record OculusHandState(boolean active, boolean renderingSolid) {}
 
     private enum OutlineCompositePass {
         FIXED_WORLD,

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import miku.bai_ze_li.genesis.api.render.effect.slash.SlashEffectManager;
+import miku.bai_ze_li.genesis.api.render.outline.GenesisOutlineRenderer;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
@@ -29,6 +30,7 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
@@ -38,6 +40,7 @@ import java.util.List;
 import java.util.Queue;
 
 public final class TrailRender {
+    private static final List<ItemEntity> DROPS = new ArrayList<>();
     private static final List<Entity> TRAILS = new ArrayList<>();
     private static final List<MeleeProjBase> MELEE = new ArrayList<>();
     private static final ProjectileOwners<MeleeProjBase> OWNERS = new ProjectileOwners<>(Entity::getId);
@@ -45,6 +48,7 @@ public final class TrailRender {
     private static RenderContext lastContext;
 
     public static void endFrame() {
+        DROPS.clear();
         TRAILS.clear();
         MELEE.clear();
         OWNERS.clear();
@@ -68,6 +72,10 @@ public final class TrailRender {
     private static void collectTrails(ClientLevel level, boolean deferred) {
         frameLevel = level;
         for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof ItemEntity item) {
+                DROPS.add(item);
+                continue;
+            }
             if (entity instanceof MeleeProjBase melee) {
                 if (!melee.isAlive()) continue;
                 MELEE.add(melee);
@@ -88,6 +96,7 @@ public final class TrailRender {
         GenesisShaderCompat.markDeferredWorldPass();
         boolean deferred = shouldDeferWorldEffects();
         collectTrails(level, deferred);
+        GenesisOutlineRenderer.setFrameItems(DROPS);
         if (!deferred && MELEE.isEmpty()) return;
         lastContext = new RenderContext(
                 new Matrix4f(poseStack.last().pose()),

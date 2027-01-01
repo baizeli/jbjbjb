@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
+import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
 import miku.united_as_one.genesis.client.render.special.SceneCopyTarget;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
@@ -19,7 +20,6 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -36,9 +36,6 @@ import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 
 public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
-    private static final float[] STAR_UV = new float[40];
-    private static boolean starUvInitialized;
-
     public MeleeProjBaseRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.0F;
@@ -195,7 +192,6 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
         TextureManager textureManager = minecraft.getTextureManager();
         TextureAtlas atlas = minecraft.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS);
         ShaderInstance shader = GenesisShaders.getMeleeTrailShader();
-        initStarUv(minecraft);
         shader.setSampler("Texture0", textureManager.getTexture(entity.getTrailTexture0()).getId());
         shader.setSampler("Texture1", textureManager.getTexture(entity.getTrailTexture1()).getId());
         shader.setSampler("Texture2", textureManager.getTexture(entity.getTrailTexture2()).getId());
@@ -206,7 +202,7 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
         if (mainTarget != null) {
             shader.setSampler("MainTarget0", mainTarget);
         }
-        shader.safeGetUniform("starUV").set(STAR_UV);
+        CosmicAtlas.applyTrailUvs(shader);
         float shaderTime = minecraft.level != null ? (minecraft.level.getGameTime() + partialTicks) * 0.05F : (entity.tickCount + partialTicks) * 0.05F;
         shader.safeGetUniform("time").set(shaderTime);
         shader.safeGetUniform("speed").set(-0.625F);
@@ -219,21 +215,6 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
             shader.safeGetUniform("pitch").set(-((float) ((minecraft.player.getXRot() * 2.0F) * Math.PI / 360.0D)));
         }
         GenesisShaders.setScreenSize(shader);
-    }
-
-    private static void initStarUv(Minecraft minecraft) {
-        if (starUvInitialized) {
-            return;
-        }
-        for (int i = 0; i < 10; i++) {
-            TextureAtlasSprite sprite = minecraft.getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
-                    .apply(new ResourceLocation("genesis_api", "item/misc/cosmic_" + i));
-            STAR_UV[i * 4] = sprite.getU0();
-            STAR_UV[i * 4 + 1] = sprite.getU1();
-            STAR_UV[i * 4 + 2] = sprite.getV0();
-            STAR_UV[i * 4 + 3] = sprite.getV1();
-        }
-        starUvInitialized = true;
     }
 
     private static int trailColor(float progress, float fadePortion) {

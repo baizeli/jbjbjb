@@ -9,10 +9,15 @@ import org.lwjgl.opengl.GL30C;
 
 public final class SceneCopyTarget {
     private static TextureTarget copyTarget;
-    private static int lastWidth;
-    private static int lastHeight;
 
     private SceneCopyTarget() {
+    }
+
+    public static void release() {
+        if (copyTarget != null) {
+            copyTarget.destroyBuffers();
+            copyTarget = null;
+        }
     }
 
     public static int copyMainColor() {
@@ -20,23 +25,25 @@ public final class SceneCopyTarget {
         RenderTarget mainTarget = minecraft.getMainRenderTarget();
         int width = mainTarget.width;
         int height = mainTarget.height;
-        if (copyTarget == null || width != lastWidth || height != lastHeight) {
-            if (copyTarget != null) {
-                copyTarget.destroyBuffers();
-            }
+        if (copyTarget == null || width != copyTarget.width || height != copyTarget.height) {
+            release();
             copyTarget = new TextureTarget(width, height, false, Minecraft.ON_OSX);
             copyTarget.setClearColor(0.0F, 0.0F, 0.0F, 1.0F);
             copyTarget.setFilterMode(GL11.GL_LINEAR);
-            lastWidth = width;
-            lastHeight = height;
         }
 
-        GL11.glDisable(GL11.GL_SCISSOR_TEST);
-        GlStateManager._colorMask(true, true, true, true);
-        GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, mainTarget.frameBufferId);
-        GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, copyTarget.frameBufferId);
-        GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height, GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
-        mainTarget.bindWrite(true);
-        return copyTarget.getColorTextureId();
+        boolean scissor = GL11.glIsEnabled(GL11.GL_SCISSOR_TEST);
+        if (scissor) GL11.glDisable(GL11.GL_SCISSOR_TEST);
+        try {
+            GlStateManager._colorMask(true, true, true, true);
+            GlStateManager._glBindFramebuffer(GL30C.GL_READ_FRAMEBUFFER, mainTarget.frameBufferId);
+            GlStateManager._glBindFramebuffer(GL30C.GL_DRAW_FRAMEBUFFER, copyTarget.frameBufferId);
+            GlStateManager._glBlitFrameBuffer(0, 0, width, height, 0, 0, width, height,
+                    GL11.GL_COLOR_BUFFER_BIT, GL11.GL_NEAREST);
+            return copyTarget.getColorTextureId();
+        } finally {
+            mainTarget.bindWrite(true);
+            if (scissor) GL11.glEnable(GL11.GL_SCISSOR_TEST);
+        }
     }
 }

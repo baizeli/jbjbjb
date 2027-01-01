@@ -2,6 +2,7 @@ package miku.united_as_one.genesis.mixin.minecraft.client.renderer;
 
 import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
 import miku.united_as_one.genesis.client.TrailRender;
+import miku.united_as_one.genesis.client.render.special.SceneCopyTarget;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
@@ -39,6 +40,12 @@ public abstract class GameRendererMixin {
         } else {
             CosmicBakedModel.clearDeferredHandItems();
         }
+    }
+
+    @Inject(method = {"resize", "close"}, at = @At("HEAD"))
+    private void genesis$releaseSceneCopy(CallbackInfo ci) {
+        SceneCopyTarget.release();
+        TrailRender.endFrame();
     }
 
     @Inject(method = "render", at = @At("RETURN"))

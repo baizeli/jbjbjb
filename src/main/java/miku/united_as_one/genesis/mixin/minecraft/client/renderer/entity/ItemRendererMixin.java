@@ -28,12 +28,14 @@ public abstract class ItemRendererMixin {
 
         ci.cancel();
         poseStack.pushPose();
-        CosmicBakedModel transformed = (CosmicBakedModel) ForgeHooksClient.handleCameraTransforms(
-                poseStack, cosmicModel, context, leftHand
-        );
-        poseStack.translate(-0.5D, -0.5D, -0.5D);
-        transformed.renderItem(stack, context, poseStack, buffers, packedLight, packedOverlay);
-        poseStack.popPose();
+        try {
+            CosmicBakedModel transformed = (CosmicBakedModel) ForgeHooksClient.handleCameraTransforms(
+                    poseStack, cosmicModel, context, leftHand);
+            poseStack.translate(-0.5D, -0.5D, -0.5D);
+            transformed.renderItem(stack, context, poseStack, buffers, packedLight, packedOverlay);
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     @ModifyVariable(method = "render", at = @At("HEAD"), index = 6, argsOnly = true)

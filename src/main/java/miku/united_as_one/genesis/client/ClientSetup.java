@@ -7,6 +7,7 @@ import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderRegistry;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.item.Scroll;
+import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
@@ -59,6 +60,7 @@ public final class ClientSetup {
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientSetup::clientSetup);
         modBus.addListener(ClientSetup::registerGeometryLoaders);
+        modBus.addListener(CosmicAtlas::onStitched);
         modBus.addListener(ClientSetup::registerEntityRenderers);
         modBus.addListener(ClientSetup::addPlayerLayers);
         modBus.addListener(ClientSetup::registerParticleProviders);
