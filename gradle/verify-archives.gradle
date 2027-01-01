@@ -48,6 +48,17 @@ def checkArchive = { JarFile jar, String id, String root, List<String> configs -
     names
 }
 
+private static boolean sameContents(InputStream input, InputStream reference) {
+    byte[] actual = new byte[65536]
+    byte[] expected = new byte[65536]
+    while (true) {
+        int read = input.readNBytes(actual, 0, actual.length)
+        if (read != reference.readNBytes(expected, 0, expected.length)) return false
+        if (read == 0) return true
+        if (!Arrays.equals(actual, 0, read, expected, 0, read)) return false
+    }
+}
+
 ext.verifyGenesisJars = { File mainJar, File standalone ->
     new JarFile(mainJar).withCloseable { mod ->
         new JarFile(standalone).withCloseable { lib ->
@@ -74,8 +85,8 @@ ext.verifyGenesisJars = { File mainJar, File standalone ->
             def nested = metadata.jars.findAll { it.identifier.artifact in ['GenesisLib', 'genesis_api'] }
             if (nested.size() != 1) throw new GradleException('Expected exactly one nested GenesisLib')
             def entry = mod.getJarEntry(nested.first().path)
-            def same = mod.getInputStream(entry).withCloseable { input ->
-                entry.size == standalone.length() && Arrays.equals(input.bytes, standalone.bytes)
+            def same = entry.size == standalone.length() && mod.getInputStream(entry).withCloseable { input ->
+                standalone.withInputStream { reference -> sameContents(input, reference) }
             }
             if (!same) throw new GradleException('Embedded GenesisLib differs from the standalone production jar')
             logger.lifecycle('Verified mod IDs, expanded metadata, Mixins, refmaps, JarJar metadata, and identical Lib bytes.')
