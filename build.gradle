@@ -82,6 +82,9 @@ legacyForge {
     }
 }
 
+// Render tests exercise the actual Minecraft vertex API and its math library.
+legacyForge.addModdingDependenciesTo(sourceSets.test)
+
 // Only the protection runtime is optional. The HUD is always Java.
 ext.protectionBuildInput = providers.gradleProperty('protectionBuildInput')
         .map { !it.equalsIgnoreCase('false') }
