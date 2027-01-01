@@ -78,8 +78,8 @@ public class ArcaneCauldronRecipeCategory implements IRecipeCategory<ArcaneCauld
             }
         }
 
-        int ingredientX = 42;
-        int ingredientY = 16;
+        int ingredientX = 30;
+        int ingredientY = 20;
         for (int i = 0; i < ingredients.size(); i++) {
             Ingredient ingredient = ingredients.get(i);
             builder.addSlot(RecipeIngredientRole.INPUT, ingredientX + (i % 3) * 18, ingredientY + (i / 3) * 18)
@@ -87,21 +87,21 @@ public class ArcaneCauldronRecipeCategory implements IRecipeCategory<ArcaneCauld
                     .addIngredients(ingredient);
         }
 
-        builder.addSlot(RecipeIngredientRole.INPUT, 100, 52)
+        builder.addSlot(RecipeIngredientRole.INPUT, 99, 54)
                 .setStandardSlotBackground()
                 .addItemStack(new ItemStack(ItemRegistry.ARCANE_ESSENCE.get(), Math.min(recipe.getEssenceCost(), 64)))
                 .addRichTooltipCallback((recipeSlotView, tooltip) ->
                         tooltip.add(Component.translatable("jei." + Genesis.MOD_ID + ".arcane_cauldron.essence", recipe.getEssenceCost())));
 
-        builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 41)
+        builder.addSlot(RecipeIngredientRole.OUTPUT, 142, 38)
                 .setOutputSlotBackground()
                 .addItemStack(recipe.getResultItem(null));
     }
 
     @Override
     public void draw(ArcaneCauldronRecipe recipe, mezz.jei.api.gui.ingredient.IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
-        icon.draw(guiGraphics, 100, 24);
-        plus.draw(guiGraphics, 84, 56);
-        arrow.draw(guiGraphics, 116, 42);
+        icon.draw(guiGraphics, 99, 22);
+        plus.draw(guiGraphics, 84, 40);
+        arrow.draw(guiGraphics, 115, 38);
     }
 }

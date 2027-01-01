@@ -61,6 +61,14 @@ public class ArcaneWorkbenchTransferInfo implements IRecipeTransferInfo<ArcaneWo
 
     @Override
     public boolean requireCompleteSets(ArcaneWorkbenchMenu container, ArcaneWorkbenchRecipe recipe) {
+        // JEI caps *every* counted input to the smallest stack limit in complete-set mode.
+        // Keep JEI's missing-input check, but let each slot accept its own count for e.g. buckets.
+        int limit = container.getSlot(ArcaneWorkbenchMenu.ESSENCE_MENU_SLOT).getMaxStackSize();
+        for (var ingredient : recipe.getIngredients()) {
+            for (var choice : ingredient.getItems()) {
+                if (choice.getMaxStackSize() < limit) return false;
+            }
+        }
         return true;
     }
 }
