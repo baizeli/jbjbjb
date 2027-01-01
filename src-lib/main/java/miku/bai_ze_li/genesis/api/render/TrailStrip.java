@@ -6,6 +6,9 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import java.util.List;
 
@@ -30,6 +33,7 @@ final class TrailStrip {
     }
 
     void draw(PoseStack.Pose pose, VertexConsumer vertices, boolean shadow) {
+        Vector3f normal = pose.normal().transform(new Vector3f(0, 1, 0));
         int last = positions.size() - 1;
         float taper = style.headless() ? 0.18F : 0.05F;
         for (int plane = 0; plane < PLANES; plane++) {
@@ -47,15 +51,15 @@ final class TrailStrip {
                     float t = (float) step / SUBDIVISIONS;
                     float u = Mth.lerp(t, u0, u1);
                     float width = TrailHelp.calculateTrailWidth(u, taper, style.width());
-                    right.sample(a, b, start, end, t, width);
+                    right.sample(pose.pose(), a, b, start, end, t, width);
                     right.u = u;
                     right.alpha = TrailHelp.calculateAlpha(u, shadow) * style.alphaMultiplier();
                     style.writeColor(u, time, entityId, right.rgb);
                     if (step > 0) {
-                        left.emit(vertices, pose, false);
-                        right.emit(vertices, pose, false);
-                        right.emit(vertices, pose, true);
-                        left.emit(vertices, pose, true);
+                        left.emit(vertices, normal, false);
+                        right.emit(vertices, normal, false);
+                        right.emit(vertices, normal, true);
+                        left.emit(vertices, normal, true);
                     }
                     Edge swap = left;
                     left = right;
@@ -69,9 +73,10 @@ final class TrailStrip {
     private static final class Edge {
         private final float[] rgb = new float[3];
         private float u, alpha;
-        private float topX, topY, topZ, bottomX, bottomY, bottomZ;
+        private final Vector4f top = new Vector4f();
+        private final Vector4f bottom = new Vector4f();
 
-        void sample(Vec3 a, Vec3 b, Vec3 start, Vec3 end, float t, float width) {
+        void sample(Matrix4f matrix, Vec3 a, Vec3 b, Vec3 start, Vec3 end, float t, float width) {
             double x = Mth.lerp(t, a.x, b.x);
             double y = Mth.lerp(t, a.y, b.y);
             double z = Mth.lerp(t, a.z, b.z);
@@ -87,22 +92,15 @@ final class TrailStrip {
                 dy = dy / length * width;
                 dz = dz / length * width;
             }
-            topX = (float) (x + dx);
-            topY = (float) (y + dy);
-            topZ = (float) (z + dz);
-            bottomX = (float) (x - dx);
-            bottomY = (float) (y - dy);
-            bottomZ = (float) (z - dz);
+            matrix.transform(top.set((float) (x + dx), (float) (y + dy), (float) (z + dz), 1));
+            matrix.transform(bottom.set((float) (x - dx), (float) (y - dy), (float) (z - dz), 1));
         }
 
-        void emit(VertexConsumer vertices, PoseStack.Pose pose, boolean top) {
-            vertices.vertex(pose.pose(), top ? topX : bottomX, top ? topY : bottomY, top ? topZ : bottomZ)
-                    .color(rgb[0], rgb[1], rgb[2], alpha)
-                    .uv(u, top ? 1.0F : 0.0F)
-                    .overlayCoords(OverlayTexture.NO_OVERLAY)
-                    .uv2(LightTexture.FULL_BRIGHT)
-                    .normal(pose.normal(), 0.0F, 1.0F, 0.0F)
-                    .endVertex();
+        void emit(VertexConsumer vertices, Vector3f normal, boolean upper) {
+            Vector4f p = upper ? top : bottom;
+            // NEW_ENTITY has a packed fast path. Other consumers delegate to the individual attributes.
+            vertices.vertex(p.x, p.y, p.z, rgb[0], rgb[1], rgb[2], alpha, u, upper ? 1.0F : 0.0F,
+                    OverlayTexture.NO_OVERLAY, LightTexture.FULL_BRIGHT, normal.x, normal.y, normal.z);
         }
     }
 }

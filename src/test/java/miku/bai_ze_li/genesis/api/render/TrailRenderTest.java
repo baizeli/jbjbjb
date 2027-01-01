@@ -2,8 +2,11 @@ package miku.bai_ze_li.genesis.api.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Vector3f;
+import org.joml.Vector4f;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,7 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 class TrailRenderTest {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("test", "trail");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath("test", "trail");
 
     @Test
     void crossedPlanesShareSeamsAndRetainOverlayAndConeOrder() {
@@ -58,6 +61,40 @@ class TrailRenderTest {
         for (var v : output.vertices) {
             assertTrue(Double.isFinite(v.x()) && Double.isFinite(v.y()) && Double.isFinite(v.z()));
         }
+    }
+
+    @Test
+    void transformedTrailKeepsTheSameNormalsAndSharedVertices() {
+        var stack = new PoseStack();
+        stack.translate(3.375, -10.625, 0.125);
+        stack.mulPose(Axis.XP.rotationDegrees(109.375F));
+        stack.mulPose(Axis.YP.rotationDegrees(-32.97F));
+        stack.scale(1F, 1.3F, 0.89F);
+        var expected = stack.last().normal().transform(new Vector3f(0, 1, 0));
+        var output = new RecordingVertices() {
+            @Override public VertexConsumer overlayCoords(int u, int v) { return this; }
+            @Override public VertexConsumer uv2(int u, int v) { return this; }
+            @Override public VertexConsumer normal(float x, float y, float z) {
+                assertEquals(expected.x, x);
+                assertEquals(expected.y, y);
+                assertEquals(expected.z, z);
+                return this;
+            }
+        };
+        var style = TrailRenderStyle.builder(TEXTURE, (u, t, id) -> new float[]{1, 0, 0})
+                .renderTypeProvider((s, texture) -> null).build();
+        var path = List.of(Vec3.ZERO, new Vec3(31, -17, 528), new Vec3(31, -17, 531));
+        TrailRenderApi.renderTrail(path, stack, ignored -> output, style, 0, 0);
+        assertEquals(40, output.vertices.size());
+        // First plane runs along X. Its first bottom vertex is one taper width below the start.
+        var first = output.vertices.get(0);
+        float width = TrailHelp.calculateTrailWidth(0, 0.05F, style.width());
+        var point = stack.last().pose().transform(new Vector4f(-width, 0, -3, 1));
+        assertEquals(point.x, first.x());
+        assertEquals(point.y, first.y());
+        assertEquals(point.z, first.z());
+        assertEquals(output.vertices.get(1), output.vertices.get(4));
+        assertEquals(output.vertices.get(2), output.vertices.get(7));
     }
 
     @Test
