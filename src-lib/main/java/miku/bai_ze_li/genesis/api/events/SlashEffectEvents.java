@@ -1,6 +1,6 @@
 package miku.bai_ze_li.genesis.api.events;
 
-import miku.bai_ze_li.genesis.GenesisLib;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
 import miku.bai_ze_li.genesis.api.render.effect.slash.SlashEffectManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,7 +20,7 @@ public final class SlashEffectEvents {
             return;
         }
 
-        if (GenesisLib.shouldDeferWorldEffects()) {
+        if (GenesisShaderCompat.hasDeferredWorldPass()) {
             return;
         }
 

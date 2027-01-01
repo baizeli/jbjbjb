@@ -44,6 +44,11 @@ public abstract class GameRendererMixin {
     @Final
     private LightTexture lightTexture;
 
+    @Inject(method = "render", at = @At("HEAD"))
+    private void genesis$beginShaderFrame(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
+        GenesisShaderCompat.beginFrame(renderLevel && minecraft.level != null);
+    }
+
     @Unique
     private Matrix4f genesis$handOutlinePose;
 
@@ -151,6 +156,10 @@ public abstract class GameRendererMixin {
 
     @Inject(method = "render", at = @At("RETURN"))
     private void genesis$flushRemainingGuiOutline(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
-        GenesisOutlineRenderer.flushGuiPass();
+        try {
+            GenesisOutlineRenderer.flushGuiPass();
+        } finally {
+            GenesisShaderCompat.endFrame();
+        }
     }
 }

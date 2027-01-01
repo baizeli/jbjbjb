@@ -3,7 +3,6 @@ package miku.bai_ze_li.genesis.api.render.effect.slash;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import miku.bai_ze_li.genesis.GenesisLib;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
 import net.minecraft.client.Minecraft;
@@ -70,14 +69,7 @@ public class SlashEffect {
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, float partialTick) {
-        if (GenesisLib.shouldDeferWorldEffects()) {
-            return;
-        }
-
-        renderInternal(poseStack, buffer, partialTick);
-    }
-
-    private void renderInternal(PoseStack poseStack, MultiBufferSource buffer, float partialTick) {
+        // The stage selects immediate or deferred rendering before it submits the batch.
         if (finished) {
             return;
         }

@@ -75,7 +75,7 @@ public class GlowCubeParticle extends Particle {
 
     @Override
     public void render(VertexConsumer buffer, Camera camera, float partialTicks) {
-        if (GenesisShaderCompat.shouldDeferWorldEffects()) {
+        if (GenesisShaderCompat.hasDeferredWorldPass()) {
             return;
         }
         renderDeferred(buffer, camera, partialTicks);

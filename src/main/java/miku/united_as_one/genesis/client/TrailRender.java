@@ -7,6 +7,8 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.math.Axis;
 import miku.bai_ze_li.genesis.api.render.effect.slash.SlashEffectManager;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
+import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
 import miku.bai_ze_li.genesis.mixin.client.GameRendererAccessor;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
 import miku.bai_ze_li.genesis.api.render.particle.GlowParticleRenderTypes;
@@ -29,26 +31,17 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.fml.ModList;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
 import java.util.Map;
 import java.util.Queue;
 
 public class TrailRender {
-    public static boolean IRIS_Setup = ModList.get().isLoaded("oculus");
     private static RenderContext lastContext;
 
-    private static MethodHandle GET_CONFIG;
-    private static MethodHandle ARE_SHADERS_ENABLED;
-    private static MethodHandle GET_API_INSTANCE;
-    private static MethodHandle IS_SHADER_PACK_IN_USE;
-    private static boolean wasInit;
-
     public static void captureLevelRenderContext(PoseStack poseStack, float partialTick, Camera camera, Matrix4f projectionMatrix) {
+        GenesisShaderCompat.markDeferredWorldPass();
         lastContext = new RenderContext(
                 new Matrix4f(poseStack.last().pose()),
                 new Matrix4f(projectionMatrix),
@@ -60,32 +53,7 @@ public class TrailRender {
     }
 
     public static boolean shouldDeferWorldEffects() {
-        if (!IRIS_Setup) {
-            return false;
-        }
-
-        try {
-            if (!wasInit) { // TODO: 可能有bug，记得验证边界情况
-                wasInit = true;
-                Class<?> irisConfigClass = Class.forName("net.irisshaders.iris.config.IrisConfig");
-                Class<?> irisClass = Class.forName("net.irisshaders.iris.Iris");
-                Class<?> irisApiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-
-                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-
-                GET_CONFIG = lookup.unreflect(irisClass.getMethod("getIrisConfig"));
-                ARE_SHADERS_ENABLED = lookup.unreflect(irisConfigClass.getMethod("areShadersEnabled"));
-                GET_API_INSTANCE = lookup.unreflect(irisApiClass.getMethod("getInstance"));
-                IS_SHADER_PACK_IN_USE = lookup.unreflect(irisApiClass.getMethod("isShaderPackInUse"));
-            }
-
-            if (!(boolean)ARE_SHADERS_ENABLED.invoke(GET_CONFIG.invoke())) {
-                return false;
-            }
-            return (boolean) IS_SHADER_PACK_IN_USE.invoke(GET_API_INSTANCE.invoke());
-        } catch (Throwable ignored) {
-            return false;
-        }
+        return GenesisShaderCompat.shouldDeferWorldEffects();
     }
 
     public static void renderTrail(float partialTicks, long finishTimeNano, boolean renderLevel) {
@@ -135,7 +103,8 @@ public class TrailRender {
             renderMeleeProjWarps(minecraft, camera, bufferSource, renderPartialTicks);
             bufferSource.endBatch();
             if (shaderDeferred) {
-                SlashEffectManager.render(new PoseStack(), bufferSource, context != null ? context.partialTick : partialTicks);
+                SlashEffectManager.render(new PoseStack(), bufferSource, renderPartialTicks);
+                bufferSource.endBatch(GenesisRenderType.ribbon);
                 CosmicBakedModel.flushDeferredHandItems(bufferSource);
                 renderGlowCubes(minecraft, camera, renderPartialTicks);
             }
