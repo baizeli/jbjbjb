@@ -1,8 +1,6 @@
-package miku.united_as_one.genesis.registries;
+package miku.united_as_one.genesis.content.item;
 
-import com.tterrag.registrate.providers.DataGenContext;
 import com.tterrag.registrate.providers.ProviderType;
-import com.tterrag.registrate.providers.RegistrateItemModelProvider;
 import com.tterrag.registrate.util.entry.ItemEntry;
 import io.redspace.ironsspellbooks.item.InkItem;
 import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
@@ -11,10 +9,6 @@ import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import miku.bai_ze_li.genesis.api.item.GenesisGoldTooltipParticleItem;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
-import miku.united_as_one.genesis.content.item.weapon.FlyingSwallowThroughWillow;
-import miku.united_as_one.genesis.content.item.tool.GenesisTiers;
-import miku.united_as_one.genesis.content.item.InfiniteShrivingStoneItem;
-import miku.united_as_one.genesis.content.item.VioletGalaxyIngotItem;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
@@ -29,6 +23,7 @@ import miku.united_as_one.genesis.content.item.spell.ChaosStaff;
 import miku.united_as_one.genesis.content.item.spell.DiskSpellBook;
 import miku.united_as_one.genesis.content.item.spell.LightningSpellBook;
 import miku.united_as_one.genesis.content.item.spell.ManuscriptItem;
+import miku.united_as_one.genesis.content.item.tool.GenesisTiers;
 import miku.united_as_one.genesis.content.item.tool.divine.DivineMetalAxe;
 import miku.united_as_one.genesis.content.item.tool.divine.DivineMetalHoe;
 import miku.united_as_one.genesis.content.item.tool.divine.DivineMetalPickaxe;
@@ -39,6 +34,7 @@ import miku.united_as_one.genesis.content.item.tool.violet.VioletPickaxe;
 import miku.united_as_one.genesis.content.item.tool.violet.VioletShovel;
 import miku.united_as_one.genesis.content.item.upgrade.UpgradeOrbTypes;
 import miku.united_as_one.genesis.content.item.weapon.FireBossDagger;
+import miku.united_as_one.genesis.content.item.weapon.FlyingSwallowThroughWillow;
 import miku.united_as_one.genesis.content.item.weapon.Laevatain;
 import miku.united_as_one.genesis.content.item.weapon.MithrilSword;
 import miku.united_as_one.genesis.content.item.weapon.bow.FlameBow;
@@ -46,20 +42,15 @@ import miku.united_as_one.genesis.content.item.weapon.bow.FrostLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.ThunderLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.WitchcraftBow;
 import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
+import miku.united_as_one.genesis.data.datagen.item.ItemModels;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ArmorItem;
-import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.SwordItem;
-import net.minecraftforge.client.model.generators.ItemModelBuilder;
-import net.minecraftforge.client.model.generators.ModelFile;
 
 public final class ItemRegistry {
     public static final ItemEntry<VioletGalaxyIngotItem> VIOLET_GALAXY_INGOT = item("violet_galaxy_ingot", VioletGalaxyIngotItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
@@ -108,27 +99,37 @@ public final class ItemRegistry {
     public static final ItemEntry<Item> CHAOS_CORE = epic("chaos_core", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> FLESH_SOUL_FRAGMENT = epic("flesh_soul_fragment", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     // 星尘，旧语言文件暂无条目
-    public static final ItemEntry<Item> STELLAR_DUST = noModel("stellar_dust", Item::new, new Item.Properties(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
+    public static final ItemEntry<Item> STELLAR_DUST = simple("stellar_dust", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
 
     public static final ItemEntry<Laevatain> LAEVATAIN = item("laevatain",
             properties -> new Laevatain(GenesisTiers.DIVINE_METAL, 3, -2.4F, properties),
             epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 冈格尼尔
     public static final ItemEntry<SwordItem> GUNGNIR = sword("gungnir", GenesisTiers.LEGENDARY, 2, -1.9F);
-    public static final ItemEntry<MithrilSword> MITHRIL_SWORD = mithrilSword();
+    public static final ItemEntry<MithrilSword> MITHRIL_SWORD = customModel("mithril_sword",
+            properties -> new MithrilSword(GenesisTiers.MITHRIL, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 神圣金属工具
     public static final ItemEntry<SwordItem> DIVINE_METAL_SWORD = sword("divine_metal_sword", GenesisTiers.DIVINE_METAL, 3, -2.4F);
-    public static final ItemEntry<DivineMetalAxe> DIVINE_METAL_AXE = axe("divine_metal_axe", properties -> new DivineMetalAxe(GenesisTiers.DIVINE_METAL, 5, -3.0F, properties));
-    public static final ItemEntry<DivineMetalPickaxe> DIVINE_METAL_PICKAXE = pickaxe("divine_metal_pickaxe", properties -> new DivineMetalPickaxe(GenesisTiers.DIVINE_METAL, 1, -2.8F, properties), epicProps());
-    public static final ItemEntry<DivineMetalShovel> DIVINE_METAL_SHOVEL = shovel("divine_metal_shovel", properties -> new DivineMetalShovel(GenesisTiers.DIVINE_METAL, 1.5F, -3.0F, properties));
-    public static final ItemEntry<DivineMetalHoe> DIVINE_METAL_HOE = hoe("divine_metal_hoe", properties -> new DivineMetalHoe(GenesisTiers.DIVINE_METAL, -4, 0.0F, properties));
-    public static final ItemEntry<PickaxeItem> MITHRIL_PICKAXE = pickaxe("mithril_pickaxe", GenesisTiers.MITHRIL, rareProps());
+    public static final ItemEntry<DivineMetalAxe> DIVINE_METAL_AXE = tool("divine_metal_axe",
+            properties -> new DivineMetalAxe(GenesisTiers.DIVINE_METAL, 5, -3.0F, properties));
+    public static final ItemEntry<DivineMetalPickaxe> DIVINE_METAL_PICKAXE = tool("divine_metal_pickaxe",
+            properties -> new DivineMetalPickaxe(GenesisTiers.DIVINE_METAL, 1, -2.8F, properties));
+    public static final ItemEntry<DivineMetalShovel> DIVINE_METAL_SHOVEL = tool("divine_metal_shovel",
+            properties -> new DivineMetalShovel(GenesisTiers.DIVINE_METAL, 1.5F, -3.0F, properties));
+    public static final ItemEntry<DivineMetalHoe> DIVINE_METAL_HOE = tool("divine_metal_hoe",
+            properties -> new DivineMetalHoe(GenesisTiers.DIVINE_METAL, -4, 0.0F, properties));
+    public static final ItemEntry<PickaxeItem> MITHRIL_PICKAXE = item("mithril_pickaxe",
+            properties -> new PickaxeItem(GenesisTiers.MITHRIL, 1, -2.8F, properties), rareProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 紫极工具
     public static final ItemEntry<SwordItem> VIOLET_SWORD = sword("violet_sword", GenesisTiers.VIOLET, 3, -2.4F);
-    public static final ItemEntry<VioletAxe> VIOLET_AXE = axe("violet_axe", properties -> new VioletAxe(GenesisTiers.VIOLET, 5, -3.0F, properties));
-    public static final ItemEntry<VioletPickaxe> VIOLET_PICKAXE = pickaxe("violet_pickaxe", properties -> new VioletPickaxe(GenesisTiers.VIOLET, 1, -2.8F, properties), epicProps());
-    public static final ItemEntry<VioletShovel> VIOLET_SHOVEL = shovel("violet_shovel", properties -> new VioletShovel(GenesisTiers.VIOLET, 1.5F, -3.0F, properties));
-    public static final ItemEntry<VioletHoe> VIOLET_HOE = hoe("violet_hoe", properties -> new VioletHoe(GenesisTiers.VIOLET, -4, 0.0F, properties));
+    public static final ItemEntry<VioletAxe> VIOLET_AXE = tool("violet_axe",
+            properties -> new VioletAxe(GenesisTiers.VIOLET, 5, -3.0F, properties));
+    public static final ItemEntry<VioletPickaxe> VIOLET_PICKAXE = tool("violet_pickaxe",
+            properties -> new VioletPickaxe(GenesisTiers.VIOLET, 1, -2.8F, properties));
+    public static final ItemEntry<VioletShovel> VIOLET_SHOVEL = tool("violet_shovel",
+            properties -> new VioletShovel(GenesisTiers.VIOLET, 1.5F, -3.0F, properties));
+    public static final ItemEntry<VioletHoe> VIOLET_HOE = tool("violet_hoe",
+            properties -> new VioletHoe(GenesisTiers.VIOLET, -4, 0.0F, properties));
     // 受火者的匕首
     public static final ItemEntry<FireBossDagger> FIRE_BOSS_DAGGER = item("fire_boss_dagger", properties -> new FireBossDagger(GenesisTiers.DAGGER, 0, -2.4F, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 法术长弓
@@ -137,7 +138,7 @@ public final class ItemRegistry {
     public static final ItemEntry<WitchcraftBow> WITCHCRAFT_BOW = bow("witchcraft_bow", WitchcraftBow::new);
     public static final ItemEntry<FlameBow> FLAME_BOW = bow("flame_bow", FlameBow::new);
     // 飞燕穿柳
-    public static final ItemEntry<FlyingSwallowThroughWillow> FLYING_SWALLOW_THROUGH_WILLOW = noModel("flying_swallow_through_willow", properties -> new FlyingSwallowThroughWillow(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<FlyingSwallowThroughWillow> FLYING_SWALLOW_THROUGH_WILLOW = customModel("flying_swallow_through_willow", properties -> new FlyingSwallowThroughWillow(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
 
     // 神圣金属护甲
     public static final ItemEntry<GenesisArmorItem> DIVINE_METAL_HELMET = armor("divine_metal_helmet", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.HELMET);
@@ -163,7 +164,7 @@ public final class ItemRegistry {
     public static final ItemEntry<GenesisArmorItem> ARCANE_CRYSTAL_BOOTS = armor("arcane_crystal_boots", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.BOOTS);
 
     public static final ItemEntry<LaoWang237Curio> LAO_WANG_237 = item("lao_wang_237", LaoWang237Curio::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<GenesisCurseItem> GENESIS_CURSE = noModel("genesis_curse", GenesisCurseItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<GenesisCurseItem> GENESIS_CURSE = item("genesis_curse", GenesisCurseItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<InfiniteShrivingStoneItem> INFINITE_SHRIVING_STONE = item("infinite_shriving_stone", InfiniteShrivingStoneItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<EternalRing> ETERNAL_RING = item("eternal_ring", EternalRing::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<RunePlusItem> LIGHTNING_RUNE_PLUS = runePlus("lightning_rune_plus", RuneType.LIGHTNING);
@@ -173,15 +174,15 @@ public final class ItemRegistry {
     public static final ItemEntry<RunePlusItem> ICE_RUNE_PLUS = runePlus("ice_rune_plus", RuneType.ICE);
     public static final ItemEntry<RunePlusItem> BLOOD_RUNE_PLUS = runePlus("blood_rune_plus", RuneType.BLOOD);
     public static final ItemEntry<RunePlusItem> FIRE_RUNE_PLUS = runePlus("fire_rune_plus", RuneType.FIRE);
-    public static final ItemEntry<RunePlusItem> ELDRITCH_RUNE_PLUS = runePlusNoModel("eldritch_rune_plus", RuneType.ELDRITCH);
+    public static final ItemEntry<RunePlusItem> ELDRITCH_RUNE_PLUS = runePlus("eldritch_rune_plus", RuneType.ELDRITCH);
 
     // 法术书与法杖
-    public static final ItemEntry<ChaosSpellBook> CHAOS_SPELL_BOOK = noModel("chaos_spell_book", properties -> new ChaosSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<CelestialSourceSpellBook> CELESTIAL_SOURCE_SPELL_BOOK = noModel("celestial_source_spell_book", properties -> new CelestialSourceSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<LightningSpellBook> LIGHTNING_SPELL_BOOK = noModel("lightning_spell_book", properties -> new LightningSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<ChaosSpellBook> CHAOS_SPELL_BOOK = customModel("chaos_spell_book", properties -> new ChaosSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<CelestialSourceSpellBook> CELESTIAL_SOURCE_SPELL_BOOK = customModel("celestial_source_spell_book", properties -> new CelestialSourceSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<LightningSpellBook> LIGHTNING_SPELL_BOOK = customModel("lightning_spell_book", properties -> new LightningSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<DiskSpellBook> DISK_SPELL_BOOK = item("disk_spell_book", properties -> new DiskSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<ChaosStaff> CHAOS_STAFF = noModel("chaos_staff", properties -> new ChaosStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<CelestialSourceStaff> CELESTIAL_SOURCE_STAFF = noModel("celestial_source_staff", properties -> new CelestialSourceStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<ChaosStaff> CHAOS_STAFF = customModel("chaos_staff", properties -> new ChaosStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<CelestialSourceStaff> CELESTIAL_SOURCE_STAFF = customModel("celestial_source_staff", properties -> new CelestialSourceStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
 
     // 符文、法球与手稿
     public static final ItemEntry<Item> CHAOS_RUNE = simple("chaos_rune", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
@@ -214,6 +215,7 @@ public final class ItemRegistry {
     }
 
     public static void register() {
+        CreativeTabRegistry.register();
     }
 
     private static ItemEntry<Item> simple(String id, ResourceKey<CreativeModeTab> tab) {
@@ -232,53 +234,11 @@ public final class ItemRegistry {
         return item(id, properties -> new RunePlusItem(type, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     }
 
-    private static ItemEntry<RunePlusItem> runePlusNoModel(String id, RuneType type) {
-        return noModel(id, properties -> new RunePlusItem(type, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
     private static ItemEntry<SwordItem> sword(String id, GenesisTiers tier, int damage, float speed) {
         return item(id, properties -> new SwordItem(tier, damage, speed, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     }
 
-    private static ItemEntry<MithrilSword> mithrilSword() {
-        return Genesis.L2_REGISTRATE
-                .item("mithril_sword", properties -> new MithrilSword(GenesisTiers.MITHRIL, properties))
-                .initialProperties(ItemRegistry::epicProps)
-                .setData(ProviderType.ITEM_MODEL, (ctx, prov) -> {
-                })
-                .tab(CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT)
-                .register();
-    }
-
-    private static ItemEntry<AxeItem> axe(String id, GenesisTiers tier, float damage, float speed) {
-        return item(id, properties -> new AxeItem(tier, damage, speed, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static <T extends AxeItem> ItemEntry<T> axe(String id, ItemFactory<T> factory) {
-        return item(id, factory, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static ItemEntry<PickaxeItem> pickaxe(String id, GenesisTiers tier, Item.Properties properties) {
-        return item(id, itemProperties -> new PickaxeItem(tier, 1, -2.8F, itemProperties), properties, CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static <T extends PickaxeItem> ItemEntry<T> pickaxe(String id, ItemFactory<T> factory, Item.Properties properties) {
-        return item(id, factory, properties, CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static ItemEntry<ShovelItem> shovel(String id, GenesisTiers tier) {
-        return item(id, properties -> new ShovelItem(tier, 1.5F, -3.0F, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static <T extends ShovelItem> ItemEntry<T> shovel(String id, ItemFactory<T> factory) {
-        return item(id, factory, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static ItemEntry<HoeItem> hoe(String id, GenesisTiers tier) {
-        return item(id, properties -> new HoeItem(tier, -4, 0.0F, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    }
-
-    private static <T extends HoeItem> ItemEntry<T> hoe(String id, ItemFactory<T> factory) {
+    private static <T extends Item> ItemEntry<T> tool(String id, ItemFactory<T> factory) {
         return item(id, factory, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     }
 
@@ -286,7 +246,7 @@ public final class ItemRegistry {
         return Genesis.L2_REGISTRATE
                 .item(id, factory::create)
                 .initialProperties(() -> epicProps().stacksTo(1).durability(2009))
-                .model(ItemRegistry::createBowModel)
+                .model(ItemModels::createBowModel)
                 .tab(CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT)
                 .register();
     }
@@ -295,7 +255,7 @@ public final class ItemRegistry {
         return Genesis.L2_REGISTRATE
                 .item(id, properties -> new GenesisArmorItem(material, type, properties))
                 .initialProperties(ItemRegistry::epicProps)
-                .setData(ProviderType.ITEM_MODEL, ItemRegistry::createArmorModel)
+                .setData(ProviderType.ITEM_MODEL, ItemModels::createArmorModel)
                 .tab(CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT)
                 .register();
     }
@@ -315,40 +275,13 @@ public final class ItemRegistry {
                 .register();
     }
 
-    private static <T extends Item> ItemEntry<T> noModel(String id, ItemFactory<T> factory, Item.Properties properties, ResourceKey<CreativeModeTab> tab) {
+    private static <T extends Item> ItemEntry<T> customModel(String id, ItemFactory<T> factory, Item.Properties properties, ResourceKey<CreativeModeTab> tab) {
         return Genesis.L2_REGISTRATE
                 .item(id, factory::create)
                 .initialProperties(() -> properties)
-                .setData(ProviderType.ITEM_MODEL, (ctx, prov) -> {
-                })
+                .setData(ProviderType.ITEM_MODEL, (ctx, provider) -> { /* hand-authored model */ })
                 .tab(tab)
                 .register();
-    }
-
-    public static void createArmorModel(DataGenContext<Item, ? extends Item> ctx, RegistrateItemModelProvider pvd) {
-        pvd.withExistingParent(ctx.getName(), "item/generated")
-                .texture("layer0", Genesis.MOD_ID + ":item/armor/" + ctx.getName());
-    }
-
-    public static <T extends Item> void createBowModel(DataGenContext<Item, T> ctx, RegistrateItemModelProvider pvd) {
-        ItemModelBuilder builder = pvd.withExistingParent(ctx.getName(), "item/handheld")
-                .texture("layer0", Genesis.MOD_ID + ":item/bow/" + ctx.getName() + "/bow");
-
-        for (int i = 0; i < 3; i++) {
-            String name = "item/bow/" + ctx.getName() + "/bow_pulling_" + i;
-            pvd.getBuilder(name)
-                    .parent(new ModelFile.UncheckedModelFile("minecraft:item/bow_pulling_" + i))
-                    .texture("layer0", Genesis.MOD_ID + ":item/bow/" + ctx.getName() + "/bow_pulling_" + i);
-
-            ItemModelBuilder.OverrideBuilder override = builder.override()
-                    .predicate(new ResourceLocation("pulling"), 1);
-            if (i == 1) {
-                override.predicate(new ResourceLocation("pull"), 0.7F);
-            } else if (i == 2) {
-                override.predicate(new ResourceLocation("pull"), 0.9F);
-            }
-            override.model(new ModelFile.UncheckedModelFile(Genesis.MOD_ID + ":" + name));
-        }
     }
 
     private static Item.Properties rareProps() {
@@ -363,5 +296,4 @@ public final class ItemRegistry {
     private interface ItemFactory<T extends Item> {
         T create(Item.Properties properties);
     }
-
 }

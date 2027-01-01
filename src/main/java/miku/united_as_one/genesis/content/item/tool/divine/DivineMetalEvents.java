@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.content.item.tool.divine;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.ItemRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;

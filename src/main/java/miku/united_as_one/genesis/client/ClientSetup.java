@@ -11,8 +11,8 @@ import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRender
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
-import miku.united_as_one.genesis.registries.ItemRegistry;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
 import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;

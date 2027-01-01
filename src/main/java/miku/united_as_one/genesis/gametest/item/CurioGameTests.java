@@ -1,8 +1,8 @@
 package miku.united_as_one.genesis.gametest.item;
 
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.item.curios.LaoWang237Curio;
-import miku.united_as_one.genesis.registries.ItemRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.util.RandomSource;

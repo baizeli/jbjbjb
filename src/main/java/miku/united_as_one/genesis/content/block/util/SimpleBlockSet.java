@@ -4,7 +4,7 @@ import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.block.VerticalSlabBlock;
-import miku.united_as_one.genesis.registries.CreativeTabRegistry;
+import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.ResourceLocation;
@@ -16,12 +16,12 @@ import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraftforge.common.Tags;
 
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import javax.annotation.Nullable;
 
 @SuppressWarnings("UnusedReturnValue")
 public class SimpleBlockSet<T extends Block> {
@@ -58,7 +58,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.simpleBlock(ctx.get()))
                 .tag(minable, blockTag)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(itemTag)
                 .build()
                 .register();
@@ -72,7 +72,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.simpleBlock(ctx.get()))
                 .tag(minable, blockTag)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(itemTag)
                 .build()
                 .register();
@@ -99,7 +99,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.logBlock(ctx.get()))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.LOGS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.LOGS)
                 .build()
                 .register();
@@ -132,7 +132,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.stairsBlock(ctx.get(), texture))
                 .tag(minable, BlockTags.STAIRS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.STAIRS)
                 .build()
                 .recipe((ctx, prov) -> prov.stairs(DataIngredient.items(base.get()), RecipeCategory.BUILDING_BLOCKS, ctx, null, minable.equals(BlockTags.MINEABLE_WITH_PICKAXE)))
@@ -146,7 +146,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.slabBlock(ctx.get(), base.getId(), texture))
                 .tag(minable, BlockTags.SLABS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.SLABS)
                 .build()
                 .recipe((ctx, prov) -> prov.slab(DataIngredient.items(base.get()), RecipeCategory.BUILDING_BLOCKS, ctx, null, minable.equals(BlockTags.MINEABLE_WITH_PICKAXE)))
@@ -160,7 +160,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.horizontalBlock(ctx.get(), VerticalSlabBlock.buildModel(ctx, pvd).texture("side", texture).texture("bottom", texture).texture("top", texture)))
                 .tag(minable)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .build()
                 .recipe((ctx, prov) -> prov.singleItem(DataIngredient.items(base.get()), RecipeCategory.BUILDING_BLOCKS, ctx, 1, 2))
                 .register();
@@ -179,7 +179,7 @@ public class SimpleBlockSet<T extends Block> {
                 ))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.WOODEN_TRAPDOORS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.WOODEN_TRAPDOORS)
                 .model((ctx, pvd) -> pvd.trapdoorBottom(ctx.getName(), pvd.modLoc("block/" + ctx.getName())))
                 .build()
@@ -199,7 +199,7 @@ public class SimpleBlockSet<T extends Block> {
                 ))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.WOODEN_DOORS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.WOODEN_DOORS)
                 .model((ctx, pvd) -> pvd.withExistingParent(ctx.getName(), "item/generated")
                         .texture("layer0", pvd.modLoc("item/" + ctx.getName())))
@@ -215,7 +215,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.fenceBlock(ctx.get(), texture))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.WOODEN_FENCES)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.WOODEN_FENCES)
                 .model((ctx, pvd) -> pvd.fenceInventory(ctx.getName(), texture))
                 .build()
@@ -230,7 +230,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.wallBlock(ctx.get(), texture))
                 .tag(BlockTags.MINEABLE_WITH_PICKAXE, BlockTags.WALLS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.WALLS)
                 .model((ctx, pvd) -> pvd.wallInventory(ctx.getName(), texture))
                 .build()
@@ -245,7 +245,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.logBlock(ctx.get()))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.LOGS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.LOGS)
                 .build()
                 .register();
@@ -259,7 +259,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.axisBlock(ctx.get(), pvd.modLoc("block/" + name), pvd.modLoc("block/" + name)))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.LOGS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.LOGS)
                 .build()
                 .register();
@@ -273,7 +273,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.axisBlock(ctx.get(), pvd.modLoc("block/stripped_" + name), pvd.modLoc("block/stripped_" + name)))
                 .tag(BlockTags.MINEABLE_WITH_AXE, BlockTags.LOGS)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.LOGS)
                 .build()
                 .register();
@@ -287,7 +287,7 @@ public class SimpleBlockSet<T extends Block> {
                 .blockstate((ctx, pvd) -> pvd.simpleBlock(ctx.get(), pvd.models().leaves(ctx.getName(), pvd.modLoc("block/" + name + "_leaves"))))
                 .tag(BlockTags.LEAVES)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .tag(ItemTags.LEAVES)
                 .build()
                 .register();
@@ -307,7 +307,7 @@ public class SimpleBlockSet<T extends Block> {
                 ))
                 .tag(BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.DIRT)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .build()
                 .register();
         return this;
@@ -326,7 +326,7 @@ public class SimpleBlockSet<T extends Block> {
                 ))
                 .tag(BlockTags.MINEABLE_WITH_SHOVEL, BlockTags.DIRT)
                 .item()
-                .tab(CreativeTabRegistry.IRON_SPELLS_GENESIS_BLOCK)
+                .tab(CreativeTabRegistry.GENIUS_GENESIS_BLOCK)
                 .build()
                 .register();
         grassVariants.add(variant);

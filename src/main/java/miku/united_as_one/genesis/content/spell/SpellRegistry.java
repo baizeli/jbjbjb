@@ -21,6 +21,8 @@ import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
 
+import java.util.Collection;
+
 import static io.redspace.ironsspellbooks.api.registry.SpellRegistry.SPELL_REGISTRY_KEY;
 
 public final class SpellRegistry {
@@ -59,6 +61,10 @@ public final class SpellRegistry {
     public static final RegistryObject<AbstractSpell> SUMMON_WARDEN = SPELLS.register(SummonWardenSpell.ID, SummonWardenSpell::new);
 
     private SpellRegistry() {
+    }
+
+    public static Collection<RegistryObject<AbstractSpell>> entries() {
+        return SPELLS.getEntries();
     }
 
     public static void register(IEventBus modBus) {

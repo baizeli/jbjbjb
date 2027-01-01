@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.content.item.curios;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.compat.curios.GenesisCurios;
-import miku.united_as_one.genesis.registries.ItemRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;

@@ -15,7 +15,7 @@ public class LaevatainGameTests {
         helper.assertTrue(!net.minecraftforge.fml.ModList.get().isLoaded("vzling"), "Unexpected VzlingLib");
         helper.assertTrue(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKeys().stream()
                 .noneMatch(id -> id.getNamespace().equals("vzling")), "Unexpected Vzling entity");
-        helper.assertTrue(!miku.united_as_one.genesis.registries.ItemRegistry.CHAOS_SPELL_BOOK.get().getDefaultInstance().isEmpty(),
+        helper.assertTrue(!miku.united_as_one.genesis.content.item.ItemRegistry.CHAOS_SPELL_BOOK.get().getDefaultInstance().isEmpty(),
                 "Chaos spell book missing");
         helper.succeed();
     }

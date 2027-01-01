@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.data.datagen.provider;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.ItemRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;

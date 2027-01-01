@@ -1,17 +1,17 @@
 package miku.united_as_one.genesis.content.fluid;
 
 import com.tterrag.registrate.util.entry.FluidEntry;
+import io.redspace.ironsspellbooks.fluids.NoopFluid;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.CreativeTabRegistry;
+import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
-import io.redspace.ironsspellbooks.fluids.NoopFluid;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.FluidType;
+import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;

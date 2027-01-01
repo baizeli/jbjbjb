@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.gametest.item;
 
 import com.mojang.authlib.GameProfile;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.ItemRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

@@ -1,20 +1,21 @@
 package miku.united_as_one.genesis;
 
-import miku.united_as_one.genesis.content.effect.EffectRegistry;
-import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
-import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
-import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import com.mojang.logging.LogUtils;
 import dev.xkmc.l2library.base.L2Registrate;
 import miku.united_as_one.genesis.client.ClientSetup;
 import miku.united_as_one.genesis.compat.terrablender.GenesisTerraBlender;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
+import miku.united_as_one.genesis.content.fluid.FluidRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
+import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
+import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 import miku.united_as_one.genesis.data.equipment.ModEquipmentStatsConfigs;
 import miku.united_as_one.genesis.events.CommonEventHandler;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.registries.*;
 import miku.united_as_one.genesis.workbench.registry.*;
-import miku.united_as_one.genesis.content.entity.EntityRegistry;
-import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.worldgen.ModFeatures;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
@@ -55,9 +56,8 @@ public class Genesis {
         RecipeSerializerRegistry.register(modBus);
         ModFeatures.register(modBus);
         BlockRegistry.register();
-        ItemRegistry.register();
         FluidRegistry.register(modBus);
-        CreativeTabRegistry.register();
+        ItemRegistry.register();
         GenesisNetwork.register();
 
         modBus.addListener(Genesis::commonSetup);
