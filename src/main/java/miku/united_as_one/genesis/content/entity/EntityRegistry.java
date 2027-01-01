@@ -13,7 +13,7 @@ import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.B
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorProjectileEntity;
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorShockwaveEntity;
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorStarEntity;
-import miku.united_as_one.genesis.content.entity.spell.eldritch.SummonedWardenEntity;
+import miku.united_as_one.genesis.content.entity.summon.warden.SummonedWardenEntity;
 import miku.united_as_one.genesis.content.entity.spell.fire.SummonedKeeperEntity;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
 import net.minecraft.world.entity.Entity;
