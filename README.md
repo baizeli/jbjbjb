@@ -4,7 +4,7 @@
 
 | 写代码 | 看资料 |
 | --- | --- |
-| [本体源码](src/main/java) · [资源](src/main/resources) · [测试](src/test) | [本体待办](docs/本体待办.md) · [重写进度与验收](docs/重写进度.md) · [原始计划表](docs/main/genesis_rewrite_plan.xlsx) |
+| [本体源码](src/main/java) · [资源](src/main/resources) · [测试](src/test) | [本体待办](docs/本体待办.md) · [重写进度与验收](docs/重写进度.md) · [原始计划表](docs/main/genesis_rewrite_plan.xlsx) · [67 项对照](docs/重写计划对照.md) |
 | [Lib 源码](src-lib/main/java) · [资源](src-lib/main/resources) | [迁移任务](docs/迁移任务表.md) · [清单](docs/迁移清单.csv) · [计划](docs/迁移计划书.md) |
 | [共用版本](gradle.properties) · [前置配置](gradle/dependencies.gradle) | [验收记录](docs/验证记录.md) · [迁移对比](docs/迁移总结与未迁移清单.md) |
 
