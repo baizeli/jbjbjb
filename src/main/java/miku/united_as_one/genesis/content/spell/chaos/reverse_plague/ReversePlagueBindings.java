@@ -98,13 +98,19 @@ public final class ReversePlagueBindings extends SavedData {
         }
         if (category != MobEffectCategory.HARMFUL) return null;
 
-        // Each caster has a single outgoing link. A longer path must contain a cycle.
-        // Resolve it here instead of recursively re-entering addEffect on every caster.
-        int remaining = targets.size();
-        while (target != original && remaining-- > 0) {
+        // Brent's cycle detection follows just this chain, even if a short cycle starts downstream.
+        // Keep a checkpoint every 1, 2, 4, ... edges without allocating a visited set.
+        LivingEntity checkpoint = original;
+        int distance = 0;
+        int window = 1;
+        while (target != checkpoint) {
             LivingEntity next = activeTarget(level, target);
             if (next == null) return target;
-            if (next == target) return null;
+            if (++distance == window) {
+                checkpoint = target;
+                window <<= 1;
+                distance = 0;
+            }
             target = next;
         }
         return null;

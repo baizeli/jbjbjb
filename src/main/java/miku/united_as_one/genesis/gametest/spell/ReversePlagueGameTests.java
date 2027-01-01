@@ -4,12 +4,16 @@ import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.spell.chaos.reverse_plague.ReversePlagueBindings;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
+
+import java.util.UUID;
 
 @GameTestHolder(Genesis.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -88,6 +92,46 @@ public final class ReversePlagueGameTests {
             a.discard();
             b.discard();
             c.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = Genesis.MOD_ID)
+    public static void shortCycleIgnoresUnrelatedBindings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var links = new ReversePlagueBindings();
+        var caster = helper.spawn(EntityType.COW, 0, 153, 0);
+        var middle = new Cow(EntityType.COW, level) {
+            int reads;
+
+            @Override
+            public UUID getUUID() {
+                reads++;
+                return super.getUUID();
+            }
+        };
+        var end = helper.spawn(EntityType.COW, 2, 153, 0);
+        try {
+            middle.setPos(caster.position().add(1, 0, 0));
+            helper.assertTrue(level.addFreshEntity(middle), "tracked cycle member");
+            middle.getPersistentData().putLong(EXPIRY, level.getGameTime() + 600);
+            end.getPersistentData().putLong(EXPIRY, level.getGameTime() + 600);
+            links.bind(caster.getUUID(), middle.getUUID());
+            links.bind(middle.getUUID(), end.getUUID());
+            links.bind(end.getUUID(), middle.getUUID());
+            for (int i = 1; i <= 4096; i++) links.bind(new UUID(0, i), end.getUUID());
+
+            middle.reads = 0;
+            helper.assertTrue(links.recipient(level, caster, MobEffectCategory.HARMFUL) == null
+                    && middle.reads < 10, "a two-entity cycle must not traverse the size of the save");
+            links.remove(end.getUUID());
+            helper.assertTrue(links.recipient(level, caster, MobEffectCategory.HARMFUL) == end, "cycle opened");
+            links.bind(end.getUUID(), end.getUUID());
+            helper.assertTrue(links.recipient(level, caster, MobEffectCategory.HARMFUL) == null, "downstream self-loop");
+        } finally {
+            caster.discard();
+            middle.discard();
+            end.discard();
         }
         helper.succeed();
     }
