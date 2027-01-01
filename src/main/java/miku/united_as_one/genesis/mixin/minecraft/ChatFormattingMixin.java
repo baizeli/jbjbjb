@@ -2,6 +2,7 @@ package miku.united_as_one.genesis.mixin.minecraft;
 
 import miku.united_as_one.genesis.registries.text.Formatting;
 import net.minecraft.ChatFormatting;
+import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -14,7 +15,7 @@ import java.util.Arrays;
 
 @Mixin(ChatFormatting.class)
 public class ChatFormattingMixin {
-    @Shadow @Final @Mutable
+    @Shadow(remap = false) @Final @Mutable
     private static ChatFormatting[] $VALUES;
 
     @SuppressWarnings("unused")
@@ -22,7 +23,10 @@ public class ChatFormattingMixin {
         throw new AssertionError();
     }
 
-    @Inject(method = "<clinit>", at = @At("RETURN"))
+    // Extend the enum before vanilla builds the lookup by name. The compiler-generated
+    // $VALUES field has the same name in both the development and SRG artifacts.
+    @Inject(method = "<clinit>", at = @At(value = "FIELD", opcode = Opcodes.PUTSTATIC, shift = At.Shift.AFTER,
+            target = "Lnet/minecraft/ChatFormatting;$VALUES:[Lnet/minecraft/ChatFormatting;", remap = false))
     private static void onClinit(CallbackInfo ci) {
         int base = $VALUES.length;
         $VALUES = Arrays.copyOf($VALUES, base + 2);

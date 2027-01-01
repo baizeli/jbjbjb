@@ -73,6 +73,8 @@ dependencies {
         modImplementation(jarJar("local.libs:l2tabs:0.3.3"))
     }
 
+    // Forge bundles the runtime as a nested JAR. Expose its annotations to javac and the mixin AP.
+    compileOnly(annotationProcessor("io.github.llamalad7:mixinextras-common:0.5.3"))
     modImplementation(jarJar("io.github.llamalad7:mixinextras-forge:0.5.3"))
 
     modImplementation "curse.maven:cloth-config-348521:10271108"

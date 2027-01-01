@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.client.render;
+package miku.united_as_one.genesis.client.tooltip;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix4f;
 
-public final class ScrollTooltipBackgroundRenderer {
+public final class CosmicBackground {
     private static final ResourceLocation BACKGROUND = Genesis.id("item/mask/background");
     private static final RenderType COSMIC_BACKGROUND = RenderType.create(
             "genesis_cosmic_tooltip_background",
@@ -34,7 +34,7 @@ public final class ScrollTooltipBackgroundRenderer {
                     .setCullState(RenderType.NO_CULL)
                     .createCompositeState(true));
 
-    private ScrollTooltipBackgroundRenderer() {
+    private CosmicBackground() {
     }
 
     public static boolean isAvailable() {
@@ -65,18 +65,20 @@ public final class ScrollTooltipBackgroundRenderer {
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(BACKGROUND);
         VertexConsumer consumer = buffer.getBuffer(COSMIC_BACKGROUND);
         poseStack.pushPose();
-        poseStack.translate(x, y, 0.0D);
-        float halfWidth = width / 2.0F;
-        float halfHeight = height / 2.0F;
-        Matrix4f matrix = poseStack.last().pose();
-        consumer.vertex(matrix, -halfWidth, -halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU0(), sprite.getV1()).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, halfWidth, -halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU1(), sprite.getV1()).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, halfWidth, halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU1(), sprite.getV0()).uv2(light).normal(0, 0, 1).endVertex();
-        consumer.vertex(matrix, -halfWidth, halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU0(), sprite.getV0()).uv2(light).normal(0, 0, 1).endVertex();
-        poseStack.popPose();
-
+        try {
+            poseStack.translate(x, y, 0.0D);
+            float halfWidth = width / 2.0F;
+            float halfHeight = height / 2.0F;
+            Matrix4f matrix = poseStack.last().pose();
+            consumer.vertex(matrix, -halfWidth, -halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU0(), sprite.getV1()).uv2(light).normal(0, 0, 1).endVertex();
+            consumer.vertex(matrix, halfWidth, -halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU1(), sprite.getV1()).uv2(light).normal(0, 0, 1).endVertex();
+            consumer.vertex(matrix, halfWidth, halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU1(), sprite.getV0()).uv2(light).normal(0, 0, 1).endVertex();
+            consumer.vertex(matrix, -halfWidth, halfHeight, 0).color(255, 255, 255, 255).uv(sprite.getU0(), sprite.getV0()).uv2(light).normal(0, 0, 1).endVertex();
+        } finally {
+            poseStack.popPose();
+        }
         if (buffer instanceof MultiBufferSource.BufferSource source) {
-            source.endLastBatch();
+            source.endBatch(COSMIC_BACKGROUND);
         }
     }
 }

@@ -42,8 +42,7 @@
     "ironsspellbooks.gui.SpellScrollSelectionMixin",
     "ironsspellbooks.gui.SpellWheelSelectionMixin",
     "minecraft.client.gui.font.BakedGlyphAccessor",
-    "minecraft.client.gui.FontAccessor",
-    "minecraft.client.gui.FontMixin",
+    "minecraft.client.gui.font.WaveGlyphMixin",
     "minecraft.network.chat.TextColorAccessor"
   ],
   "server": [

@@ -33,9 +33,8 @@ import miku.united_as_one.genesis.content.item.tool.VioletShovel;
 import miku.united_as_one.genesis.content.item.weapon.MithrilSword;
 import miku.united_as_one.genesis.content.item.weapon.Laevatain;
 import miku.united_as_one.genesis.content.item.spell.CelestialSourceSpellBook;
-import miku.united_as_one.genesis.content.item.spell.CelestialSourceManuscriptItem;
+import miku.united_as_one.genesis.content.item.spell.ManuscriptItem;
 import miku.united_as_one.genesis.content.item.spell.CelestialSourceStaff;
-import miku.united_as_one.genesis.content.item.spell.ChaosManuscriptItem;
 import miku.united_as_one.genesis.content.item.spell.ChaosSpellBook;
 import miku.united_as_one.genesis.content.item.spell.ChaosStaff;
 import miku.united_as_one.genesis.content.item.spell.DiskSpellBook;
@@ -202,8 +201,10 @@ public final class ItemRegistry {
     public static final ItemEntry<UpgradeOrbItem> ELDRITCH_ORB_PRO = upgradeOrb("eldritch_orb_pro", UpgradeOrbTypes.ELDRITCH_SPELL_PENETRATION);
     public static final ItemEntry<UpgradeOrbItem> CHAOS_ORB_PRO = upgradeOrb("chaos_orb_pro", UpgradeOrbTypes.CHAOS_SPELL_PENETRATION);
     public static final ItemEntry<UpgradeOrbItem> CELESTIAL_SOURCE_ORB_PRO = upgradeOrb("celestial_source_orb_pro", UpgradeOrbTypes.CELESTIAL_SOURCE_SPELL_PENETRATION);
-    public static final ItemEntry<ChaosManuscriptItem> CHAOS_MANUSCRIPT = item("chaos_manuscript", ChaosManuscriptItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
-    public static final ItemEntry<CelestialSourceManuscriptItem> CELESTIAL_SOURCE_MANUSCRIPT = item("celestial_source_manuscript", CelestialSourceManuscriptItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
+    public static final ItemEntry<ManuscriptItem> CHAOS_MANUSCRIPT = item("chaos_manuscript",
+            props -> new ManuscriptItem(props, ManuscriptItem.Kind.CHAOS), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
+    public static final ItemEntry<ManuscriptItem> CELESTIAL_SOURCE_MANUSCRIPT = item("celestial_source_manuscript",
+            props -> new ManuscriptItem(props, ManuscriptItem.Kind.CELESTIAL_SOURCE), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> CHAOS_MANUSCRIPT_FRAGMENT = epic("chaos_manuscript_fragment", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> BLANK_CELESTIAL_SOURCE_MANUSCRIPT = epic("blank_celestial_source_manuscript", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> VIOLET_UPGRADE_SMITHING_TEMPLATE = epic("violet_upgrade_smithing_template", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);

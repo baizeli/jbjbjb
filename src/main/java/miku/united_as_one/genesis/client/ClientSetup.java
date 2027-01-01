@@ -2,11 +2,7 @@ package miku.united_as_one.genesis.client;
 
 import com.tterrag.registrate.util.entry.FluidEntry;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
-import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderEffect;
-import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderRegistry;
-import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
-import io.redspace.ironsspellbooks.api.spells.SchoolType;
-import io.redspace.ironsspellbooks.item.Scroll;
+import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
@@ -24,7 +20,6 @@ import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
 import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.EntityModel;
@@ -48,7 +43,6 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import org.joml.Vector4f;
 
 import java.util.stream.Stream;
 
@@ -90,21 +84,8 @@ public final class ClientSetup {
                 ItemRegistry.FLAME_BOW.get()
         ).forEach(ClientSetup::registerBowProperties));
         event.enqueueWork(() -> MenuScreens.register(MenuTypeRegistry.ARCANE_WORKBENCH.get(), ArcaneWorkbenchScreen::new));
-        event.enqueueWork(ClientSetup::registerScrollShaderResolvers);
+        event.enqueueWork(ScrollTooltipEvents::registerShaderResolver);
         event.enqueueWork(ClientSetup::registerFluidRenderLayers);
-    }
-
-    private static void registerScrollShaderResolvers() {
-        GenesisItemShaderRegistry.registerResolver(stack -> {
-            if (!(stack.getItem() instanceof Scroll)) {
-                return null;
-            }
-            SchoolType schoolType = ISpellContainer.getOrCreate(stack).getSpellAtIndex(0).getSpell().getSchoolType();
-            if (schoolType.equals(SpellSchoolRegistry.CELESTIAL_SOURCE.get())) {
-                return new GenesisItemShaderEffect(15, 0.6F, new Vector4f(0.1F, 0.1F, 0.1F, 1.0F));
-            }
-            return null;
-        });
     }
 
     private static void registerBowProperties(Item bow) {
