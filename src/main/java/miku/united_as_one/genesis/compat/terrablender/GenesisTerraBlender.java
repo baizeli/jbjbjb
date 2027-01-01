@@ -1,7 +1,9 @@
 package miku.united_as_one.genesis.compat.terrablender;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.worldgen.ModSurfaceRules;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
+import miku.united_as_one.genesis.content.worldgen.BiomeKeys;
+import net.minecraft.world.level.levelgen.SurfaceRules;
 import terrablender.api.Regions;
 import terrablender.api.SurfaceRuleManager;
 
@@ -15,7 +17,14 @@ public final class GenesisTerraBlender {
         SurfaceRuleManager.addSurfaceRules(
                 SurfaceRuleManager.RuleCategory.NETHER,
                 Genesis.MOD_ID,
-                ModSurfaceRules.horrorForest()
+                horrorForestSurface()
         );
+    }
+
+    private static SurfaceRules.RuleSource horrorForestSurface() {
+        return SurfaceRules.ifTrue(SurfaceRules.isBiome(BiomeKeys.HORROR_FOREST), SurfaceRules.sequence(
+                SurfaceRules.ifTrue(SurfaceRules.ON_FLOOR, SurfaceRules.state(BlockRegistry.QUIETNESS_GRASS.getDefaultState())),
+                SurfaceRules.ifTrue(SurfaceRules.UNDER_FLOOR, SurfaceRules.state(BlockRegistry.GENESIS_DIRT.getDefaultState()))
+        ));
     }
 }

@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.compat.terrablender;
 
 import com.mojang.datafixers.util.Pair;
-import miku.united_as_one.genesis.worldgen.ModBiomes;
+import miku.united_as_one.genesis.content.worldgen.BiomeKeys;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -13,8 +13,8 @@ import terrablender.api.RegionType;
 
 import java.util.function.Consumer;
 
-public class HorrorForestRegion extends Region {
-    public HorrorForestRegion(ResourceLocation name, int weight) {
+final class HorrorForestRegion extends Region {
+    HorrorForestRegion(ResourceLocation name, int weight) {
         super(name, RegionType.NETHER, weight);
     }
 
@@ -24,7 +24,7 @@ public class HorrorForestRegion extends Region {
         addNetherBiome(mapper, 0.0F, -0.5F, 0.0F, Biomes.SOUL_SAND_VALLEY);
         addNetherBiome(mapper, 0.4F, 0.0F, 0.0F, Biomes.CRIMSON_FOREST);
         addNetherBiome(mapper, 0.0F, 0.5F, 0.375F, Biomes.WARPED_FOREST);
-        addNetherBiome(mapper, -0.25F, 1.0F, 0.375F, ModBiomes.HORROR_FOREST);
+        addNetherBiome(mapper, -0.25F, 1.0F, 0.375F, BiomeKeys.HORROR_FOREST);
         addNetherBiome(mapper, -0.5F, 0.0F, 0.175F, Biomes.BASALT_DELTAS);
     }
 

@@ -6,7 +6,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Pair;
 import miku.united_as_one.genesis.content.block.BlockRegistry;
-import miku.united_as_one.genesis.worldgen.ModBiomes;
+import miku.united_as_one.genesis.content.worldgen.BiomeKeys;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
@@ -156,7 +156,7 @@ public final class GenesisCommands {
                 + radiusChunks + " chunks..."), false);
 
         Pair<BlockPos, Holder<Biome>> result = level.findClosestBiome3d(
-                biome -> biome.is(ModBiomes.SOURCE_FOREST),
+                biome -> biome.is(BiomeKeys.SOURCE_FOREST),
                 origin,
                 radiusBlocks,
                 BIOME_SEARCH_HORIZONTAL_STEP,
@@ -235,7 +235,7 @@ public final class GenesisCommands {
                 QuartPos.fromBlock(level.getSeaLevel()),
                 QuartPos.fromBlock(z)
         );
-        if (!biome.is(ModBiomes.SOURCE_FOREST)) {
+        if (!biome.is(BiomeKeys.SOURCE_FOREST)) {
             return Optional.empty();
         }
 

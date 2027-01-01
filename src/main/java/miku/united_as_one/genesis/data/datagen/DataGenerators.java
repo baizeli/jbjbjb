@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.data.datagen;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.data.datagen.provider.*;
-import miku.united_as_one.genesis.worldgen.ModWorldgenBiomeTagsProvider;
+import miku.united_as_one.genesis.data.datagen.worldgen.GenesisBiomeTagsProvider;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
@@ -38,7 +38,7 @@ public final class DataGenerators {
         generator.addProvider(event.includeServer(), new ModEquipmentStatsProvider(generator));
         generator.addProvider(event.includeServer(), new ModGenesisConfigProvider(generator));
         generator.addProvider(event.includeServer(), new ModMobEffectTagProvider(output, lookupProvider, existingFileHelper));
-        generator.addProvider(event.includeServer(), new ModWorldgenBiomeTagsProvider(output, fullLookupProvider, existingFileHelper));
+        generator.addProvider(event.includeServer(), new GenesisBiomeTagsProvider(output, fullLookupProvider, existingFileHelper));
     }
 
     private static void startDatagenExitGuard(GatherDataEvent event) {

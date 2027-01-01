@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.compat.terrablender;
 
 import com.mojang.datafixers.util.Pair;
-import miku.united_as_one.genesis.worldgen.ModBiomes;
+import miku.united_as_one.genesis.content.worldgen.BiomeKeys;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -13,8 +13,8 @@ import terrablender.api.RegionType;
 
 import java.util.function.Consumer;
 
-public class SourceForestRegion extends Region {
-    public SourceForestRegion(ResourceLocation name, int weight) {
+final class SourceForestRegion extends Region {
+    SourceForestRegion(ResourceLocation name, int weight) {
         super(name, RegionType.OVERWORLD, weight);
     }
 
@@ -22,7 +22,7 @@ public class SourceForestRegion extends Region {
     public void addBiomes(Registry<Biome> registry, Consumer<Pair<Climate.ParameterPoint, ResourceKey<Biome>>> mapper) {
         addModifiedVanillaOverworldBiomes(mapper, builder -> builder.replaceBiome(
                 Biomes.MUSHROOM_FIELDS,
-                ModBiomes.SOURCE_FOREST
+                BiomeKeys.SOURCE_FOREST
         ));
     }
 }
