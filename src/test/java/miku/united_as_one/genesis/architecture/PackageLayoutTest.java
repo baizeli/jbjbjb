@@ -100,7 +100,7 @@ class PackageLayoutTest {
             }
             assertEquals(text.lines().filter(line -> line.contains("@GameTest(")).count(), count, name);
         }
-        assertTrue(tests.size() >= 46, "GameTests found " + tests.size());
+        assertTrue(tests.size() >= 50, "GameTests found " + tests.size());
         assertTrue(Files.isRegularFile(SOURCE.resolve("resources/data/genius_genesis/structures/empty.nbt")));
     }
 

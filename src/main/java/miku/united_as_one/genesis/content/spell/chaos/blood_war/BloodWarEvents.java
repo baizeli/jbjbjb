@@ -24,6 +24,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class BloodWarEvents {
     public static final String LIFE = Genesis.MOD_ID + ":life_ticks";
     private static final String WEAKNESS = Genesis.MOD_ID + ":weak_ticks";
+    private static final String GRANTED_INVULNERABILITY = Genesis.MOD_ID + ":blood_war_protection";
     private static final int WEAKNESS_TICKS = 1200;
 
     static void extend(ServerPlayer player, int ticks) {
@@ -49,7 +50,7 @@ public final class BloodWarEvents {
             int remaining = life.getAsInt();
             if (remaining > 0) {
                 data.putInt(LIFE, remaining - 1);
-                sustain(living);
+                sustain(living, data);
             } else {
                 data.remove(LIFE);
                 if (living instanceof FireBossEntity boss) {
@@ -59,6 +60,10 @@ public final class BloodWarEvents {
                     return;
                 }
                 if (living instanceof ServerPlayer player) {
+                    if (data.getBoolean(GRANTED_INVULNERABILITY)) {
+                        data.remove(GRANTED_INVULNERABILITY);
+                        player.setInvulnerable(false);
+                    }
                     if (player.level().getLevelData().isHardcore()) {
                         data.putInt(WEAKNESS, WEAKNESS_TICKS);
                         BloodWarRecovery.recover(player);
@@ -76,13 +81,17 @@ public final class BloodWarEvents {
                 data.putInt(WEAKNESS, remaining - 1);
             } else {
                 data.remove(WEAKNESS);
-                BloodWarRecovery.removeWeakness(living);
+                BloodWarRecovery.setWeakness(living, false);
             }
         }
     }
 
-    private static void sustain(LivingEntity living) {
-        living.setInvulnerable(true);
+    private static void sustain(LivingEntity living, CompoundTag data) {
+        if (!living.isInvulnerable()) {
+            // Persist ownership alongside LIFE. Recasts and reconnects must preserve pre-existing protection.
+            if (living instanceof ServerPlayer) data.putBoolean(GRANTED_INVULNERABILITY, true);
+            living.setInvulnerable(true);
+        }
         living.hurtTime = 0;
         living.deathTime = 0;
         living.dead = false;

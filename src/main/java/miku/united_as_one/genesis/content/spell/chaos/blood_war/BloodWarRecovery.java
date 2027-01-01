@@ -25,54 +25,30 @@ import java.util.UUID;
 import java.util.function.Function;
 
 final class BloodWarRecovery {
-    private static final String DAMAGE_CLEANER = Genesis.MOD_ID + ":damage_cleaner";
-    private static final String SPELL_POWER_CLEANER = Genesis.MOD_ID + ":spell_power_cleaner";
-
-    private static final UUID DAMAGE_CLEANER_UUID = UUID.fromString("093bc6f5-60ed-4c0e-9ffb-dcc654248270");
-    private static final UUID SPELL_POWER_CLEANER_UUID = UUID.fromString("cd0e2cd9-2ba1-4bcb-ae3d-d7690bf3e495");
+    private static final AttributeModifier DAMAGE_CLEANER = new AttributeModifier(
+            UUID.fromString("093bc6f5-60ed-4c0e-9ffb-dcc654248270"), Genesis.MOD_ID + ":damage_cleaner",
+            -1, AttributeModifier.Operation.MULTIPLY_TOTAL);
+    private static final AttributeModifier SPELL_POWER_CLEANER = new AttributeModifier(
+            UUID.fromString("cd0e2cd9-2ba1-4bcb-ae3d-d7690bf3e495"), Genesis.MOD_ID + ":spell_power_cleaner",
+            -1, AttributeModifier.Operation.MULTIPLY_TOTAL);
 
     static void recover(ServerPlayer player) {
-        applyWeakness(player);
+        setWeakness(player, true);
         TeleportTarget target = resolveSafeSpawn(player);
         teleportEntityTo(player, target, calculateSpawnYaw(target));
         preventWallClipping(player, target.level());
     }
 
-    private static void applyWeakness(LivingEntity living) {
-        // 应用虚弱效果
-        AttributeInstance attackDamageInstance = living.getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeInstance spellPowerInstance = living.getAttribute(AttributeRegistry.SPELL_POWER.get());
-
-        if (attackDamageInstance == null || spellPowerInstance == null)
-            return;
-
-        // 清空原有修饰符
-        attackDamageInstance.removeModifiers();
-        spellPowerInstance.removeModifiers();
-
-        // 将攻击力设为0
-        attackDamageInstance.addPermanentModifier(
-                new AttributeModifier(DAMAGE_CLEANER_UUID, DAMAGE_CLEANER,
-                        -1, AttributeModifier.Operation.MULTIPLY_TOTAL)
-        );
-
-        // 将法术能效设为0
-        spellPowerInstance.addPermanentModifier(
-                new AttributeModifier(SPELL_POWER_CLEANER_UUID, SPELL_POWER_CLEANER,
-                        -1, AttributeModifier.Operation.MULTIPLY_TOTAL)
-        );
+    static void setWeakness(LivingEntity living, boolean active) {
+        updateModifier(living.getAttribute(Attributes.ATTACK_DAMAGE), DAMAGE_CLEANER, active);
+        updateModifier(living.getAttribute(AttributeRegistry.SPELL_POWER.get()), SPELL_POWER_CLEANER, active);
     }
 
-    static void removeWeakness(LivingEntity living) {
-        AttributeInstance attackDamageInstance = living.getAttribute(Attributes.ATTACK_DAMAGE);
-        AttributeInstance spellPowerInstance = living.getAttribute(AttributeRegistry.SPELL_POWER.get());
-
-        if (attackDamageInstance == null || spellPowerInstance == null)
-            return;
-
-        // 移除用于虚弱的属性修饰符
-        attackDamageInstance.removeModifier(DAMAGE_CLEANER_UUID);
-        spellPowerInstance.removeModifier(SPELL_POWER_CLEANER_UUID);
+    private static void updateModifier(AttributeInstance attribute, AttributeModifier modifier, boolean active) {
+        if (attribute == null) return;
+        // A -100% total multiplier already suppresses equipment and other mods' bonuses.
+        attribute.removeModifier(modifier.getId());
+        if (active) attribute.addPermanentModifier(modifier);
     }
 
     private record TeleportTarget(
