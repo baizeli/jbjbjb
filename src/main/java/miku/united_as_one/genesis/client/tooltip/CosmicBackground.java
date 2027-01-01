@@ -1,17 +1,14 @@
 package miku.united_as_one.genesis.client.tooltip;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import miku.bai_ze_li.genesis.api.render.cosmic.AvaritiaShaders;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.client.render.GenesisRenderTypes;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -20,20 +17,6 @@ import org.joml.Matrix4f;
 
 public final class CosmicBackground {
     private static final ResourceLocation BACKGROUND = Genesis.id("item/mask/background");
-    private static final RenderType COSMIC_BACKGROUND = RenderType.create(
-            "genesis_cosmic_tooltip_background",
-            DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
-            VertexFormat.Mode.QUADS,
-            256,
-            RenderType.CompositeState.builder()
-                    .setShaderState(new RenderStateShard.ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
-                    .setTextureState(AvaritiaShaders.RenderStateShardAccess.COSMIC_TEXTURE_ISOLATED)
-                    .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-                    .setLightmapState(RenderType.LIGHTMAP)
-                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                    .setCullState(RenderType.NO_CULL)
-                    .createCompositeState(true));
-
     private CosmicBackground() {
     }
 
@@ -63,7 +46,7 @@ public final class CosmicBackground {
         CosmicAtlas.applyItemUvs();
 
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(BACKGROUND);
-        VertexConsumer consumer = buffer.getBuffer(COSMIC_BACKGROUND);
+        VertexConsumer consumer = buffer.getBuffer(GenesisRenderTypes.COSMIC_BACKGROUND);
         poseStack.pushPose();
         try {
             poseStack.translate(x, y, 0.0D);
@@ -78,7 +61,7 @@ public final class CosmicBackground {
             poseStack.popPose();
         }
         if (buffer instanceof MultiBufferSource.BufferSource source) {
-            source.endBatch(COSMIC_BACKGROUND);
+            source.endBatch(GenesisRenderTypes.COSMIC_BACKGROUND);
         }
     }
 }

@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.client.fonts;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import miku.united_as_one.genesis.mixin.minecraft.client.gui.font.BakedGlyphAccessor;
+import miku.united_as_one.genesis.mixin.client.font.BakedGlyphAccessor;
 import net.minecraft.client.gui.font.glyphs.BakedGlyph;
 import org.joml.Matrix4f;
 

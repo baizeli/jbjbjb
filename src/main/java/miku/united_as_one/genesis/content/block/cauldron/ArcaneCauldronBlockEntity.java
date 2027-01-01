@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.content.block.cauldron;
 
 import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;

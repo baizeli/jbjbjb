@@ -10,7 +10,7 @@ import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
 import miku.bai_ze_li.genesis.api.render.particle.GlowParticleRenderTypes;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
-import miku.bai_ze_li.genesis.mixin.client.ParticleEngineAccessor;
+import miku.bai_ze_li.genesis.internal.mixin.client.ParticleEngineAccessor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.Particle;

@@ -33,15 +33,15 @@ public final class FireBossExpiryGameTests {
         var normal = new LivingEvent.LivingTickEvent(boss);
         BloodWarEvents.tick(normal);
         helper.assertTrue(!normal.isCanceled() && !boss.isRemoved(), "ordinary fire boss is unaffected");
-        data.putInt(Genesis.KEY_LIFE_TICKS, 1);
+        data.putInt(BloodWarEvents.LIFE, 1);
         BloodWarEvents.tick(normal);
-        helper.assertTrue(data.getInt(Genesis.KEY_LIFE_TICKS) == 0 && boss.isInvulnerable() && boss.isAlive(),
+        helper.assertTrue(data.getInt(BloodWarEvents.LIFE) == 0 && boss.isInvulnerable() && boss.isAlive(),
                 "last protected tick");
         var expiry = new LivingEvent.LivingTickEvent(boss);
         BloodWarEvents.tick(expiry);
         helper.assertTrue(expiry.isCanceled() && boss.getRemovalReason() == Entity.RemovalReason.DISCARDED,
                 "expire through discard");
-        helper.assertTrue(!data.contains(Genesis.KEY_LIFE_TICKS) && !passenger.isPassenger(), "detached passenger");
+        helper.assertTrue(!data.contains(BloodWarEvents.LIFE) && !passenger.isPassenger(), "detached passenger");
         helper.assertTrue(level.getEntity(boss.getId()) == null && level.getEntity(boss.getUUID()) == null
                 && !boss.isAddedToWorld(), "both world indexes cleared");
         helper.assertTrue(level.getEntitiesOfClass(FireBossEntity.class, area).isEmpty(), "spatial index cleared");

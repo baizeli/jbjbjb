@@ -22,8 +22,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BloodWarEvents {
-    private static final String LIFE = Genesis.KEY_LIFE_TICKS;
-    private static final String WEAKNESS = Genesis.KEY_WEAK_TICKS;
+    public static final String LIFE = Genesis.MOD_ID + ":life_ticks";
+    private static final String WEAKNESS = Genesis.MOD_ID + ":weak_ticks";
     private static final int WEAKNESS_TICKS = 1200;
 
     static void extend(ServerPlayer player, int ticks) {

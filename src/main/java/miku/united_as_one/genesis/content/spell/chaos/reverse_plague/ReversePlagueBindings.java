@@ -3,6 +3,7 @@ package miku.united_as_one.genesis.content.spell.chaos.reverse_plague;
 import miku.united_as_one.genesis.Genesis;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.jetbrains.annotations.Nullable;
@@ -15,6 +16,7 @@ import java.util.UUID;
 
 /** Server-thread only. Persist the forward links; rebuild the reverse index through bind(). */
 public final class ReversePlagueBindings extends SavedData {
+    static final String REMAINING_TIME = Genesis.MOD_ID + ":remaining_time";
     private static final String DATA_ID = Genesis.MOD_ID + "_reverse_plague";
     private static final int LONGS_PER_LINK = 4;
     private final Map<UUID, UUID> targets = new HashMap<>();
@@ -86,6 +88,28 @@ public final class ReversePlagueBindings extends SavedData {
         return targets.get(caster);
     }
 
+    /** Return the original recipient, a transfer destination, or null to block the effect. */
+    @Nullable
+    public LivingEntity recipient(ServerLevel level, LivingEntity original, MobEffectCategory category) {
+        if (targets.isEmpty()) return original;
+        LivingEntity target = activeTarget(level, original);
+        if (target == null) {
+            return category == MobEffectCategory.BENEFICIAL && blocksBenefit(level, original) ? null : original;
+        }
+        if (category != MobEffectCategory.HARMFUL) return null;
+
+        // Each caster has a single outgoing link. A longer path must contain a cycle.
+        // Resolve it here instead of recursively re-entering addEffect on every caster.
+        int remaining = targets.size();
+        while (target != original && remaining-- > 0) {
+            LivingEntity next = activeTarget(level, target);
+            if (next == null) return target;
+            if (next == target) return null;
+            target = next;
+        }
+        return null;
+    }
+
     /** The old lookup only included pairs whose two endpoints resolved in this level. */
     @Nullable
     public LivingEntity activeTarget(ServerLevel level, LivingEntity caster) {
@@ -111,6 +135,6 @@ public final class ReversePlagueBindings extends SavedData {
     }
 
     private static boolean active(ServerLevel level, LivingEntity target) {
-        return target.getPersistentData().getLong(Genesis.KEY_REMAINING_TIME) >= level.getGameTime();
+        return target.getPersistentData().getLong(REMAINING_TIME) >= level.getGameTime();
     }
 }

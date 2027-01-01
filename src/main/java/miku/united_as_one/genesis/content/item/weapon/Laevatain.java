@@ -12,7 +12,7 @@ import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjResources;
 import miku.united_as_one.genesis.content.entity.effect.MithrilImpactRingEntity;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;

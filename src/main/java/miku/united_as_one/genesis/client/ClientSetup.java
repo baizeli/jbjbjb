@@ -15,7 +15,7 @@ import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;

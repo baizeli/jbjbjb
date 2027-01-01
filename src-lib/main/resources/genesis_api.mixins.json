@@ -1,22 +1,20 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "miku.bai_ze_li.genesis.mixin",
+  "package": "miku.bai_ze_li.genesis.internal.mixin.client",
   "compatibilityLevel": "JAVA_17",
   "refmap": "genesis_api.refmap.json",
-  "mixins": [
-  ],
+  "mixins": [],
   "client": [
-    "client.GameRendererAccessor",
-    "client.GameRendererMixin",
-    "client.GenesisAbstractContainerScreenMixin",
-    "client.GenesisGameMixin",
-    "client.GenesisGuiMixin",
-    "client.GenesisScreenMixin",
-    "client.ItemInHandRendererMixin",
-    "client.ItemRendererMixin",
-    "client.LevelRendererMixin",
-    "client.ParticleEngineAccessor"
+    "ContainerScreenMixin",
+    "GameRendererMixin",
+    "GuiMixin",
+    "ItemInHandRendererMixin",
+    "ItemRendererMixin",
+    "LevelRendererMixin",
+    "ParticleEngineAccessor",
+    "ScreenMixin",
+    "WorldOutlineMixin"
   ],
   "injectors": {
     "defaultRequire": 1

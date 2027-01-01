@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.function.Function;
 
 public final class GenesisDataConfigs {
-    private static final PacketHandlerWithConfig HANDLER = new PacketHandlerWithConfig(Genesis.rl("config"), 1);
+    private static final PacketHandlerWithConfig HANDLER = new PacketHandlerWithConfig(Genesis.id("config"), 1);
     public static final ConfigTypeEntry<EquipmentStatsConfig> EQUIPMENT_STATS =
             new ConfigTypeEntry<>(HANDLER, "equipment_stats", EquipmentStatsConfig.class);
     public static final ConfigTypeEntry<GenesisItemShaderConfig> ITEM_SHADER_EFFECTS =

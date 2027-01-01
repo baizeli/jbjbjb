@@ -2,20 +2,25 @@ package miku.united_as_one.genesis.gametest.combat;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.combat.autoswing.SwingPipeline;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.item.weapon.Laevatain;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraftforge.fml.ModList;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.registries.ForgeRegistries;
 
-@net.minecraftforge.gametest.GameTestHolder(Genesis.MOD_ID)
-@net.minecraftforge.gametest.PrefixGameTestTemplate(false)
-public class LaevatainGameTests {
+@GameTestHolder(Genesis.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class LaevatainGameTests {
     @GameTest(template = "empty", batch = Genesis.MOD_ID)
     public static void genesisIntegration(GameTestHelper helper) {
-        helper.assertTrue(net.minecraftforge.fml.ModList.get().isLoaded("genesis_api"), "GenesisLib missing");
-        helper.assertTrue(!net.minecraftforge.fml.ModList.get().isLoaded("vzling"), "Unexpected VzlingLib");
-        helper.assertTrue(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKeys().stream()
+        helper.assertTrue(ModList.get().isLoaded("genesis_api"), "GenesisLib missing");
+        helper.assertTrue(!ModList.get().isLoaded("vzling"), "Unexpected VzlingLib");
+        helper.assertTrue(ForgeRegistries.ENTITY_TYPES.getKeys().stream()
                 .noneMatch(id -> id.getNamespace().equals("vzling")), "Unexpected Vzling entity");
-        helper.assertTrue(!miku.united_as_one.genesis.content.item.ItemRegistry.CHAOS_SPELL_BOOK.get().getDefaultInstance().isEmpty(),
+        helper.assertTrue(!ItemRegistry.CHAOS_SPELL_BOOK.get().getDefaultInstance().isEmpty(),
                 "Chaos spell book missing");
         helper.succeed();
     }

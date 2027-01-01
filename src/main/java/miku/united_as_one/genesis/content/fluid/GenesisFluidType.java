@@ -2,6 +2,8 @@ package miku.united_as_one.genesis.content.fluid;
 
 import miku.united_as_one.genesis.client.fluid.GenesisFluidExtension;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidType;
 
@@ -36,6 +38,7 @@ public final class GenesisFluidType extends FluidType {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
         // Forge calls this from super(), before these fields have been assigned.
         consumer.accept(new GenesisFluidExtension(this));

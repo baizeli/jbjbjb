@@ -1,13 +1,14 @@
 package miku.united_as_one.genesis.data.equipment;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import miku.bai_ze_li.genesis.api.equipment.EquipmentStatAttributes;
 import miku.bai_ze_li.genesis.api.equipment.EquipmentStats;
 import miku.united_as_one.genesis.Genesis;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 public final class EquipmentStatsDefaults {
     public static final ResourceLocation ATTACK_DAMAGE = EquipmentStatAttributes.ATTACK_DAMAGE;
@@ -30,8 +31,8 @@ public final class EquipmentStatsDefaults {
     private static final ResourceLocation COOLDOWN_REDUCTION = irons("cooldown_reduction");
     private static final ResourceLocation MANA_REGEN = irons("mana_regen");
     private static final ResourceLocation SPELL_RESIST = irons("spell_resist");
-    private static final ResourceLocation CHAOS_SPELL_POWER = Genesis.rl("chaos_spell_power");
-    private static final ResourceLocation CELESTIAL_SOURCE_SPELL_POWER = Genesis.rl("celestial_source_spell_power");
+    private static final ResourceLocation CHAOS_SPELL_POWER = Genesis.id("chaos_spell_power");
+    private static final ResourceLocation CELESTIAL_SOURCE_SPELL_POWER = Genesis.id("celestial_source_spell_power");
 
     private static final Map<ResourceLocation, EquipmentStats> DEFAULTS = createDefaults();
 
@@ -166,22 +167,22 @@ public final class EquipmentStatsDefaults {
     }
 
     private static void putWeapon(Map<ResourceLocation, EquipmentStats> defaults, String item, Integer durability, double attackDamage, double attackSpeed, List<EquipmentStats.AttributeStat> attributes) {
-        defaults.put(Genesis.rl(item), new EquipmentStats(durability, new EquipmentStats.WeaponStats(attackDamage, attackSpeed), null, null, attributes));
+        defaults.put(Genesis.id(item), new EquipmentStats(durability, new EquipmentStats.WeaponStats(attackDamage, attackSpeed), null, null, attributes));
     }
 
     private static void putDurability(Map<ResourceLocation, EquipmentStats> defaults, String item, int durability) {
-        defaults.put(Genesis.rl(item), EquipmentStats.durability(durability));
+        defaults.put(Genesis.id(item), EquipmentStats.durability(durability));
     }
 
     private static void putCurio(Map<ResourceLocation, EquipmentStats> defaults, String item, List<EquipmentStats.AttributeStat> attributes) {
-        defaults.put(Genesis.rl(item), EquipmentStats.curio(attributes));
+        defaults.put(Genesis.id(item), EquipmentStats.curio(attributes));
     }
 
     private static void putArmorSet(Map<ResourceLocation, EquipmentStats> defaults, String prefix, int helmetDurability, int chestplateDurability, int leggingsDurability, int bootsDurability, double helmetArmor, double chestplateArmor, double leggingsArmor, double bootsArmor, double toughness, double knockbackResistance, List<EquipmentStats.AttributeStat> attributes) {
-        defaults.put(Genesis.rl(prefix + "_helmet"), EquipmentStats.armor(helmetDurability, helmetArmor, toughness, knockbackResistance, attributes));
-        defaults.put(Genesis.rl(prefix + "_chestplate"), EquipmentStats.armor(chestplateDurability, chestplateArmor, toughness, knockbackResistance, attributes));
-        defaults.put(Genesis.rl(prefix + "_leggings"), EquipmentStats.armor(leggingsDurability, leggingsArmor, toughness, knockbackResistance, attributes));
-        defaults.put(Genesis.rl(prefix + "_boots"), EquipmentStats.armor(bootsDurability, bootsArmor, toughness, knockbackResistance, attributes));
+        defaults.put(Genesis.id(prefix + "_helmet"), EquipmentStats.armor(helmetDurability, helmetArmor, toughness, knockbackResistance, attributes));
+        defaults.put(Genesis.id(prefix + "_chestplate"), EquipmentStats.armor(chestplateDurability, chestplateArmor, toughness, knockbackResistance, attributes));
+        defaults.put(Genesis.id(prefix + "_leggings"), EquipmentStats.armor(leggingsDurability, leggingsArmor, toughness, knockbackResistance, attributes));
+        defaults.put(Genesis.id(prefix + "_boots"), EquipmentStats.armor(bootsDurability, bootsArmor, toughness, knockbackResistance, attributes));
     }
 
     private static EquipmentStats.AttributeStat attr(ResourceLocation attribute, double amount, AttributeModifier.Operation operation) {

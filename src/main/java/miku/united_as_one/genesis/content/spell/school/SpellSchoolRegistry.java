@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.content.spell.school;
 
-import miku.united_as_one.genesis.registries.SoundRegistry;
+import miku.united_as_one.genesis.content.sound.SoundRegistry;
 import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;

@@ -13,7 +13,7 @@
 - **Genesis - 启动客户端** 用于进游戏。开发实例在 `run`。
 - **Genesis - 客户端调试** 由 Forge 同步时生成。在源码行号旁设置断点，选该配置后按 Shift + F9。若未生成，使用下方的手动调试。
 - **Genesis - 服务端测试** 在隔离目录运行 Forge GameTest，检查日志中 4 项测试是否全部通过。
-- **手动调试** 文件夹内，先运行 **启动客户端等待调试**，显示端口 5005 后再用调试按钮启动 **附加调试 5005**。可在 [本体构造函数](src/main/java/miku/united_as_one/genesis/Genesis.java#L45) 下断点。
+- **手动调试** 文件夹内，先运行 **启动客户端等待调试**，显示端口 5005 后再用调试按钮启动 **附加调试 5005**。可在 [本体构造函数](src/main/java/miku/united_as_one/genesis/Genesis.java#L40) 下断点。
 
 ## 数据生成
 

@@ -6,10 +6,10 @@
   "refmap": "genius_genesis.refmap.json",
   "mixins": [
     "ironsspellbooks.dagger.FieryDaggerAccessor",
-    "ironsspellbooks.gui.arcane_anvil.ArcaneAnvilMenuMixin",
-    "ironsspellbooks.gui.scroll_forge.ScrollForgeMenuInnateMixin",
-    "ironsspellbooks.api.spells.SpellRarityMixin",
     "ironsspellbooks.item.InkItemMixin",
+    "ironsspellbooks.menu.ArcaneAnvilMenuMixin",
+    "ironsspellbooks.menu.ScrollForgeMenuInnateMixin",
+    "ironsspellbooks.rarity.SpellRarityMixin",
     "ironsspellbooks.rune.ender.CometMixin",
     "ironsspellbooks.rune.ender.StarfallSpellMixin",
     "ironsspellbooks.rune.fire.FireBombMixin",
@@ -28,28 +28,26 @@
     "ironsspellbooks.rune.nature.PoisonArrowMixin",
     "ironsspellbooks.rune.nature.PoisonArrowSpellMixin",
     "ironsspellbooks.rune.nature.PoisonSplashMixin",
+    "minecraft.BlockDropsMixin",
     "minecraft.ChatFormattingMixin",
-    "minecraft.world.entity.LivingEntityMixin",
-    "minecraft.world.level.block.BlockDropsMixin",
-    "minecraft.world.item.ItemStackMixin"
+    "minecraft.ItemStackMixin",
+    "minecraft.LivingEntityMixin",
+    "minecraft.MobEffectMixin"
   ],
   "client": [
-    "ironsspellbooks.jei.ScrollForgeRecipeMakerMixin",
-    "ironsspellbooks.dagger.FieryDaggerParticlesMixin",
-    "minecraft.client.renderer.GameRendererMixin",
-    "minecraft.client.renderer.entity.ItemRendererMixin",
-    "client.ItemInHandLayerMixin",
-    "client.PlayerModelMixin",
-    "minecraft.client.renderer.LevelRendererMixin",
-    "ironsspellbooks.gui.SpellBarOverlayMixin",
-    "ironsspellbooks.gui.SpellScrollSelectionMixin",
-    "ironsspellbooks.gui.SpellWheelSelectionMixin",
-    "minecraft.client.gui.font.BakedGlyphAccessor",
-    "minecraft.client.gui.font.WaveGlyphMixin",
-    "minecraft.network.chat.TextColorAccessor"
-  ],
-  "server": [
-    "minecraft.world.effect.MobEffectMixin"
+    "client.font.BakedGlyphAccessor",
+    "client.font.TextColorAccessor",
+    "client.font.WaveGlyphMixin",
+    "client.ironsspellbooks.FieryDaggerParticlesMixin",
+    "client.ironsspellbooks.ScrollForgeRecipeMakerMixin",
+    "client.ironsspellbooks.SpellBarOverlayMixin",
+    "client.ironsspellbooks.SpellScrollSelectionMixin",
+    "client.ironsspellbooks.SpellWheelSelectionMixin",
+    "client.render.GameRendererMixin",
+    "client.render.ItemInHandLayerMixin",
+    "client.render.ItemRendererMixin",
+    "client.render.LevelRendererMixin",
+    "client.render.PlayerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

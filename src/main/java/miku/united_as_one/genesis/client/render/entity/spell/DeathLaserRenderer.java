@@ -1,19 +1,14 @@
 package miku.united_as_one.genesis.client.render.entity.spell;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
-import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.client.render.GenesisRenderTypes;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -21,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -30,8 +26,6 @@ import org.joml.Quaternionf;
 
 @OnlyIn(Dist.CLIENT)
 public final class DeathLaserRenderer extends EntityRenderer<DeathLaserEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            Genesis.MOD_ID, "textures/entity/laser/death_beam.png");
     private boolean clearerView = false;
 
     public DeathLaserRenderer(EntityRendererProvider.Context mgr) {
@@ -40,7 +34,7 @@ public final class DeathLaserRenderer extends EntityRenderer<DeathLaserEntity> {
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull DeathLaserEntity entity) {
-        return TEXTURE;
+        return GenesisRenderTypes.DEATH_LASER_TEXTURE;
     }
 
     public static void spawnCollisionParticles(DeathLaserEntity laser, Vec3 hit) {
@@ -69,16 +63,7 @@ public final class DeathLaserRenderer extends EntityRenderer<DeathLaserEntity> {
         int frame = Mth.floor(((laser.appearTimer - 1) + delta) * 2);
         if (frame < 0) frame = 6;
 
-        VertexConsumer ivertexbuilder = bufferIn.getBuffer(RenderType.create("glow_beam",
-                DefaultVertexFormat.NEW_ENTITY, VertexFormat.Mode.QUADS, 256,
-                true, true, RenderType.CompositeState.builder()
-                        .setTextureState(new RenderStateShard.TextureStateShard(getTextureLocation(laser), false, false))
-                        .setShaderState(RenderStateShard.RENDERTYPE_EYES_SHADER)
-                        .setTransparencyState(RenderType.TRANSLUCENT_TRANSPARENCY)
-                        .setCullState(RenderStateShard.NO_CULL)
-                        .setOverlayState(RenderStateShard.OVERLAY)
-                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                        .createCompositeState(false)));
+        VertexConsumer ivertexbuilder = bufferIn.getBuffer(GenesisRenderTypes.DEATH_BEAM);
 
         if (laser.getRenderStart()) renderStart(frame, matrixStackIn, ivertexbuilder, packedLightIn);
         renderBeam(laser.getLaserLength(), laser.getLaserRadius(), 57 * yaw, 57 * pitch, frame, matrixStackIn, ivertexbuilder, packedLightIn);

@@ -5,8 +5,8 @@ import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.entity.mobs.wizards.fire_boss.FireBossEntity;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.spell.GenesisSpell;
+import miku.united_as_one.genesis.content.spell.chaos.blood_war.BloodWarEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -51,7 +51,7 @@ public class SilentAbyssalRealmSpell extends GenesisSpell {
         FireBossEntity fireBoss = new FireBossEntity(EntityRegistry.FIRE_BOSS.get(), serverLevel);
         fireBoss.setPos(caster.getX(), caster.getY(), caster.getZ());
         fireBoss.setTarget(caster);
-        fireBoss.getPersistentData().putInt(Genesis.KEY_LIFE_TICKS, 400);
+        fireBoss.getPersistentData().putInt(BloodWarEvents.LIFE, 400);
         AttributeInstance attackDamageInstance = fireBoss.getAttribute(Attributes.ATTACK_DAMAGE);
         if (attackDamageInstance != null) {
             double result = attackDamageInstance.getValue() + 999999999999.0;

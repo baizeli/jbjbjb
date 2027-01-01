@@ -1,16 +1,15 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "miku.bai_ze_li.genesis.internal.mixin",
+  "package": "miku.bai_ze_li.genesis.internal.mixin.core",
   "compatibilityLevel": "JAVA_17",
   "refmap": "genesis_api.refmap.json",
   "mixins": [
-    "minecraft.world.damagesource.DamageSourceMixin",
-    "minecraftforge.event.entity.living.DamageAmountMixin",
-    "minecraftforge.event.entity.living.LivingEventMixin"
+    "DamageAmountMixin",
+    "DamageSourceMixin",
+    "LivingEventMixin"
   ],
-  "client": [
-  ],
+  "client": [],
   "injectors": {
     "defaultRequire": 1
   },

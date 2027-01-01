@@ -40,6 +40,6 @@ public final class UpgradeOrbTypes {
     }
 
     private static ResourceKey<UpgradeOrbType> key(String id) {
-        return ResourceKey.create(KEY, Genesis.rl(id));
+        return ResourceKey.create(KEY, Genesis.id(id));
     }
 }

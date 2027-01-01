@@ -6,7 +6,7 @@ import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjResources;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;

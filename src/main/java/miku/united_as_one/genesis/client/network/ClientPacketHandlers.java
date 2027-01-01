@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.client.network;
 
 import miku.bai_ze_li.genesis.api.render.effect.slash.SlashEffectAPI;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import miku.united_as_one.genesis.network.packet.MeteorGlowCubePacket;
 import miku.united_as_one.genesis.network.packet.PlayerAnimationPacket;
 import miku.united_as_one.genesis.network.packet.PlayerShadowPacket;

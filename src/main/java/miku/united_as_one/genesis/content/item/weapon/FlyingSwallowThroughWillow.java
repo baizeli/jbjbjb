@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.content.item.weapon;
 
 import miku.united_as_one.genesis.client.render.item.FlyingSwallowExtension;
-import miku.united_as_one.genesis.registries.GenesisParticles;
+import miku.united_as_one.genesis.content.particle.GenesisParticles;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
@@ -15,6 +15,8 @@ import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.ForgeTier;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -64,6 +66,7 @@ public class FlyingSwallowThroughWillow extends SwordItem implements GeoItem {
     }
 
     @Override
+    @OnlyIn(Dist.CLIENT)
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new FlyingSwallowExtension());
     }

@@ -5,9 +5,9 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -19,7 +19,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 final class ChaosSpellArmorGlowLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final ResourceLocation GLOW_TEXTURE = Genesis.rl("textures/models/armor/chaos_spell_grow.png");
+    private static final ResourceLocation GLOW_TEXTURE = Genesis.id("textures/models/armor/chaos_spell_grow.png");
 
     private final ChaosSpellArmorModel model;
 
