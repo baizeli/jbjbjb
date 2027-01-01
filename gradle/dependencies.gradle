@@ -23,6 +23,12 @@ configurations {
         canBeConsumed = false
         transitive = false
     }
+    // KubeJS keeps a non-daemon console executor alive after Forge datagen returns.
+    // Only the interactive and test game processes need the script runtime.
+    scriptRuntime {
+        canBeConsumed = false
+        transitive = false
+    }
     compileOnly.extendsFrom clientRenderMods
 }
 
@@ -40,10 +46,16 @@ configurations.configureEach {
 obfuscation {
     createRemappingConfiguration(configurations.localRuntime)
     createRemappingConfiguration(configurations.clientRenderMods)
+    createRemappingConfiguration(configurations.scriptRuntime)
 }
 
 // Forge must discover the remapped render mods on the client mod path. The legacy
 // classpath loads their classes outside Forge and does not initialize their mixins.
+['runClient', 'runServer', 'runGameTestServer'].each { run ->
+    tasks.named(run) {
+        classpathProvider.from(configurations.scriptRuntime)
+    }
+}
 tasks.named('runClient') {
     classpathProvider.from(configurations.clientRenderMods)
 }
@@ -99,7 +111,7 @@ dependencies {
 
     modImplementation "dev.architectury:architectury-forge:${architectury_version}"
     modImplementation "dev.latvian.mods:rhino-forge:${rhino_version}"
-    modImplementation "dev.latvian.mods:kubejs-forge:${kubejs_version}"
+    modScriptRuntime "dev.latvian.mods:kubejs-forge:${kubejs_version}"
     modImplementation "io.github.flemmli97:mobbattle:${minecraft_version}-2.5.3-${mod_loader}"
 
     clientAdditionalRuntimeClasspath "curse.maven:in-game-account-switcher-232676:5457030"
