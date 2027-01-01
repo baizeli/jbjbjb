@@ -11,7 +11,7 @@ $requiredRoots = @(
     'gradle\protection\src\main\resources',
     'gradle\protection\native',
     'src\main\java\miku\united_as_one\genesis\client\spellhud',
-    'src\main\java\miku\united_as_one\genesis\client\spellhud\nativebridge\PureJavaSpellCardEngine.java'
+    'src\main\java\miku\united_as_one\genesis\client\spellhud\animation\SpellCardEngine.java'
 )
 $errors = [System.Collections.Generic.List[string]]::new()
 

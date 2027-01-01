@@ -46,7 +46,7 @@ try {
     if ($mod.GetEntry('miku/united_as_one/genesis/LocalHudSmoke.class')) {
         throw 'Temporary client smoke test found in distribution.'
     }
-    if (!$mod.GetEntry('miku/united_as_one/genesis/client/spellhud/nativebridge/PureJavaSpellCardEngine.class')) {
+    if (!$mod.GetEntry('miku/united_as_one/genesis/client/spellhud/animation/SpellCardEngine.class')) {
         throw 'Missing Java spell card engine.'
     }
     if (@($mod.Entries | Where-Object { $_.FullName -match '\.(dll|so|dylib|ggc)$' }).Count -gt 0) {

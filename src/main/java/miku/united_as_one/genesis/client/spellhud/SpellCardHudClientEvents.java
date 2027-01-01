@@ -10,14 +10,14 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
-import miku.united_as_one.genesis.client.spellhud.nativebridge.NativeSpellCardEffectBackend;
+import miku.united_as_one.genesis.client.spellhud.animation.SpellCardEngine;
 import org.lwjgl.glfw.GLFW;
 
 public final class SpellCardHudClientEvents {
     private static final SpellCardHudState STATE = new SpellCardHudState(true);
     private static final SpellCardAnimationState ANIMATION = new SpellCardAnimationState();
-    private static final NativeSpellCardEffectBackend EFFECTS =
-            new NativeSpellCardEffectBackend(true);
+    private static final SpellCardEngine EFFECTS =
+            new SpellCardEngine(true);
     private static final KeyMapping TOGGLE = new KeyMapping(
             "key.genius_genesis.toggle_spell_card_hud",
             InputConstants.Type.KEYSYM,
@@ -42,7 +42,7 @@ public final class SpellCardHudClientEvents {
         }
         while (TOGGLE.consumeClick()) {
             boolean enabled = STATE.toggle();
-            EFFECTS.setTargetVisible(enabled, SpellCardHudClock.nowMillis());
+            EFFECTS.setTargetVisible(enabled);
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null) {
                 minecraft.player.displayClientMessage(Component.translatable(
@@ -61,16 +61,16 @@ public final class SpellCardHudClientEvents {
         return ANIMATION;
     }
 
-    public static NativeSpellCardEffectBackend effects() {
+    public static SpellCardEngine effects() {
         return EFFECTS;
     }
 
     public static boolean shouldRenderReplacement() {
-        return EFFECTS.shouldRender(SpellCardHudClock.nowMillis());
+        return EFFECTS.shouldRender();
     }
 
     public static boolean shouldHideOriginalBar() {
-        return EFFECTS.shouldHideOriginalBar(SpellCardHudClock.nowMillis());
+        return EFFECTS.shouldHideOriginalBar();
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

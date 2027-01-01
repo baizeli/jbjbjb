@@ -94,7 +94,7 @@ public final class SpellCardAnimationState {
         pendingExpiresAt = Long.MIN_VALUE;
     }
 
-    static int signedDistance(int index, int center, int count) {
+    public static int signedDistance(int index, int center, int count) {
         if (count <= 0) return 0;
         int distance = index - center;
         int half = count / 2;

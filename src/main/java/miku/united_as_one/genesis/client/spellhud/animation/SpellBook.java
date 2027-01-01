@@ -1,16 +1,12 @@
-package miku.united_as_one.genesis.client.spellhud.nativebridge;
+package miku.united_as_one.genesis.client.spellhud.animation;
 
 import java.util.List;
 
-public record NativeSpellBookInput(int generation, List<CardDefinition> cards) {
-    public NativeSpellBookInput {
+public record SpellBook(int generation, List<CardDefinition> cards) {
+    public SpellBook {
         if (generation <= 0) throw new IllegalArgumentException("generation must be positive");
         cards = cards == null ? List.of() : List.copyOf(cards);
         if (cards.size() > 100) throw new IllegalArgumentException("at most 100 cards are supported");
-        for (CardDefinition card : cards) {
-            if (card == null || card.spellId() == null || card.spellId().isBlank())
-                throw new IllegalArgumentException("spell id must not be blank");
-        }
     }
 
     public record CardDefinition(String spellId, int color, int frameKind) {

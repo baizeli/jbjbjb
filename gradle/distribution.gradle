@@ -9,7 +9,7 @@ def executableChecks = [
     'client.spellhud.SpellCardAnimationStateTest',
     'client.spellhud.SpellCardHudStateTest',
     'client.spellhud.SpellSchoolColorsTest',
-    'client.spellhud.nativebridge.PureJavaBackendTest',
+    'client.spellhud.animation.PureJavaBackendTest',
     'combat.autoswing.HoldActivationGateTest',
     'content.entity.protected_zombie.ProtectedHealthCipherTest',
     'content.entity.protected_zombie.ReverseHealthMathTest',
