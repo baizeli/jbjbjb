@@ -1,10 +1,13 @@
 // A local Maven mirror is optional. Keep CurseMaven exclusive to CurseForge coordinates.
 def depot = providers.environmentVariable('GENESIS_DEPS').orNull
 repositories {
-    def local = depot ? maven { url = new File(depot, 'maven-cache').toURI() } : null
+    // exclusiveContent restricts every repository it receives to its included group.
+    // The same directory also stores ordinary Maven modules, so use a separate handle.
+    if (depot) maven { url = new File(depot, 'maven-cache').toURI() }
+    def localCurse = depot ? maven { url = new File(depot, 'maven-cache').toURI() } : null
     def curse = maven { url 'https://cursemaven.com' }
     exclusiveContent {
-        if (local != null) forRepositories(local, curse)
+        if (localCurse != null) forRepositories(localCurse, curse)
         else forRepositories(curse)
         filter { includeGroup 'curse.maven' }
     }
