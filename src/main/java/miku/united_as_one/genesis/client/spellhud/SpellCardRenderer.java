@@ -4,25 +4,21 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import io.redspace.ironsspellbooks.api.magic.SpellSelectionManager;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.SpellData;
-import io.redspace.ironsspellbooks.capabilities.magic.CooldownInstance;
 import io.redspace.ironsspellbooks.gui.overlays.SpellBarOverlay;
-import io.redspace.ironsspellbooks.player.ClientMagicData;
 import miku.united_as_one.genesis.client.spellhud.animation.SpellCardDraw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 /** These references belong to a single synchronous rendering call. */
 record SpellCardRenderer(GuiGraphics graphics, List<SpellSelectionManager.SelectionOption> spells,
-                         LocalPlayer player, int cardX, float centerY, int selected) implements SpellCardDraw {
+                         LocalPlayer player, int cardX, float centerY, int selected,
+                         SpellCardDetails details, int generation, int height, float referenceScale)
+        implements SpellCardDraw {
     @Override
     public void card(int layer, int index, Part part, int frameKind, float x, float y,
                      float scale, float opacity, int color) {
@@ -112,39 +108,7 @@ record SpellCardRenderer(GuiGraphics graphics, List<SpellSelectionManager.Select
     public void info(int layer, float x, float y, float scale, float opacity) {
         SpellData data = spells.get(selected).spellData;
         if (data == null || data == SpellData.EMPTY) return;
-        AbstractSpell spell = data.getSpell();
-        int level = spell.getLevelFor(data.getLevel(), player);
-        CooldownInstance cd = ClientMagicData.getCooldowns().getSpellCooldowns().get(spell.getSpellId());
-        int total = cd == null ? spell.getSpellCooldown() : cd.getSpellCooldown();
-        int remaining = cd == null ? 0 : Math.max(0, cd.getCooldownRemaining());
-        List<Component> lines = new ArrayList<>();
-        lines.add(spell.getDisplayName(player));
-        lines.add(Component.literal((selected + 1) + " / " + spells.size()));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.level", level, spell.getMaxLevel()));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.rarity", spell.getRarity(level).getDisplayName()));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.mana", spell.getManaCost(level)));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.cooldown", seconds(remaining), seconds(total)));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.cast_time", seconds(spell.getEffectiveCastTime(level, player))));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.spell_power", String.format(Locale.ROOT, "%.2f", spell.getSpellPower(level, player))));
-        lines.add(Component.translatable("gui.genius_genesis.spell_stack.recast", spell.getRecastCount(level, player)));
-        lines.addAll(spell.getUniqueInfo(level, player));
-        Font font = Minecraft.getInstance().font;
-        PoseStack pose = graphics.pose();
-        pose.pushPose();
-        try {
-            pose.translate(cardX + x, centerY + y, layer);
-            pose.scale(scale, scale, 1);
-            for (int i = 0; i < lines.size(); i++) {
-                Component line = lines.get(i);
-                int color = Math.round(255 * opacity) << 24 | (i == 0 ? 0xFFF4F4 : 0xFFC8C8);
-                graphics.drawString(font, line, -font.width(line), i * 10, color, true);
-            }
-        } finally {
-            pose.popPose();
-        }
-    }
-
-    private static String seconds(int ticks) {
-        return String.format(Locale.ROOT, "%.2f", Math.max(0, ticks) / 20F);
+        details.draw(graphics, data, player, generation, selected, spells.size(), cardX + x, centerY + y,
+                scale, opacity, layer, height, referenceScale);
     }
 }

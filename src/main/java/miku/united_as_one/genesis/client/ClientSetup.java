@@ -66,6 +66,7 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::registerParticleProviders);
         modBus.addListener(SpellCardHudClientEvents::registerKeyMapping);
         modBus.addListener(SpellCardHudClientEvents::registerOverlay);
+        modBus.addListener(SpellCardHudClientEvents::registerReloadListener);
         MinecraftForge.EVENT_BUS.addListener(SpellCardHudClientEvents::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(SpellCardHudClientEvents::onLoggingOut);
         MinecraftForge.EVENT_BUS.addListener(AutoSwingClientEvents::onClientTick);

@@ -3,10 +3,8 @@ package miku.united_as_one.genesis.client.spellhud;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import io.redspace.ironsspellbooks.api.magic.SpellSelectionManager;
-import io.redspace.ironsspellbooks.compat.Curios;
 import io.redspace.ironsspellbooks.player.ClientMagicData;
 import miku.united_as_one.genesis.client.spellhud.animation.HudFrame;
-import miku.united_as_one.genesis.client.spellhud.animation.SpellBookCache;
 import miku.united_as_one.genesis.client.spellhud.animation.SpellBook;
 import miku.united_as_one.genesis.client.spellhud.animation.SpellCardEngine;
 import net.minecraft.client.Minecraft;
@@ -17,13 +15,13 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public final class SpellCardHudOverlay {
     private static final int CARD_SIZE = 22;
     private static final int EDGE_MARGIN = 13;
-    private static final SpellBookCache BOOK_CACHE = new SpellBookCache();
+    private static final HudSpellBook BOOK = new HudSpellBook();
+    private static final SpellCardDetails DETAILS = new SpellCardDetails();
     public static final IGuiOverlay OVERLAY = (gui, graphics, ticks, width, height) -> render(graphics, width, height);
 
     private SpellCardHudOverlay() {}
@@ -39,7 +37,7 @@ public final class SpellCardHudOverlay {
 
         SpellSelectionManager manager = ClientMagicData.getSpellSelectionManager();
         List<SpellSelectionManager.SelectionOption> spells = manager.getAllSpells();
-        if (spells.isEmpty()) {
+        if (spells.isEmpty() || spells.size() > SpellBook.MAX_CARDS) {
             resetTransientState();
             return;
         }
@@ -48,22 +46,13 @@ public final class SpellCardHudOverlay {
         int height = SpellCardHudState.referenceViewport(screenHeight, scale);
         int selected = Mth.clamp(manager.getGlobalSelectionIndex(), 0, spells.size() - 1);
         long now = SpellCardHudClock.nowMillis();
-        List<SpellBook.CardDefinition> definitions = new ArrayList<>(spells.size());
-        float[] cooldowns = new float[spells.size()];
-        for (int i = 0; i < spells.size(); i++) {
-            var option = spells.get(i);
-            var spell = option.spellData.getSpell();
-            definitions.add(new SpellBook.CardDefinition(spell.getSpellId(),
-                    SpellSchoolColors.colorFor(spell.getSchoolType().getId().toString()),
-                    Curios.SPELLBOOK_SLOT.equals(option.slot) ? 1 : 0));
-            cooldowns[i] = ClientMagicData.getCooldownPercent(spell);
-        }
         SpellCardEngine engine = SpellCardHudClientEvents.effects();
-        SpellBook changed = BOOK_CACHE.update(definitions);
-        if (changed != null) engine.configureSpellBook(changed);
-        engine.update(new HudFrame(BOOK_CACHE.generation(), now, SpellCardHudClientEvents.isEnabled(), selected,
-                ClientMagicData.isCasting(), Mth.clamp(ClientMagicData.getCastCompletionPercent(), 0, 1),
-                height, SpellCardHudClientEvents.animation().consumeSelectionSignal(now), cooldowns));
+        BOOK.update(spells, ClientMagicData.getCooldowns(), player.tickCount, engine);
+        boolean casting = ClientMagicData.isCasting();
+        float cast = casting ? ClientMagicData.getCastCompletionPercent() : 0;
+        engine.update(new HudFrame(BOOK.generation(), now, SpellCardHudClientEvents.isEnabled(), selected,
+                casting, Float.isFinite(cast) ? cast : 0, height,
+                SpellCardHudClientEvents.animation().consumeSelectionSignal(now), BOOK.cooldowns()));
         if (engine.hudVisibility() <= .0001F) return;
 
         int cardX = SpellCardHudState.cardX(width, CARD_SIZE, EDGE_MARGIN);
@@ -74,7 +63,8 @@ public final class SpellCardHudOverlay {
         try {
             pose.scale(scale, scale, 1);
             pose.translate(engine.horizontalOffset(), 0, 0);
-            engine.draw(new SpellCardRenderer(graphics, spells, player, cardX, centerY, selected));
+            engine.draw(new SpellCardRenderer(graphics, spells, player, cardX, centerY, selected,
+                    DETAILS, BOOK.generation(), height, scale));
         } finally {
             pose.popPose();
             graphics.disableScissor();
@@ -85,11 +75,11 @@ public final class SpellCardHudOverlay {
     public static void resetTransientState() {
         SpellCardHudClientEvents.animation().reset();
         SpellCardHudClientEvents.effects().resetTransientState();
-        BOOK_CACHE.clear();
+        BOOK.clear();
+        DETAILS.clear();
     }
 
-    public static void playSelectionSound(int previous, int selected, int count) {
-        if (!SpellCardHudClientEvents.isEnabled() || count <= 1 || previous == selected) return;
+    static void playSelectionSound(int previous, int selected, int count) {
         int direction = SpellCardAnimationState.signedDistance(selected, previous, count) < 0 ? -1 : 1;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return;

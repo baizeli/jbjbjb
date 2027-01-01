@@ -1,16 +1,19 @@
 package miku.united_as_one.genesis.client.spellhud;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import miku.united_as_one.genesis.Genesis;
+import io.redspace.ironsspellbooks.player.ClientMagicData;
+import miku.united_as_one.genesis.client.spellhud.animation.SpellBook;
+import miku.united_as_one.genesis.client.spellhud.animation.SpellCardEngine;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
-import miku.united_as_one.genesis.client.spellhud.animation.SpellCardEngine;
 import org.lwjgl.glfw.GLFW;
 
 public final class SpellCardHudClientEvents {
@@ -36,6 +39,10 @@ public final class SpellCardHudClientEvents {
                 "spell_card_stack", SpellCardHudOverlay.OVERLAY);
     }
 
+    public static void registerReloadListener(RegisterClientReloadListenersEvent event) {
+        event.registerReloadListener((ResourceManagerReloadListener) resources -> SpellCardHudOverlay.resetTransientState());
+    }
+
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) {
             return;
@@ -43,6 +50,7 @@ public final class SpellCardHudClientEvents {
         while (TOGGLE.consumeClick()) {
             boolean enabled = STATE.toggle();
             EFFECTS.setTargetVisible(enabled);
+            ANIMATION.reset();
             Minecraft minecraft = Minecraft.getInstance();
             if (minecraft.player != null) {
                 minecraft.player.displayClientMessage(Component.translatable(
@@ -70,7 +78,21 @@ public final class SpellCardHudClientEvents {
     }
 
     public static boolean shouldHideOriginalBar() {
-        return EFFECTS.shouldHideOriginalBar();
+        if (!EFFECTS.shouldHideOriginalBar()) return false;
+        var manager = ClientMagicData.getSpellSelectionManager();
+        return manager != null && manager.getSpellCount() <= SpellBook.MAX_CARDS;
+    }
+
+    public static int select(SpellCardAnimationState.SelectionSource source, int nextIndex, long now) {
+        if (!STATE.isEnabled()) return nextIndex;
+        var manager = ClientMagicData.getSpellSelectionManager();
+        int previous = manager.getGlobalSelectionIndex();
+        int count = manager.getSpellCount();
+        if (count > 1 && previous != nextIndex) {
+            ANIMATION.signalSelection(source, previous, nextIndex, count, now);
+            SpellCardHudOverlay.playSelectionSound(previous, nextIndex, count);
+        }
+        return nextIndex;
     }
 
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {

@@ -1,10 +1,8 @@
 package miku.united_as_one.genesis.mixin.ironsspellbooks.gui;
 
-import io.redspace.ironsspellbooks.player.ClientMagicData;
 import io.redspace.ironsspellbooks.gui.overlays.SpellWheelOverlay;
 import miku.united_as_one.genesis.client.spellhud.SpellCardAnimationState;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
-import miku.united_as_one.genesis.client.spellhud.SpellCardHudOverlay;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,12 +14,7 @@ public abstract class SpellWheelSelectionMixin {
             target = "Lio/redspace/ironsspellbooks/api/magic/SpellSelectionManager;makeSelection(I)V"),
             index = 0, require = 1, remap = false)
     private int geniusGenesis$recordWheelSelection(int nextIndex) {
-        var manager = ClientMagicData.getSpellSelectionManager();
-        int previousIndex = manager.getGlobalSelectionIndex();
-        SpellCardHudClientEvents.animation().signalSelection(
-                SpellCardAnimationState.SelectionSource.WHEEL,
-                previousIndex, nextIndex, manager.getSpellCount(), SpellCardHudClock.nowMillis());
-        SpellCardHudOverlay.playSelectionSound(previousIndex, nextIndex, manager.getSpellCount());
-        return nextIndex;
+        return SpellCardHudClientEvents.select(SpellCardAnimationState.SelectionSource.WHEEL,
+                nextIndex, SpellCardHudClock.nowMillis());
     }
 }

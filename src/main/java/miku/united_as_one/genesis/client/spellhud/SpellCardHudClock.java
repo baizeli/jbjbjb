@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.client.spellhud;
 
 import net.minecraft.Util;
 
-/** Shared clock boundary for input events and rendering in both HUD editions. */
+/** Shared clock boundary for input events and rendering of the spell-card HUD. */
 public final class SpellCardHudClock {
     private SpellCardHudClock() {}
 

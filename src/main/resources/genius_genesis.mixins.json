@@ -41,7 +41,6 @@
     "ironsspellbooks.gui.SpellBarOverlayMixin",
     "ironsspellbooks.gui.SpellScrollSelectionMixin",
     "ironsspellbooks.gui.SpellWheelSelectionMixin",
-    "ironsspellbooks.gui.ClientCastingStateMixin",
     "minecraft.client.gui.font.BakedGlyphAccessor",
     "minecraft.client.gui.FontAccessor",
     "minecraft.client.gui.FontMixin",

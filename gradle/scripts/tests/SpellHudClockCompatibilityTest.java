@@ -37,14 +37,23 @@ public final class SpellHudClockCompatibilityTest implements Opcodes {
             Map<String, String[]> samples = new LinkedHashMap<>();
             samples.put("wheel", new String[]{MIXIN + "SpellWheelSelectionMixin", "geniusGenesis$recordWheelSelection"});
             samples.put("scroll", new String[]{MIXIN + "SpellScrollSelectionMixin", "geniusGenesis$recordScrollSelection"});
-            ClassNode overlay = read(artifact, HUD + "SpellCardHudOverlay");
-            boolean pureJava = overlay.methods.stream().anyMatch(m -> m.name.equals("renderReference"));
-            samples.put("frame", new String[]{overlay.name, pureJava ? "renderReference" : "render"});
-            samples.put("toggle", new String[]{HUD + "SpellCardHudClientEvents", "onClientTick"});
-            samples.put("visibility", new String[]{HUD + "SpellCardHudClientEvents", "shouldRenderReplacement"});
-            samples.put("originalBar", new String[]{HUD + "SpellCardHudClientEvents", "shouldHideOriginalBar"});
-            if (pureJava) samples.put("casting", new String[]{MIXIN + "ClientCastingStateMixin",
-                    "geniusGenesis$startCardCastingAnimation"});
+            samples.put("frame", new String[]{HUD + "SpellCardHudOverlay", "render"});
+            // Toggle and visibility read the engine state. Casting and the cards advance
+            // together on the frame clock. No other raw clock may enter either path.
+            for (var entry : artifact.stream().filter(e -> e.getName().endsWith(".class")
+                    && (e.getName().startsWith(HUD) || e.getName().startsWith(MIXIN))).toList()) {
+                String owner = entry.getName().substring(0, entry.getName().length() - 6);
+                if (owner.equals(HUD + "SpellCardHudClock")) continue;
+                for (MethodNode method : read(artifact, owner).methods) {
+                    for (AbstractInsnNode node : method.instructions) {
+                        if (node instanceof MethodInsnNode call && (call.owner.equals("net/minecraft/Util")
+                                && (call.name.equals("getMillis") || call.name.equals("m_137550_"))
+                                || call.owner.equals("java/lang/System") && call.name.equals("currentTimeMillis"))) {
+                            throw new AssertionError("Raw clock in " + owner + "." + method.name);
+                        }
+                    }
+                }
+            }
 
             for (boolean transform : new boolean[]{false, true}) {
                 ClassWriter probes = newClass("ClockProbes");
