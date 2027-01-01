@@ -1,7 +1,5 @@
 package miku.bai_ze_li.genesis.api.render.cosmic;
 
-import miku.bai_ze_li.genesis.api.render.cosmic.CCShaderInstance;
-import miku.bai_ze_li.genesis.api.render.cosmic.CCUniform;
 import miku.bai_ze_li.genesis.GenesisLib;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -93,7 +91,6 @@ public final class AvaritiaShaders {
                     .setTextureState(RenderStateShardAccess.COSMIC_TEXTURE_ISOLATED)
                     .createCompositeState(true)
     );
-    //public static final RenderType COSMIC_RENDER_TYPE_2 = RenderType.create(EternisStarrySky.MOD_ID + ":cosmic_1", DefaultVertexFormat.BLOCK, VertexFormat.Mode.QUADS, 2097152, true, false, RenderType.CompositeState.builder().setShaderState(new RenderStateShard.ShaderStateShard(() -> cosmicShader)).setDepthTestState(RenderStateShardAccess.EQUAL_DEPTH_TEST).setLightmapState(RenderStateShardAccess.LIGHT_MAP).setTransparencyState(RenderStateShardAccess.TRANSLUCENT_TRANSPARENCY).setTextureState(RenderStateShardAccess.BLOCK_SHEET_MIPPED).createCompositeState(true));
 
     public static void onRegisterShaders(RegisterShadersEvent event) {
         event.registerShader(CCShaderInstance.create(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(GenesisLib.MODID, "cosmic"), DefaultVertexFormat.BLOCK), e -> {
@@ -111,19 +108,6 @@ public final class AvaritiaShaders {
             cosmicTime.set((float) renderTime + renderFrame);
             cosmicShader.onApply(() -> cosmicTime.set((float) renderTime + renderFrame));
         });
-        /*event.registerShader(CCShaderInstance.create(event.getResourceProvider(), ResourceLocation.fromNamespaceAndPath(EternisStarrySky.MOD_ID, "cosmic_1"), DefaultVertexFormat.BLOCK), e -> {
-            cosmicShader = (CCShaderInstance) e;
-            cosmicTime = Objects.requireNonNull(cosmicShader.getUniform("time"));
-            cosmicYaw = Objects.requireNonNull(cosmicShader.getUniform("yaw"));
-            cosmicPitch = Objects.requireNonNull(cosmicShader.getUniform("pitch"));
-            cosmicExternalScale = Objects.requireNonNull(cosmicShader.getUniform("externalScale"));
-            cosmicOpacity = Objects.requireNonNull(cosmicShader.getUniform("opacity"));
-            cosmicUVs = Objects.requireNonNull(cosmicShader.getUniform("cosmicuvs"));
-            //useType = Objects.requireNonNull(cosmicShader.getUniform("useType"));
-            //currentTime = Objects.requireNonNull(cosmicShader.getUniform("currentTime"));
-            cosmicTime.set((float) renderTime + renderFrame);
-            cosmicShader.onApply(() -> cosmicTime.set((float) renderTime + renderFrame));
-        });*/
     }
 
     @Mod.EventBusSubscriber(modid = GenesisLib.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)

@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Record the actual vertex stream without a display or a GL context. */
-public final class RecordingVertices implements VertexConsumer {
+public class RecordingVertices implements VertexConsumer {
     public record Vertex(double x, double y, double z, float u, float v, int rgba) {}
     public final List<Vertex> vertices = new ArrayList<>();
     private double x, y, z;

@@ -1,10 +1,10 @@
 package miku.bai_ze_li.genesis.api.render;
 
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 
-public class TrailRenderStyle {
+public final class TrailRenderStyle {
     private final ResourceLocation texture;
     private final ResourceLocation overlayTexture;
     private final ResourceLocation coneTexture;
@@ -12,7 +12,7 @@ public class TrailRenderStyle {
     private final float alphaMultiplier;
     private final boolean emissive;
     private final boolean headless;
-    private final ColorProvider colorProvider;
+    private final ColorWriter colors;
     private final RenderTypeProvider renderTypeProvider;
 
     private TrailRenderStyle(Builder builder) {
@@ -23,12 +23,17 @@ public class TrailRenderStyle {
         this.alphaMultiplier = builder.alphaMultiplier;
         this.emissive = builder.emissive;
         this.headless = builder.headless;
-        this.colorProvider = builder.colorProvider;
+        this.colors = builder.colors;
         this.renderTypeProvider = builder.renderTypeProvider;
     }
 
     public static Builder builder(ResourceLocation texture, ColorProvider colorProvider) {
-        return new Builder(texture, colorProvider);
+        return builder(texture, (progress, time, id, target) ->
+                System.arraycopy(colorProvider.color(progress, time, id), 0, target, 0, 3));
+    }
+
+    public static Builder builder(ResourceLocation texture, ColorWriter colors) {
+        return new Builder(texture, colors);
     }
 
     public ResourceLocation texture() {
@@ -62,7 +67,13 @@ public class TrailRenderStyle {
     }
 
     public float[] color(float progress, float time, int entityId) {
-        return colorProvider.color(progress, time, entityId);
+        float[] rgb = new float[3];
+        colors.write(progress, time, entityId, rgb);
+        return rgb;
+    }
+
+    void writeColor(float progress, float time, int entityId, float[] target) {
+        colors.write(progress, time, entityId, target);
     }
 
     @Nullable
@@ -75,6 +86,12 @@ public class TrailRenderStyle {
         float[] color(float progress, float time, int entityId);
     }
 
+    /** Write all three RGB components. The renderer reuses the output between samples. */
+    @FunctionalInterface
+    public interface ColorWriter {
+        void write(float progress, float time, int entityId, float[] rgb);
+    }
+
     @FunctionalInterface
     public interface RenderTypeProvider {
         RenderType renderType(TrailRenderStyle style, ResourceLocation texture);
@@ -82,7 +99,7 @@ public class TrailRenderStyle {
 
     public static class Builder {
         private final ResourceLocation texture;
-        private final ColorProvider colorProvider;
+        private final ColorWriter colors;
         private ResourceLocation overlayTexture;
         private ResourceLocation coneTexture;
         private float width = 1.0F;
@@ -91,9 +108,9 @@ public class TrailRenderStyle {
         private boolean headless;
         private RenderTypeProvider renderTypeProvider;
 
-        private Builder(ResourceLocation texture, ColorProvider colorProvider) {
+        private Builder(ResourceLocation texture, ColorWriter colors) {
             this.texture = texture;
-            this.colorProvider = colorProvider;
+            this.colors = colors;
         }
 
         public Builder overlayTexture(ResourceLocation overlayTexture) {

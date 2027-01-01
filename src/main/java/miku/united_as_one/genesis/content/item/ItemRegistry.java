@@ -6,7 +6,6 @@ import io.redspace.ironsspellbooks.item.InkItem;
 import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
 import io.redspace.ironsspellbooks.item.armor.UpgradeOrbType;
 import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
-import miku.bai_ze_li.genesis.api.item.GenesisGoldTooltipParticleItem;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
@@ -58,7 +57,7 @@ public final class ItemRegistry {
     public static final ItemEntry<Item> VIOLET_GALAXY_FRAGMENT = epic("violet_galaxy_fragment", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     // 破灭神格
     public static final ItemEntry<Item> DESTROY_GODHEAD = epic("destroy_godhead", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
-    public static final ItemEntry<GenesisGoldTooltipParticleItem> DIVINE_METAL_INGOT = item("divine_metal_ingot", GenesisGoldTooltipParticleItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
+    public static final ItemEntry<DivineMetalIngotItem> DIVINE_METAL_INGOT = item("divine_metal_ingot", DivineMetalIngotItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     // 神圣金属碎片
     public static final ItemEntry<Item> DIVINE_METAL_FRAGMENT = epic("divine_metal_fragment", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> TWISTED_CHAOS_INGOT = epic("twisted_chaos_ingot", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);

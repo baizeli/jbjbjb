@@ -62,14 +62,11 @@ public class ThrownIronRenderer extends EntityRenderer<ThrownIron> {
                 entity.tickCount + partialTicks, entity.getId());
     }
 
-    private static float[] trailColor(float progress, float time, int entityId) {
+    private static void trailColor(float progress, float time, int entityId, float[] rgb) {
         float pulse = 0.92F + 0.08F * Mth.sin(time * 0.24F + progress * Mth.TWO_PI + entityId);
         float shade = Mth.lerp(progress, 0.62F, 1.0F) * pulse;
-        return new float[]{
-                Mth.clamp(shade, 0.0F, 1.0F),
-                Mth.clamp(shade, 0.0F, 1.0F),
-                Mth.clamp(shade * 0.96F, 0.0F, 1.0F)
-        };
+        rgb[0] = rgb[1] = Mth.clamp(shade, 0.0F, 1.0F);
+        rgb[2] = Mth.clamp(shade * 0.96F, 0.0F, 1.0F);
     }
 
     @Override

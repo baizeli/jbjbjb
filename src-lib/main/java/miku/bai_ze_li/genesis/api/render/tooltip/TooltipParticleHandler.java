@@ -4,6 +4,7 @@ import miku.bai_ze_li.genesis.GenesisLib;
 import miku.bai_ze_li.genesis.api.annotation.GenesisTooltipParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiOverlayEvent;
 import net.minecraftforge.client.event.RenderTooltipEvent;
@@ -28,6 +29,7 @@ public final class TooltipParticleHandler {
     };
 
     private static int ticks;
+    private static Item lastSpawned;
     private static long lastFrame = System.nanoTime();
 
     private TooltipParticleHandler() {
@@ -35,7 +37,10 @@ public final class TooltipParticleHandler {
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase == TickEvent.Phase.END) ticks++;
+        if (event.phase == TickEvent.Phase.END) {
+            ticks++;
+            lastSpawned = null;
+        }
     }
 
     // Listen only to Pre. The base event also receives Color for this same tooltip.
@@ -56,7 +61,9 @@ public final class TooltipParticleHandler {
         } else {
             return;
         }
-        if (spawn) {
+        // A tooltip can render many times before the next client tick.
+        if (spawn && item != lastSpawned) {
+            lastSpawned = item;
             TooltipParticleSystem.getInstance().spawnParticlesInTooltip(0, 0, event.getScreenWidth(), event.getScreenHeight(), config);
         }
         draw(event.getGraphics());
@@ -84,6 +91,7 @@ public final class TooltipParticleHandler {
         if (event.getLevel().isClientSide()) {
             TooltipParticleSystem.getInstance().clear();
             ticks = 0;
+            lastSpawned = null;
             lastFrame = System.nanoTime();
         }
     }

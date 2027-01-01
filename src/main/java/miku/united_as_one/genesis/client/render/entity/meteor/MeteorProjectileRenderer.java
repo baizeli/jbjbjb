@@ -3,12 +3,10 @@ package miku.united_as_one.genesis.client.render.entity.meteor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import miku.bai_ze_li.genesis.api.render.TrailHelp;
 import miku.bai_ze_li.genesis.api.render.TrailRenderApi;
 import miku.bai_ze_li.genesis.api.render.TrailRenderStyle;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaders;
-import miku.bai_ze_li.genesis.api.text.GenesisColor;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.client.TrailRender;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
@@ -92,28 +90,15 @@ public class MeteorProjectileRenderer extends EntityRenderer<MeteorProjectileEnt
         return TEXTURE;
     }
 
-    private static float[] trailColor(float progress, float time, int entityId) {
-        float gradient = wrap01(progress * 0.82F - time * 0.02F + entityId * 0.137F);
+    private static void trailColor(float progress, float time, int entityId, float[] rgb) {
+        float gradient = MeteorColors.wrap(progress * 0.82F - time * 0.02F + entityId * 0.137F);
         float pulse = 0.9F + 0.1F * Mth.sin(time * 0.24F + progress * Mth.TWO_PI + entityId);
-        float[] color = TrailHelp.interpolateGradientColor(gradient, GenesisColor.RAINBOW);
-        return new float[]{
-                Mth.clamp(color[0] * pulse, 0.0F, 1.0F),
-                Mth.clamp(color[1] * pulse, 0.0F, 1.0F),
-                Mth.clamp(color[2] * pulse, 0.0F, 1.0F)
-        };
-    }
-
-    private static float wrap01(float value) {
-        return value - Mth.floor(value);
+        MeteorColors.sample(gradient, pulse, rgb);
     }
 
     public static float[] randomEntityColor(int entityId, float pulse) {
-        float gradient = wrap01(entityId * 0.381966F + 0.17F);
-        float[] color = TrailHelp.interpolateGradientColor(gradient, GenesisColor.RAINBOW);
-        return new float[]{
-                Mth.clamp(color[0] * pulse, 0.0F, 1.0F),
-                Mth.clamp(color[1] * pulse, 0.0F, 1.0F),
-                Mth.clamp(color[2] * pulse, 0.0F, 1.0F)
-        };
+        float[] rgb = new float[3];
+        MeteorColors.sample(MeteorColors.wrap(entityId * 0.381966F + 0.17F), pulse, rgb);
+        return rgb;
     }
 }

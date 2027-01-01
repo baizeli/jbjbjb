@@ -5,16 +5,16 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
-import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
-import miku.bai_ze_li.genesis.api.math.GenesisFastMath;
 import miku.bai_ze_li.genesis.api.render.cosmic.AvaritiaShaders;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import org.joml.Matrix4f;
 
@@ -49,7 +49,7 @@ public final class CosmicBackground {
 
         RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
         float time = (AvaritiaShaders.renderTime + AvaritiaShaders.renderFrame) / 20.0F;
-        float opacity = (float) (0.7F + 0.3F * GenesisFastMath.sin(time * 2.5F));
+        float opacity = 0.7F + 0.3F * Mth.sin(time * 2.5F);
 
         AvaritiaShaders.useType.set(useType);
         AvaritiaShaders.cosmicTime.set(time);
