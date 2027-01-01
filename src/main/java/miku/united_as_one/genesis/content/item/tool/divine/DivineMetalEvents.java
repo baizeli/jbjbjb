@@ -1,14 +1,12 @@
-package miku.united_as_one.genesis.events.item;
+package miku.united_as_one.genesis.content.item.tool.divine;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.item.tool.DivineMetalAxe;
-import net.minecraft.world.entity.EquipmentSlot;
+import miku.united_as_one.genesis.registries.ItemRegistry;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.WitherSkeleton;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.SwordItem;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -27,24 +25,19 @@ public final class DivineMetalEvents {
             return;
         }
 
-        ItemStack weapon = player.getItemBySlot(EquipmentSlot.MAINHAND);
-        if (weapon.isEmpty()) {
-            weapon = player.getItemBySlot(EquipmentSlot.OFFHAND);
+        ItemStack weapon = player.getMainHandItem();
+        if (weapon.isEmpty()) weapon = player.getOffhandItem();
+        if (!(weapon.getItem() instanceof DivineMetalAxe) && !weapon.is(ItemRegistry.DIVINE_METAL_SWORD.get())) return;
+        boolean found = false;
+        var iterator = event.getDrops().iterator();
+        while (iterator.hasNext()) {
+            ItemStack drop = iterator.next().getItem();
+            if (!drop.is(Items.WITHER_SKELETON_SKULL)) continue;
+            if (found) iterator.remove();
+            else drop.setCount(1);
+            found = true;
         }
-        if (weapon.isEmpty() || !(weapon.getItem() instanceof SwordItem || weapon.getItem() instanceof DivineMetalAxe)) {
-            return;
-        }
-        if (!weapon.is(Items.AIR) && !(weapon.getItem() instanceof DivineMetalAxe) && !weapon.is(miku.united_as_one.genesis.registries.ItemRegistry.DIVINE_METAL_SWORD.get())) {
-            return;
-        }
-
-        for (ItemEntity drop : event.getDrops()) {
-            if (drop.getItem().is(Items.WITHER_SKELETON_SKULL)) {
-                drop.getItem().setCount(1);
-                return;
-            }
-        }
-
+        if (found) return;
         event.getDrops().add(new ItemEntity(
                 witherSkeleton.level(),
                 witherSkeleton.getX(),

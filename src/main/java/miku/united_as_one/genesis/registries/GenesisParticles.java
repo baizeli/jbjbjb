@@ -17,6 +17,9 @@ public final class GenesisParticles {
     public static final RegistryObject<SimpleParticleType> OVERLORD_PARTICLE =
             PARTICLE_TYPES.register("overlord_particle", () -> new SimpleParticleType(false));
 
+    public static final RegistryObject<SimpleParticleType> FLYING_SWALLOW_TRAIL =
+            PARTICLE_TYPES.register("flying_swallow_trail", () -> new SimpleParticleType(true));
+
     private GenesisParticles() {
     }
 

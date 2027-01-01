@@ -2,30 +2,31 @@ package miku.united_as_one.genesis.client;
 
 import com.tterrag.registrate.util.entry.FluidEntry;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
-import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
+import miku.united_as_one.genesis.client.particle.FlyingSwallowTrail;
+import miku.united_as_one.genesis.client.particle.OverlordParticle;
+import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
-import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
-import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
-import miku.united_as_one.genesis.client.particle.OverlordParticle;
+import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
+import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.registries.ItemRegistry;
+import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
 import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraft.world.item.Item;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -108,6 +109,7 @@ public final class ClientSetup {
     }
 
     private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
+        event.registerSpecial(GenesisParticles.FLYING_SWALLOW_TRAIL.get(), new FlyingSwallowTrail());
         Minecraft.getInstance().particleEngine.register(GenesisParticles.GLOW_CUBE.get(), GlowCubeParticle.Provider::new);
         Minecraft.getInstance().particleEngine.register(GenesisParticles.OVERLORD_PARTICLE.get(), OverlordParticle.Provider::new);
     }

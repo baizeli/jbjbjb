@@ -31,6 +31,7 @@
     "ironsspellbooks.rune.nature.PoisonSplashMixin",
     "minecraft.ChatFormattingMixin",
     "minecraft.world.entity.LivingEntityMixin",
+    "minecraft.world.level.block.BlockDropsMixin",
     "minecraft.world.item.ItemStackMixin"
   ],
   "client": [

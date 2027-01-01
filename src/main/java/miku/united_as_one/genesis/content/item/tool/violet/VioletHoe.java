@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.item.tool;
+package miku.united_as_one.genesis.content.item.tool.violet;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.HoeItem;

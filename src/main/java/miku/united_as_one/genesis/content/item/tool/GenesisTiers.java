@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.item;
+package miku.united_as_one.genesis.content.item.tool;
 
 import java.util.function.Supplier;
 import net.minecraft.world.item.Tier;
