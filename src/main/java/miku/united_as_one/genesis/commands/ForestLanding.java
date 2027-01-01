@@ -10,7 +10,6 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -59,7 +58,7 @@ final class ForestLanding {
                 var delta = cells.next();
                 cursor.set(center.getX() + delta.getX() * STEP, level.getSeaLevel(), center.getZ() + delta.getZ() * STEP);
                 if (Math.abs(cursor.getX() - origin.getX()) > range || Math.abs(cursor.getZ() - origin.getZ()) > range
-                        || !Level.isInWorldBoundsHorizontal(cursor) || !level.getWorldBorder().isWithinBounds(cursor)) continue;
+                        || !level.isInWorldBounds(cursor) || !level.getWorldBorder().isWithinBounds(cursor)) continue;
                 if (!level.getUncachedNoiseBiome(QuartPos.fromBlock(cursor.getX()), QuartPos.fromBlock(cursor.getY()),
                         QuartPos.fromBlock(cursor.getZ())).is(BiomeKeys.SOURCE_FOREST)) continue;
             }
