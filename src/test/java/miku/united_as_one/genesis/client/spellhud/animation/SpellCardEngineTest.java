@@ -44,8 +44,13 @@ class SpellCardEngineTest implements SpellCardDraw {
     void ghostLimitAppliesToSlotsAndExpiresOnTheBoundary() {
         for (int slot = 0; slot < 5; slot++) step(10L * slot, slot, true);
         assertEquals(List.of(1, 2, 3), ghosts);
-        step(200, 4, true);
+        step(190, 4, true);
         assertEquals(List.of(2, 3), ghosts);
+        // At age 170 ms the smoothed alpha has already crossed the .001 draw cutoff.
+        step(200, 4, true);
+        assertEquals(List.of(3), ghosts);
+        step(210, 4, true);
+        assertTrue(ghosts.isEmpty());
         step(220, 4, true);
         assertTrue(ghosts.isEmpty());
         step(221, 5, true);

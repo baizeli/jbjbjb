@@ -55,9 +55,13 @@ public final class WingLayer extends RenderLayer<Player, PlayerModel<Player>> {
                        Player player, float limbSwing, float limbSwingAmount, float partialTicks,
                        float ageInTicks, float netHeadYaw, float headPitch) {
         if (!player.hasEffect(EffectRegistry.I_FLY.get())) {
+            if (!animations.isEmpty()) animations.remove(player);
             return;
         }
-
+        WingAnimation motion = animations.computeIfAbsent(player, ignored -> new WingAnimation());
+        WingAnimation.Mode mode = player.getAbilities().flying ? WingAnimation.Mode.FLY
+                : player.isSprinting() ? WingAnimation.Mode.RUN : WingAnimation.Mode.IDLE;
+        motion.update(mode, ageInTicks);
         poseStack.pushPose();
         try {
             if (player.isCrouching()) poseStack.translate(0, 0.25, 0);

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(targets = "net.minecraft.client.gui.Font$StringRenderOutput")
+@Mixin(Font.StringRenderOutput.class)
 public abstract class WaveGlyphMixin {
     @Shadow @Final public float dimFactor;
     @Unique private long genesis$waveTime;
