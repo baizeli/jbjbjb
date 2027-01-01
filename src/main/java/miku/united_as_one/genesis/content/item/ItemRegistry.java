@@ -5,7 +5,6 @@ import com.tterrag.registrate.util.entry.ItemEntry;
 import io.redspace.ironsspellbooks.item.InkItem;
 import io.redspace.ironsspellbooks.item.UpgradeOrbItem;
 import io.redspace.ironsspellbooks.item.armor.UpgradeOrbType;
-import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
@@ -20,6 +19,7 @@ import miku.united_as_one.genesis.content.item.spell.CelestialSourceStaff;
 import miku.united_as_one.genesis.content.item.spell.ChaosSpellBook;
 import miku.united_as_one.genesis.content.item.spell.ChaosStaff;
 import miku.united_as_one.genesis.content.item.spell.DiskSpellBook;
+import miku.united_as_one.genesis.content.item.spell.GenesisSpellBook;
 import miku.united_as_one.genesis.content.item.spell.LightningSpellBook;
 import miku.united_as_one.genesis.content.item.spell.ManuscriptItem;
 import miku.united_as_one.genesis.content.item.tool.GenesisTiers;
@@ -177,10 +177,14 @@ public final class ItemRegistry {
     public static final ItemEntry<RunePlusItem> ELDRITCH_RUNE_PLUS = runePlus("eldritch_rune_plus", RuneType.ELDRITCH);
 
     // 法术书与法杖
-    public static final ItemEntry<ChaosSpellBook> CHAOS_SPELL_BOOK = customModel("chaos_spell_book", properties -> new ChaosSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<CelestialSourceSpellBook> CELESTIAL_SOURCE_SPELL_BOOK = customModel("celestial_source_spell_book", properties -> new CelestialSourceSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<LightningSpellBook> LIGHTNING_SPELL_BOOK = customModel("lightning_spell_book", properties -> new LightningSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
-    public static final ItemEntry<DiskSpellBook> DISK_SPELL_BOOK = item("disk_spell_book", properties -> new DiskSpellBook(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<ChaosSpellBook> CHAOS_SPELL_BOOK = customModel("chaos_spell_book",
+            ChaosSpellBook::new, GenesisSpellBook.bookProperties(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<CelestialSourceSpellBook> CELESTIAL_SOURCE_SPELL_BOOK = customModel("celestial_source_spell_book",
+            CelestialSourceSpellBook::new, GenesisSpellBook.bookProperties(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<LightningSpellBook> LIGHTNING_SPELL_BOOK = customModel("lightning_spell_book",
+            LightningSpellBook::new, GenesisSpellBook.bookProperties(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<DiskSpellBook> DISK_SPELL_BOOK = item("disk_spell_book",
+            DiskSpellBook::new, GenesisSpellBook.bookProperties(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<ChaosStaff> CHAOS_STAFF = customModel("chaos_staff", properties -> new ChaosStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<CelestialSourceStaff> CELESTIAL_SOURCE_STAFF = customModel("celestial_source_staff", properties -> new CelestialSourceStaff(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
 
@@ -262,7 +266,7 @@ public final class ItemRegistry {
 
     private static ItemEntry<UpgradeOrbItem> upgradeOrb(String id, ResourceKey<UpgradeOrbType> type) {
         return Genesis.L2_REGISTRATE
-                .item(id, properties -> new UpgradeOrbItem(ItemPropertiesHelper.material().rarity(Rarity.UNCOMMON), type))
+                .item(id, properties -> new UpgradeOrbItem(properties.rarity(Rarity.UNCOMMON), type))
                 .tab(CreativeTabRegistry.GENIUS_GENESIS_MATERIAL)
                 .register();
     }

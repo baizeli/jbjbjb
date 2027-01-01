@@ -1,6 +1,7 @@
 package miku.united_as_one.genesis.gametest.item;
 
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;
+import io.redspace.ironsspellbooks.item.SpellBook;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
@@ -10,6 +11,8 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
@@ -50,6 +53,21 @@ public final class ItemRegistrationGameTests {
         }
         helper.assertTrue(levels.isEmpty(), "unexpected spells or levels");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty", batch = Genesis.MOD_ID)
+    public static void spellBookProperties(GameTestHelper helper) {
+        book(helper, ItemRegistry.CHAOS_SPELL_BOOK.get(), 14);
+        book(helper, ItemRegistry.CELESTIAL_SOURCE_SPELL_BOOK.get(), 15);
+        book(helper, ItemRegistry.LIGHTNING_SPELL_BOOK.get(), 10);
+        book(helper, ItemRegistry.DISK_SPELL_BOOK.get(), 13);
+        helper.succeed();
+    }
+
+    private static void book(GameTestHelper helper, SpellBook book, int slots) {
+        ItemStack stack = new ItemStack(book);
+        helper.assertTrue(book.getMaxSpellSlots() == slots && stack.getMaxStackSize() == 1
+                && stack.getRarity() == Rarity.UNCOMMON && !book.isFireResistant(), stack.getDescriptionId());
     }
 
     private static CreativeModeTab tab(ResourceKey<CreativeModeTab> key) {
