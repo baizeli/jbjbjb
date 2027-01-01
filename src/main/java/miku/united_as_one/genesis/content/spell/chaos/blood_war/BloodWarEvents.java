@@ -7,7 +7,6 @@ import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.network.packet.SpawnSlashPacket;
-import miku.united_as_one.genesis.utils.powerfull.EntityUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.IntTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -53,15 +52,19 @@ public final class BloodWarEvents {
                 sustain(living);
             } else {
                 data.remove(LIFE);
-                if (!(living instanceof ServerPlayer player)) {
-                    EntityUtil.killEntity(living);
+                if (living instanceof FireBossEntity boss) {
+                    // Expiry grants no loot. Let the level callback untrack and detach this boss.
+                    boss.discard();
+                    event.setCanceled(true);
                     return;
                 }
-                if (player.level().getLevelData().isHardcore()) {
-                    data.putInt(WEAKNESS, WEAKNESS_TICKS);
-                    BloodWarRecovery.recover(player);
-                } else {
-                    player.kill();
+                if (living instanceof ServerPlayer player) {
+                    if (player.level().getLevelData().isHardcore()) {
+                        data.putInt(WEAKNESS, WEAKNESS_TICKS);
+                        BloodWarRecovery.recover(player);
+                    } else {
+                        player.kill();
+                    }
                 }
             }
         }
@@ -79,15 +82,13 @@ public final class BloodWarEvents {
     }
 
     private static void sustain(LivingEntity living) {
-        living.invulnerable = true;
-        living.canUpdate = true;
-        living.isAddedToWorld = true;
+        living.setInvulnerable(true);
         living.hurtTime = 0;
         living.deathTime = 0;
         living.dead = false;
         float maxHealth = living.getMaxHealth();
-        if (living.entityData.get(LivingEntity.DATA_HEALTH_ID) != maxHealth) {
-            living.entityData.set(LivingEntity.DATA_HEALTH_ID, maxHealth);
+        if (living.getEntityData().get(LivingEntity.DATA_HEALTH_ID) != maxHealth) {
+            living.getEntityData().set(LivingEntity.DATA_HEALTH_ID, maxHealth);
         }
     }
 
@@ -111,7 +112,7 @@ public final class BloodWarEvents {
 
     @SubscribeEvent
     public static void applyHitEffect(LivingHurtEvent event) {
-        Entity entity = event.getSource().causingEntity;
+        Entity entity = event.getSource().getEntity();
         if (isInvulnerable(entity)) {
             Entity target = event.getEntity();
             GenesisNetwork.sendToTrackingAndSelf(entity,

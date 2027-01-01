@@ -12,13 +12,11 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
-import java.util.Objects;
 
 @AutoSpellConfig
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
@@ -50,9 +48,10 @@ public class ReversePlagueSpell extends ChaosBaseSpell {
     }
 
     @Override
-    public void onServerCastComplete(Level serverLevel, int spellLevel, LivingEntity livingEntity, MagicData playerMagicData, boolean cancelled) {
-        Entity entity = serverLevel.getEntities().get(((TargetEntityCastData) Objects.requireNonNull(playerMagicData.getAdditionalCastData())).getTargetUUID());
-        if (entity instanceof LivingEntity living) {
+    public void onServerCastComplete(Level level, int spellLevel, LivingEntity livingEntity, MagicData playerMagicData, boolean cancelled) {
+        if (!cancelled && level instanceof ServerLevel serverLevel
+                && playerMagicData.getAdditionalCastData() instanceof TargetEntityCastData target
+                && serverLevel.getEntity(target.getTargetUUID()) instanceof LivingEntity living && living.isAlive()) {
             for (MobEffectInstance effectInstance : living.getActiveEffects().stream().toList()) { // 将目标增益效果转移到施法者
                 if (effectInstance.getEffect().getCategory() != MobEffectCategory.BENEFICIAL)
                     continue;
@@ -70,8 +69,8 @@ public class ReversePlagueSpell extends ChaosBaseSpell {
 
             // 通过nbt持久化保存持续时间
             living.getPersistentData().putLong(Genesis.KEY_REMAINING_TIME, serverLevel.getGameTime() + 600);
-            ReversePlagueBindings.get((ServerLevel) serverLevel).bind(livingEntity.getUUID(), living.getUUID()); // 建立施法者->目标的映射关系
+            ReversePlagueBindings.get(serverLevel).bind(livingEntity.getUUID(), living.getUUID()); // 建立施法者->目标的映射关系
         }
-        super.onServerCastComplete(serverLevel, spellLevel, livingEntity, playerMagicData, cancelled);
+        super.onServerCastComplete(level, spellLevel, livingEntity, playerMagicData, cancelled);
     }
 }
