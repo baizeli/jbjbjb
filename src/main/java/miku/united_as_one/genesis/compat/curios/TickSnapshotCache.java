@@ -17,14 +17,17 @@ final class TickSnapshotCache<K, V> {
     }
 
     V get(K key, long tick) {
+        if (tick == currentTick && key == firstKey) return firstValue;
+        return lookup(key, tick);
+    }
+
+    private V lookup(K key, long tick) {
         if (tick != currentTick) {
             currentTick = tick;
             firstKey = null;
             firstValue = null;
             if (others != null && !others.isEmpty()) others.clear();
         }
-        // Client HUD and single player servers usually ask only about one player.
-        if (key == firstKey) return firstValue;
         if (others != null) {
             V value = others.get(key);
             if (value != null) return value;
