@@ -420,6 +420,7 @@
   "container.genius_genesis.arcane_workbench": "Arcane Crafting",
   "container.genius_genesis.vanilla_workbench": "Ordered Ultimate Crafting",
 
+  "jei.genius_genesis.arcane_workbench.essence": "Consumes %d Arcane Essence",
   "jei.genius_genesis.arcane_cauldron.essence": "Consumes %d Arcane Essence",
   "jei.genius_genesis.arcane_cauldron.fluid": "%d mB required",
 

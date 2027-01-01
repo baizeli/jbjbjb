@@ -10,7 +10,6 @@
     "ironsspellbooks.gui.scroll_forge.ScrollForgeMenuInnateMixin",
     "ironsspellbooks.api.spells.SpellRarityMixin",
     "ironsspellbooks.item.InkItemMixin",
-    "ironsspellbooks.jei.ScrollForgeRecipeMakerMixin",
     "ironsspellbooks.rune.ender.CometMixin",
     "ironsspellbooks.rune.ender.StarfallSpellMixin",
     "ironsspellbooks.rune.fire.FireBombMixin",
@@ -35,6 +34,7 @@
     "minecraft.world.item.ItemStackMixin"
   ],
   "client": [
+    "ironsspellbooks.jei.ScrollForgeRecipeMakerMixin",
     "ironsspellbooks.dagger.FieryDaggerParticlesMixin",
     "minecraft.client.renderer.GameRendererMixin",
     "minecraft.client.renderer.entity.ItemRendererMixin",

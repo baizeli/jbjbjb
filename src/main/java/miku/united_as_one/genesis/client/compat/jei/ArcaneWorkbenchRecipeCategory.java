@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.workbench.arcane;
+package miku.united_as_one.genesis.client.compat.jei;
 
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import mezz.jei.api.constants.VanillaTypes;
@@ -6,14 +6,12 @@ import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
 import mezz.jei.api.gui.drawable.IDrawable;
 import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
-import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlockEntity;
 import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchRecipe;
 import miku.united_as_one.genesis.registries.BlockRegistry;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -57,37 +55,27 @@ public class ArcaneWorkbenchRecipeCategory implements IRecipeCategory<ArcaneWork
 
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ArcaneWorkbenchRecipe recipe, IFocusGroup focuses) {
-        NonNullList<Ingredient> ingredients = recipe.getIngredients();
-        int offsetX = (ArcaneWorkbenchBlockEntity.GRID_WIDTH - recipe.getWidth()) / 2;
-        int offsetY = (ArcaneWorkbenchBlockEntity.GRID_HEIGHT - recipe.getHeight()) / 2;
-        int xShift = 3;
-        int yShift = -4;
-
-        for (int recipeY = 0; recipeY < recipe.getHeight(); recipeY++) {
-            for (int recipeX = 0; recipeX < recipe.getWidth(); recipeX++) {
-                int ingredientIndex = recipeY * recipe.getWidth() + recipeX;
-                Ingredient ingredient = ingredients.get(ingredientIndex);
-                if (!ingredient.isEmpty()) {
-                    builder.addSlot(RecipeIngredientRole.INPUT, 8 + (offsetX + recipeX) * 18 + xShift, 18 + (offsetY + recipeY) * 18 + yShift)
-                            .addIngredients(ingredient);
-                }
-            }
+        var ingredients = recipe.getIngredients();
+        for (int i = 0; i < ingredients.size(); i++) {
+            Ingredient ingredient = ingredients.get(i);
+            if (ingredient.isEmpty()) continue;
+            int cell = gridIndex(recipe, i);
+            int col = cell % ArcaneWorkbenchBlockEntity.GRID_WIDTH;
+            int row = cell / ArcaneWorkbenchBlockEntity.GRID_WIDTH;
+            builder.addInputSlot(11 + col * 18, 14 + row * 18).addIngredients(ingredient);
         }
+        int cost = recipe.requiredEssence();
+        builder.addInputSlot(142, 77).setStandardSlotBackground()
+                .addItemStack(new ItemStack(ItemRegistry.ARCANE_ESSENCE.get(), cost))
+                .addRichTooltipCallback((slot, tooltip) -> tooltip.add(Component.translatable(
+                        "jei.genius_genesis.arcane_workbench.essence", cost)));
+        builder.addOutputSlot(142, 50).addItemStack(recipe.getResultItem(null));
+    }
 
-        int essenceCost = recipe.getIngredients().stream()
-                .mapToInt(ingredient -> ingredient.isEmpty() ? 0 : ArcaneWorkbenchBlockEntity.ESSENCE_PER_INGREDIENT)
-                .sum();
-        int outputX = 139 + xShift;
-        int outputY = 54 + yShift;
-
-        builder.addSlot(RecipeIngredientRole.OUTPUT, outputX, outputY)
-                .addItemStack(recipe.getResultItem(null))
-                .addTooltipCallback((recipeSlotView, tooltip) ->
-                        tooltip.add(Component.translatable("jei.tooltip.recipe.arcane_workbench")));
-
-        builder.addSlot(RecipeIngredientRole.INPUT, outputX, outputY + 24)
-                .addItemStack(new ItemStack(ItemRegistry.ARCANE_ESSENCE.get(), Math.min(essenceCost, 64)))
-                .addTooltipCallback((recipeSlotView, tooltip) ->
-                        tooltip.add(Component.translatable("jei.tooltip.arcane_essence_consumption", essenceCost)));
+    static int gridIndex(ArcaneWorkbenchRecipe recipe, int ingredient) {
+        int width = recipe.getWidth();
+        int x = (ArcaneWorkbenchBlockEntity.GRID_WIDTH - width) / 2 + ingredient % width;
+        int y = (ArcaneWorkbenchBlockEntity.GRID_HEIGHT - recipe.getHeight()) / 2 + ingredient / width;
+        return y * ArcaneWorkbenchBlockEntity.GRID_WIDTH + x;
     }
 }

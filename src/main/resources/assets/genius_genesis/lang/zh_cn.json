@@ -424,6 +424,7 @@
   "container.genius_genesis.arcane_workbench": "奥术合成",
   "container.genius_genesis.vanilla_workbench": "有序终极合成",
 
+  "jei.genius_genesis.arcane_workbench.essence": "消耗 %d 个奥术源质",
   "jei.genius_genesis.arcane_cauldron.essence": "消耗 %d 个奥术源质",
   "jei.genius_genesis.arcane_cauldron.fluid": "需要 %d mB",
 

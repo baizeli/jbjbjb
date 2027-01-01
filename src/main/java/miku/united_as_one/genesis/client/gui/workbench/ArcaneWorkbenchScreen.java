@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.workbench.arcane;
+package miku.united_as_one.genesis.client.gui.workbench;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchMenu;
@@ -20,10 +20,12 @@ public class ArcaneWorkbenchScreen extends AbstractContainerScreen<ArcaneWorkben
     @Override
     protected void init() {
         super.init();
-        leftPos = (width - imageWidth) / 2;
         topPos = (int) ((height - imageHeight) / 2.5F);
-        titleLabelX = 99999999;
-        inventoryLabelY = 99999999;
+    }
+
+    @Override
+    protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
+        // The full-size artwork has no label area.
     }
 
     @Override

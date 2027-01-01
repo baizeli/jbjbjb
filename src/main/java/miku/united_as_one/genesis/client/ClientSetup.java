@@ -2,6 +2,7 @@ package miku.united_as_one.genesis.client;
 
 import com.tterrag.registrate.util.entry.FluidEntry;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
+import miku.united_as_one.genesis.client.gui.workbench.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.client.particle.FlyingSwallowTrail;
 import miku.united_as_one.genesis.client.particle.OverlordParticle;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
@@ -10,13 +11,14 @@ import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
-import miku.united_as_one.genesis.content.fluid.FluidRegistry;
-import miku.united_as_one.genesis.content.item.ItemRegistry;
-import miku.united_as_one.genesis.registries.GenesisParticles;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
+import miku.united_as_one.genesis.content.fluid.FluidRegistry;
+import miku.united_as_one.genesis.content.item.ItemRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
+import miku.united_as_one.genesis.registries.GenesisParticles;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
@@ -40,6 +43,7 @@ public final class ClientSetup {
 
     public static void register(IEventBus modBus) {
         modBus.addListener(ClientSetup::clientSetup);
+        modBus.addListener(ClientSetup::registerRecipeCategories);
         modBus.addListener(ClientSetup::registerGeometryLoaders);
         modBus.addListener(CosmicAtlas::onStitched);
         modBus.addListener(ClientSetup::registerBlockEntityRenderers);
@@ -62,6 +66,12 @@ public final class ClientSetup {
         MinecraftForge.EVENT_BUS.addListener(PlayerShadowRenderer::onLevelUnload);
         MinecraftForge.EVENT_BUS.addListener(PlayerShadowRenderer::onClientTick);
         MinecraftForge.EVENT_BUS.addListener(PlayerShadowRenderer::onPlayerRenderPost);
+    }
+
+    private static void registerRecipeCategories(RegisterRecipeBookCategoriesEvent event) {
+        // Custom workstations have their own recipe displays and no vanilla crafting-book page.
+        event.registerRecipeCategoryFinder(RecipeTypeRegistry.ARCANE_WORKBENCH.get(), recipe -> RecipeBookCategories.UNKNOWN);
+        event.registerRecipeCategoryFinder(RecipeTypeRegistry.ARCANE_CAULDRON.get(), recipe -> RecipeBookCategories.UNKNOWN);
     }
 
     private static void clientSetup(FMLClientSetupEvent event) {

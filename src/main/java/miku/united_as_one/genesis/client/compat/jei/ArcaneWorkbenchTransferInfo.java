@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.workbench.arcane;
+package miku.united_as_one.genesis.client.compat.jei;
 
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
@@ -8,7 +8,6 @@ import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchRecipe;
 import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.crafting.Ingredient;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,31 +37,26 @@ public class ArcaneWorkbenchTransferInfo implements IRecipeTransferInfo<ArcaneWo
 
     @Override
     public List<Slot> getRecipeSlots(ArcaneWorkbenchMenu container, ArcaneWorkbenchRecipe recipe) {
-        List<Slot> slots = new ArrayList<>();
-        int offsetX = (ArcaneWorkbenchBlockEntity.GRID_WIDTH - recipe.getWidth()) / 2;
-        int offsetY = (ArcaneWorkbenchBlockEntity.GRID_HEIGHT - recipe.getHeight()) / 2;
-
-        for (int recipeY = 0; recipeY < recipe.getHeight(); recipeY++) {
-            for (int recipeX = 0; recipeX < recipe.getWidth(); recipeX++) {
-                Ingredient ingredient = recipe.getIngredients().get(recipeX + recipeY * recipe.getWidth());
-                if (!ingredient.isEmpty()) {
-                    int gridIndex = (offsetY + recipeY) * ArcaneWorkbenchBlockEntity.GRID_WIDTH + offsetX + recipeX;
-                    slots.add(container.getSlot(ArcaneWorkbenchMenu.GRID_START + gridIndex));
-                }
-            }
+        var ingredients = recipe.getIngredients();
+        List<Slot> slots = new ArrayList<>(ArcaneWorkbenchBlockEntity.TOTAL_SLOTS);
+        int used = 0;
+        for (int i = 0; i < ingredients.size(); i++) {
+            if (ingredients.get(i).isEmpty()) continue;
+            int cell = ArcaneWorkbenchRecipeCategory.gridIndex(recipe, i);
+            slots.add(container.getSlot(ArcaneWorkbenchMenu.GRID_START + cell));
+            used |= 1 << cell;
         }
-
         slots.add(container.getSlot(ArcaneWorkbenchMenu.ESSENCE_MENU_SLOT));
+        // JEI assigns each visible input in order, then clears unused cells back to the inventory.
+        for (int cell = 0; cell < ArcaneWorkbenchBlockEntity.GRID_SIZE; cell++) {
+            if ((used & (1 << cell)) == 0) slots.add(container.getSlot(ArcaneWorkbenchMenu.GRID_START + cell));
+        }
         return slots;
     }
 
     @Override
     public List<Slot> getInventorySlots(ArcaneWorkbenchMenu container, ArcaneWorkbenchRecipe recipe) {
-        List<Slot> slots = new ArrayList<>();
-        for (int i = ArcaneWorkbenchMenu.INVENTORY_START; i < ArcaneWorkbenchMenu.HOTBAR_END_EXCLUSIVE; i++) {
-            slots.add(container.getSlot(i));
-        }
-        return slots;
+        return List.copyOf(container.slots.subList(ArcaneWorkbenchMenu.INVENTORY_START, ArcaneWorkbenchMenu.HOTBAR_END_EXCLUSIVE));
     }
 
     @Override

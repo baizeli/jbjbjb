@@ -1,23 +1,22 @@
-package miku.united_as_one.genesis.compat.jei;
+package miku.united_as_one.genesis.client.compat.jei;
 
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.BlockRegistry;
+import miku.united_as_one.genesis.client.gui.workbench.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchRecipeCategory;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchTransferInfo;
-import miku.united_as_one.genesis.workbench.arcane_cauldron.ArcaneCauldronRecipeCategory;
+import miku.united_as_one.genesis.registries.BlockRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 @JeiPlugin
-public class GenesisJeiPlugin implements IModPlugin {
+public final class GenesisJeiPlugin implements IModPlugin {
     @Override
     public ResourceLocation getPluginUid() {
         return Genesis.id("jei_plugin");
@@ -29,6 +28,12 @@ public class GenesisJeiPlugin implements IModPlugin {
                 new ArcaneCauldronRecipeCategory(registration.getJeiHelpers().getGuiHelper()),
                 new ArcaneWorkbenchRecipeCategory(registration.getJeiHelpers().getGuiHelper())
         );
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addRecipeClickArea(ArcaneWorkbenchScreen.class, 128, 58, 22, 25,
+                ArcaneWorkbenchRecipeCategory.RECIPE_TYPE);
     }
 
     @Override
