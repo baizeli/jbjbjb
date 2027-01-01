@@ -10,10 +10,9 @@ import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.effect.EffectRegistry;
+import miku.united_as_one.genesis.content.effect.chaos.WarpedBarrierEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
@@ -50,11 +49,10 @@ public class WarpedBarrierSpell extends ChaosBaseSpell {
     }
 
     private long getEffectDuration(int spellLevel, LivingEntity caster) {
-        int[] durations = {30, 40, 45};
-        int baseDuration = durations[Math.min(spellLevel - 1, durations.length - 1)];
+        int baseDuration = spellLevel <= 1 ? 30 : spellLevel == 2 ? 40 : 45;
 
         double entitySpellPowerModifier = 1.0D;
-        double entitySchoolPowerModifier= 1.0D;
+        double entitySchoolPowerModifier = 1.0D;
         double configPowerModifier = 1.0D;
 
         if (caster != null) {
@@ -67,27 +65,10 @@ public class WarpedBarrierSpell extends ChaosBaseSpell {
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        float damage = entity.getHealth() * 0.9f;
-        entity.setHealth(entity.getHealth() - damage);
-
-        // 先移除之前的效果，防止nbt在entity.addEffect里被移除导致无法正常扣除伤害吸收血量
-        if (entity.getEffect(EffectRegistry.WARPED_BARRIER.get()) != null) {
-            entity.removeEffect(EffectRegistry.WARPED_BARRIER.get());
+        if (!level.isClientSide) {
+            WarpedBarrierEffect.convertHealth(entity, (int) getEffectDuration(spellLevel, entity),
+                    getConvertPercent(spellLevel, entity));
         }
-
-        float convertedShield = (float) (damage * getConvertPercent(spellLevel, entity));
-        entity.getPersistentData().putFloat(Genesis.MOD_ID + ":shield_amount", convertedShield);
-
-        entity.addEffect(new MobEffectInstance(
-                EffectRegistry.WARPED_BARRIER.get(),
-                (int)getEffectDuration(spellLevel, entity),
-                0,
-                false,
-                false,
-                false
-        ));
-        entity.setAbsorptionAmount(entity.getAbsorptionAmount() + convertedShield);
-
         super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 }

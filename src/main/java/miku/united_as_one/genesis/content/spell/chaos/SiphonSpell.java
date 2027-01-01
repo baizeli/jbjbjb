@@ -49,8 +49,7 @@ public class SiphonSpell extends ChaosBaseSpell {
     }
 
     private int getDuration(int spellLevel) {
-        int[] durations = {25, 30, 35, 40, 45};
-        return durations[Math.min(spellLevel - 1, durations.length - 1)] * 20;
+        return (20 + Math.max(1, Math.min(5, spellLevel)) * 5) * 20;
     }
 
     @Override

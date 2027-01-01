@@ -103,16 +103,12 @@ public class ConfusionSpell extends ChaosBaseSpell {
     }
 
     private void applyConfusionToNearby(Level level, int spellLevel, LivingEntity caster) {
-        for (LivingEntity target : level.getEntitiesOfClass(
-                LivingEntity.class, caster.getBoundingBox().inflate(RADIUS))) {
-            if (target instanceof Player || caster.distanceTo(target) > RADIUS)
-                continue;
-
-            target.addEffect(new MobEffectInstance(
-                    EffectRegistry.CONFUSION.get(),
-                    getDuration(spellLevel, caster),
-                    0, false, false, false
-            ));
+        int duration = getDuration(spellLevel, caster);
+        var effect = EffectRegistry.CONFUSION.get();
+        for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class,
+                caster.getBoundingBox().inflate(RADIUS),
+                entity -> !(entity instanceof Player) && caster.distanceToSqr(entity) <= RADIUS * RADIUS)) {
+            target.addEffect(new MobEffectInstance(effect, duration, 0, false, false, false));
         }
     }
 }
