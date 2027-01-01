@@ -67,8 +67,8 @@ public class SlashEffect {
         return age >= LIFETIME;
     }
 
-    boolean sharesUniforms(SlashEffect other) {
-        return age == other.age && color == other.color;
+    boolean sharesUniforms(SlashEffect other, boolean usesTime) {
+        return color == other.color && (!usesTime || age == other.age);
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, float partialTick) {

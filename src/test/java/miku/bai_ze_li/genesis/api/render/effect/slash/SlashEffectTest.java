@@ -54,8 +54,10 @@ class SlashEffectTest {
         var red = new SlashEffect(Vec3.ZERO, 0, 0, 0xFFBF0D0D);
         var secondRed = new SlashEffect(Vec3.ZERO, 45, 10, 0xFFBF0D0D);
         var blue = new SlashEffect(Vec3.ZERO, 0, 0, 0xFFAEEBFF);
-        assertTrue(red.sharesUniforms(secondRed));
-        assertFalse(red.sharesUniforms(blue));
+        assertTrue(red.sharesUniforms(secondRed, false));
+        assertTrue(red.sharesUniforms(secondRed, true));
+        assertFalse(red.sharesUniforms(blue, false));
+        assertFalse(red.sharesUniforms(blue, true));
         SlashEffectManager.clear();
         try {
             SlashEffectManager.add(red);
@@ -63,7 +65,8 @@ class SlashEffectTest {
                 assertFalse(red.isFinished());
                 assertFalse(SlashEffectManager.isEmpty());
                 SlashEffectManager.tick();
-                assertFalse(red.sharesUniforms(secondRed));
+                assertTrue(red.sharesUniforms(secondRed, false));
+                assertFalse(red.sharesUniforms(secondRed, true));
             }
             assertTrue(red.isFinished());
             assertTrue(SlashEffectManager.isEmpty());
