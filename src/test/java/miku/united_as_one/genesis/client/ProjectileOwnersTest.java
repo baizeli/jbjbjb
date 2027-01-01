@@ -14,6 +14,7 @@ class ProjectileOwnersTest {
         var second = new UUID(3, 4);
         owners.include(null, 5, true);
         owners.include(first, 17, false);
+        owners.include(first, 18, false);
         assertFalse(owners.hasOwned(null));
         assertTrue(owners.hasOwned(first));
         assertNull(owners.newestHeld(first));
@@ -25,6 +26,9 @@ class ProjectileOwnersTest {
         assertEquals(42, owners.newestHeld(second));
         owners.clear();
         assertFalse(owners.hasOwned(first));
+        assertNull(owners.newestHeld(second));
+        owners.include(second, 3, false);
+        assertTrue(owners.hasOwned(second));
         assertNull(owners.newestHeld(second));
     }
 
