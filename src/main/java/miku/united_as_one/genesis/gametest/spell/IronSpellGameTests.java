@@ -26,6 +26,8 @@ public final class IronSpellGameTests {
         var level = helper.getLevel();
         var caster = helper.spawn(EntityType.COW, 0, 96, 0);
         var victim = helper.spawn(EntityType.COW, 0, 96, 2);
+        caster.setPos(caster.getX(), level.getMaxBuildHeight() - 30, caster.getZ());
+        victim.setPos(caster.position().add(0, 0, 3));
         var iron = new ThrownIron(level, caster);
         iron.setDamage(8.5F);
         iron.setLifeTime(200);
@@ -63,7 +65,8 @@ public final class IronSpellGameTests {
         iron.setDeltaMovement(0, 0, 1.5);
         iron.tick();
         var slow = victim.getEffect(MobEffects.MOVEMENT_SLOWDOWN);
-        helper.assertTrue(iron.isRemoved() && victim.getHealth() == 4 && victim.invulnerableTime == 0, "iron hit");
+        helper.assertTrue(iron.isRemoved() && victim.getHealth() == 4 && victim.invulnerableTime == 0, "iron hit removed "
+                + iron.isRemoved() + " health " + victim.getHealth() + " iFrames " + victim.invulnerableTime);
         helper.assertTrue(slow != null && slow.getDuration() == 20 && slow.getAmplifier() == 2, "slow III for one second");
         victim.discard();
         caster.discard();

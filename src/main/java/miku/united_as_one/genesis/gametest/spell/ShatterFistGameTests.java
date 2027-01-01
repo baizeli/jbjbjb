@@ -21,6 +21,7 @@ public final class ShatterFistGameTests {
         var victim = helper.spawn(EntityType.COW, 0, 44, 3);
         var outside = helper.spawn(EntityType.COW, 0, 44, 5);
         for (var mob : java.util.List.of(caster, victim, outside)) {
+            mob.setPos(mob.getX(), level.getMaxBuildHeight() - 12, mob.getZ());
             mob.setNoAi(true);
             mob.setNoGravity(true);
             mob.setDeltaMovement(Vec3.ZERO);
@@ -32,10 +33,10 @@ public final class ShatterFistGameTests {
             caster.setYRot(0);
             caster.setXRot(-90); // Exercise horizontal yaw fallback.
             victim.setPos(caster.position().add(0, 0, 0.95));
-            helper.assertTrue(victim.getHealth() == victim.getMaxHealth(), "pre-release damage");
+            helper.assertTrue(victim.getHealth() == victim.getMaxHealth(), "pre-release health " + victim.getHealth() + " last " + victim.getLastDamageSource());
         });
         helper.runAfterDelay(28, () -> {
-            helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), "nearby target on release tick");
+            helper.assertTrue(victim.getHealth() < victim.getMaxHealth(), "nearby target on release tick hp " + victim.getHealth() + " velocity " + caster.getDeltaMovement());
             helper.assertTrue(outside.getHealth() == outside.getMaxHealth(), "outside three-block impact");
             helper.assertTrue(caster.getDeltaMovement().horizontalDistanceSqr() < 1.0E-6, "stop at impact");
             victim.discard();
