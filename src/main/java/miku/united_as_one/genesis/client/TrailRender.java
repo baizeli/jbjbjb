@@ -5,11 +5,9 @@ import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexSorting;
-import com.mojang.math.Axis;
 import miku.bai_ze_li.genesis.api.render.effect.slash.SlashEffectManager;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisShaderCompat;
-import miku.bai_ze_li.genesis.mixin.client.GameRendererAccessor;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
 import miku.bai_ze_li.genesis.api.render.particle.GlowParticleRenderTypes;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicBakedModel;
@@ -26,52 +24,89 @@ import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorSt
 import miku.united_as_one.genesis.mixin.minecraft.client.particle.ParticleEngineAccessor;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 
-public class TrailRender {
+public final class TrailRender {
+    private static final List<Entity> TRAILS = new ArrayList<>();
+    private static final List<MeleeProjBase> MELEE = new ArrayList<>();
+    private static final ProjectileOwners<MeleeProjBase> OWNERS = new ProjectileOwners<>(Entity::getId);
+    private static ClientLevel frameLevel;
     private static RenderContext lastContext;
 
+    public static void endFrame() {
+        TRAILS.clear();
+        MELEE.clear();
+        OWNERS.clear();
+        frameLevel = null;
+        lastContext = null;
+        CosmicBakedModel.clearDeferredHandItems();
+    }
+
+    static ProjectileOwners<MeleeProjBase> projectiles(ClientLevel level) {
+        if (frameLevel == level) return OWNERS;
+        // Model previews can run outside a level render. Never retain that level or its entities.
+        var preview = new ProjectileOwners<MeleeProjBase>(Entity::getId);
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof MeleeProjBase melee && melee.isAlive()) {
+                preview.include(melee.getOwnerUUID(), melee, melee.isHeldByOwner());
+            }
+        }
+        return preview;
+    }
+
+    private static void collectTrails(ClientLevel level, boolean deferred) {
+        frameLevel = level;
+        for (Entity entity : level.entitiesForRendering()) {
+            if (entity instanceof MeleeProjBase melee) {
+                if (!melee.isAlive()) continue;
+                MELEE.add(melee);
+                OWNERS.include(melee.getOwnerUUID(), melee, melee.isHeldByOwner());
+            } else if (!deferred || !(entity instanceof ThrownIron || entity instanceof MeteorProjectileEntity
+                    || entity instanceof MeteorStarEntity || entity instanceof MithrilMeleeSlashEntity)) {
+                continue;
+            }
+            // Keep world iteration order for transparent effects, including melee trails.
+            TRAILS.add(entity);
+        }
+    }
+
     public static void captureLevelRenderContext(PoseStack poseStack, float partialTick, Camera camera, Matrix4f projectionMatrix) {
+        endFrame();
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return;
         GenesisShaderCompat.markDeferredWorldPass();
+        boolean deferred = shouldDeferWorldEffects();
+        collectTrails(level, deferred);
+        if (!deferred && MELEE.isEmpty()) return;
         lastContext = new RenderContext(
                 new Matrix4f(poseStack.last().pose()),
                 new Matrix4f(projectionMatrix),
                 partialTick,
                 camera.getPosition()
         );
-
-        CosmicBakedModel.clearDeferredHandItems();
     }
 
     public static boolean shouldDeferWorldEffects() {
         return GenesisShaderCompat.shouldDeferWorldEffects();
     }
 
-    public static void renderTrail(float partialTicks, long finishTimeNano, boolean renderLevel) {
-        if (!renderLevel) {
-            return;
-        }
-
+    public static void renderTrail() {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null || minecraft.player == null) {
-            return;
-        }
-
-        boolean shaderDeferred = shouldDeferWorldEffects();
-        boolean hasMeleeProj = hasMeleeProjs(minecraft);
-        if (!shaderDeferred && !hasMeleeProj) {
-            lastContext = null;
-            return;
-        }
+        RenderContext context = lastContext;
+        if (context == null || frameLevel != minecraft.level || minecraft.player == null) return;
 
         RenderSystem.backupProjectionMatrix();
         PoseStack modelViewStack = RenderSystem.getModelViewStack();
@@ -79,12 +114,10 @@ public class TrailRender {
 
         try {
             Camera camera = minecraft.gameRenderer.getMainCamera();
-            RenderContext context = lastContext;
-            Matrix4f projectionMatrix = context != null ? new Matrix4f(context.projection) : createProjectionMatrix(minecraft, camera, partialTicks);
-            RenderSystem.setProjectionMatrix(projectionMatrix, VertexSorting.DISTANCE_TO_ORIGIN);
+            RenderSystem.setProjectionMatrix(context.projection, VertexSorting.DISTANCE_TO_ORIGIN);
 
             modelViewStack.setIdentity();
-            modelViewStack.mulPoseMatrix(createModelViewMatrix(context, camera));
+            modelViewStack.mulPoseMatrix(context.modelView);
             RenderSystem.applyModelViewMatrix();
 
             minecraft.getMainRenderTarget().bindWrite(false);
@@ -93,16 +126,29 @@ public class TrailRender {
             RenderSystem.enableDepthTest();
             RenderSystem.depthFunc(GL11.GL_LEQUAL);
 
-            float renderPartialTicks = context != null ? context.partialTick : partialTicks;
-            if (shaderDeferred) {
-                renderDeferredEntityTrails(minecraft, camera, bufferSource, renderPartialTicks);
-            } else {
-                renderMeleeProjs(minecraft, camera, bufferSource, renderPartialTicks);
+            float renderPartialTicks = context.partialTick;
+            Vec3 cameraPos = context.cameraPos;
+            if (!TRAILS.isEmpty()) {
+                PoseStack pose = new PoseStack();
+                for (Entity entity : TRAILS) {
+                    if (entity.isRemoved()) continue;
+                    if (entity instanceof MeleeProjBase melee) {
+                        MeleeProjBaseRenderer.renderDeferred(melee, renderPartialTicks, pose, bufferSource, cameraPos);
+                    } else {
+                        renderEntityTrail(entity, renderPartialTicks, pose, bufferSource, cameraPos);
+                    }
+                }
+                bufferSource.endBatch();
+                if (!MELEE.isEmpty()) {
+                    for (MeleeProjBase melee : MELEE) {
+                        if (melee.isAlive()) {
+                            MeleeProjBaseRenderer.renderWarp(melee, renderPartialTicks, pose, bufferSource, cameraPos);
+                        }
+                    }
+                    bufferSource.endBatch();
+                }
             }
-            bufferSource.endBatch();
-            renderMeleeProjWarps(minecraft, camera, bufferSource, renderPartialTicks);
-            bufferSource.endBatch();
-            if (shaderDeferred) {
+            if (GenesisShaderCompat.hasDeferredWorldPass()) {
                 SlashEffectManager.render(new PoseStack(), bufferSource, renderPartialTicks);
                 bufferSource.endBatch(GenesisRenderType.ribbon);
                 CosmicBakedModel.flushDeferredHandItems(bufferSource);
@@ -116,87 +162,26 @@ public class TrailRender {
         }
     }
 
-    private static boolean hasMeleeProjs(Minecraft minecraft) {
-        if (minecraft.level == null) {
-            return false;
-        }
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (entity instanceof MeleeProjBase meleeProj && meleeProj.isAlive()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static Matrix4f createProjectionMatrix(Minecraft minecraft, Camera camera, float partialTicks) {
-        double fov = ((GameRendererAccessor) minecraft.gameRenderer).callGetFov(camera, partialTicks, true);
-        return minecraft.gameRenderer.getProjectionMatrix(fov);
-    }
-
-    private static Matrix4f createModelViewMatrix(RenderContext context, Camera camera) {
-        if (context != null) {
-            return new Matrix4f(context.modelView);
-        }
-
-        PoseStack viewPoseStack = new PoseStack();
-        viewPoseStack.mulPose(Axis.XP.rotationDegrees(camera.getXRot()));
-        viewPoseStack.mulPose(Axis.YP.rotationDegrees(camera.getYRot() + 180.0F));
-        return new Matrix4f(viewPoseStack.last().pose());
-    }
-
-    private static void renderDeferredEntityTrails(Minecraft minecraft, Camera camera, MultiBufferSource bufferSource, float partialTicks) {
-        Vec3 cameraPos = camera.getPosition();
-        if (minecraft.level == null)
-            return;
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (entity == null) {
-                continue;
-            }
-
-            double x = net.minecraft.util.Mth.lerp(partialTicks, entity.xOld, entity.getX());
-            double y = net.minecraft.util.Mth.lerp(partialTicks, entity.yOld, entity.getY());
-            double z = net.minecraft.util.Mth.lerp(partialTicks, entity.zOld, entity.getZ());
-
-            PoseStack entityPoseStack = new PoseStack();
-            entityPoseStack.translate(x - cameraPos.x, y - cameraPos.y, z - cameraPos.z);
-
+    private static void renderEntityTrail(Entity entity, float partialTicks, PoseStack pose,
+                                          MultiBufferSource bufferSource, Vec3 cameraPos) {
+        pose.pushPose();
+        try {
+            pose.translate(Mth.lerp(partialTicks, entity.xOld, entity.getX()) - cameraPos.x,
+                    Mth.lerp(partialTicks, entity.yOld, entity.getY()) - cameraPos.y,
+                    Mth.lerp(partialTicks, entity.zOld, entity.getZ()) - cameraPos.z);
             if (entity instanceof ThrownIron iron) {
-                ThrownIronRenderer.renderTrailOnly(iron, partialTicks, entityPoseStack, bufferSource);
+                ThrownIronRenderer.renderTrailOnly(iron, partialTicks, pose, bufferSource);
             } else if (entity instanceof MeteorProjectileEntity projectile) {
-                MeteorProjectileRenderer.renderTrailOnly(projectile, partialTicks, entityPoseStack, bufferSource);
-                MeteorProjectileRenderer.renderStarOnly(projectile, partialTicks, entityPoseStack, bufferSource, true, cameraPos);
+                MeteorProjectileRenderer.renderTrailOnly(projectile, partialTicks, pose, bufferSource);
+                MeteorProjectileRenderer.renderStarOnly(projectile, partialTicks, pose, bufferSource, true, cameraPos);
             } else if (entity instanceof MeteorStarEntity star) {
-                MeteorStarRenderer.renderTrailOnly(star, partialTicks, entityPoseStack, bufferSource);
-                MeteorStarRenderer.renderStarOnly(star, partialTicks, entityPoseStack, bufferSource, true, cameraPos);
+                MeteorStarRenderer.renderTrailOnly(star, partialTicks, pose, bufferSource);
+                MeteorStarRenderer.renderStarOnly(star, partialTicks, pose, bufferSource, true, cameraPos);
             } else if (entity instanceof MithrilMeleeSlashEntity slash) {
-                MithrilMeleeSlashRenderer.renderSlash(slash, partialTicks, entityPoseStack, bufferSource, true);
-            } else if (entity instanceof MeleeProjBase meleeProj) {
-                MeleeProjBaseRenderer.renderDeferred(meleeProj, partialTicks, new PoseStack(), bufferSource, cameraPos);
+                MithrilMeleeSlashRenderer.renderSlash(slash, partialTicks, pose, bufferSource, true);
             }
-        }
-    }
-
-    private static void renderMeleeProjs(Minecraft minecraft, Camera camera, MultiBufferSource bufferSource, float partialTicks) {
-        Vec3 cameraPos = camera.getPosition();
-        if (minecraft.level == null) {
-            return;
-        }
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (entity instanceof MeleeProjBase meleeProj && meleeProj.isAlive()) {
-                MeleeProjBaseRenderer.renderDeferred(meleeProj, partialTicks, new PoseStack(), bufferSource, cameraPos);
-            }
-        }
-    }
-
-    private static void renderMeleeProjWarps(Minecraft minecraft, Camera camera, MultiBufferSource bufferSource, float partialTicks) {
-        Vec3 cameraPos = camera.getPosition();
-        if (minecraft.level == null) {
-            return;
-        }
-        for (Entity entity : minecraft.level.entitiesForRendering()) {
-            if (entity instanceof MeleeProjBase meleeProj && meleeProj.isAlive()) {
-                MeleeProjBaseRenderer.renderWarp(meleeProj, partialTicks, new PoseStack(), bufferSource, cameraPos);
-            }
+        } finally {
+            pose.popPose();
         }
     }
 
@@ -240,17 +225,5 @@ public class TrailRender {
         }
     }
 
-    private static final class RenderContext {
-        private final Matrix4f modelView;
-        private final Matrix4f projection;
-        private final float partialTick;
-        private final Vec3 cameraPos;
-
-        private RenderContext(Matrix4f modelView, Matrix4f projection, float partialTick, Vec3 cameraPos) {
-            this.modelView = modelView;
-            this.projection = projection;
-            this.partialTick = partialTick;
-            this.cameraPos = cameraPos;
-        }
-    }
+    private record RenderContext(Matrix4f modelView, Matrix4f projection, float partialTick, Vec3 cameraPos) {}
 }

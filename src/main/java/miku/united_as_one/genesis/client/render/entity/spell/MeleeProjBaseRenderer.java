@@ -163,19 +163,13 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
         float outerRadius = entity.getOuterRadius();
         int segments = entity.getTrailSegments();
         float fadePortion = Math.max(1.0E-4F, entity.getHeadFadePortion());
-        float currentRot = Mth.lerp(partialTicks, entity.getPrevRotation(), entity.getCurrentRotation());
-        float[] rotations = new float[segments];
-        rotations[0] = currentRot;
-        for (int i = 1; i < segments; i++) {
-            rotations[i] = Mth.lerp(partialTicks, rotCache[i], rotCache[i - 1]);
-        }
-
+        float rot1 = Mth.lerp(partialTicks, entity.getPrevRotation(), entity.getCurrentRotation());
+        int subdivisions = entity.getSegment();
         for (int segment = 0; segment < segments - 1; segment++) {
-            float rot1 = rotations[segment];
-            float rot2 = rotations[segment + 1];
-            for (int sub = 0; sub < entity.getSegment(); sub++) {
-                float t1 = (float) sub / (float) entity.getSegment();
-                float t2 = (float) (sub + 1) / (float) entity.getSegment();
+            float rot2 = Mth.lerp(partialTicks, rotCache[segment + 1], rotCache[segment]);
+            for (int sub = 0; sub < subdivisions; sub++) {
+                float t1 = (float) sub / subdivisions;
+                float t2 = (float) (sub + 1) / subdivisions;
                 float rot1L = Mth.lerp(t1, rot1, rot2);
                 float rot2L = Mth.lerp(t2, rot1, rot2);
                 float prog1 = ((float) segment + t1) / (float) segments;
@@ -191,6 +185,7 @@ public class MeleeProjBaseRenderer extends EntityRenderer<MeleeProjBase> {
                 addVertex(consumer, poseStack, cos2 * innerRadius, sin2 * innerRadius, prog2, 0.0F, c2, 0xF000F0);
                 addVertex(consumer, poseStack, cos2 * outerRadius, sin2 * outerRadius, prog2, 1.0F, c2, 0xF000F0);
             }
+            rot1 = rot2;
         }
         poseStack.popPose();
     }

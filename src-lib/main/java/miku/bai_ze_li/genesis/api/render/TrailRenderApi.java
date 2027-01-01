@@ -27,18 +27,11 @@ public final class TrailRenderApi {
             return;
         }
 
-        List<Vec3> workingTrail = new ArrayList<>();
-        for (int i = 1; i < worldPositions.size(); i++) {
-            workingTrail.add(worldPositions.get(i));
-        }
-        if (workingTrail.size() < 2) {
-            return;
-        }
-
-        Vec3 renderOrigin = workingTrail.get(workingTrail.size() - 1);
-        List<Vec3> relativePositions = new ArrayList<>();
-        for (Vec3 pos : workingTrail) {
-            relativePositions.add(pos.subtract(renderOrigin));
+        int last = worldPositions.size() - 1;
+        Vec3 renderOrigin = worldPositions.get(last);
+        List<Vec3> relativePositions = new ArrayList<>(last);
+        for (int i = 1; i <= last; i++) {
+            relativePositions.add(worldPositions.get(i).subtract(renderOrigin));
         }
 
         renderTrailStrip(relativePositions, poseStack, buffer, style, style.texture(), time, false, entityId);

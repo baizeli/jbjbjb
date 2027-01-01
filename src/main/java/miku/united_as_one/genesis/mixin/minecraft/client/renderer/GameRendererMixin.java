@@ -32,12 +32,17 @@ public abstract class GameRendererMixin {
     )
     private void genesis$flushDeferredCosmicItems(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
         if (renderLevel && minecraft.level != null) {
-            TrailRender.renderTrail(partialTicks, finishTimeNano, true);
+            TrailRender.renderTrail();
             if (!TrailRender.shouldDeferWorldEffects()) {
                 CosmicBakedModel.flushDeferredHandItems(renderBuffers.bufferSource());
             }
         } else {
             CosmicBakedModel.clearDeferredHandItems();
         }
+    }
+
+    @Inject(method = "render", at = @At("RETURN"))
+    private void genesis$releaseTrailFrame(float partialTicks, long finishTimeNano, boolean renderLevel, CallbackInfo ci) {
+        TrailRender.endFrame();
     }
 }

@@ -2,7 +2,6 @@ package miku.united_as_one.genesis.client;
 
 import miku.united_as_one.genesis.combat.autoswing.IAutoSwingItem;
 import miku.united_as_one.genesis.combat.autoswing.SwingPipeline;
-import miku.united_as_one.genesis.combat.meleeproj.MeleeSwingArmHelper;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.network.packet.AutoSwingInputPacket;
 import net.minecraft.client.Minecraft;
