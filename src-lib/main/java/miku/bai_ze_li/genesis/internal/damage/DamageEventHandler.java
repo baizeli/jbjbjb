@@ -2,56 +2,50 @@ package miku.bai_ze_li.genesis.internal.damage;
 
 import miku.bai_ze_li.genesis.GenesisLib;
 import miku.bai_ze_li.genesis.api.damage.GenesisDamageApi;
-import miku.bai_ze_li.genesis.api.damage.GenesisDamagePolicy;
+import miku.bai_ze_li.genesis.api.damage.GenesisDamageTypeTags;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@Mod.EventBusSubscriber(modid = GenesisLib.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
+/** Read live tags at each stage. Never convert a reloadable tag to a permanent source flag. */
+@Mod.EventBusSubscriber(modid = GenesisLib.MODID)
 public final class DamageEventHandler {
     private DamageEventHandler() {
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onLivingAttack(LivingAttackEvent event) {
-        applySourcePolicy(event, event.getSource());
+        if (event.getSource().is(GenesisDamageTypeTags.BYPASSES_ALL)) GenesisDamageApi.setUncancelable(event, true);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onLivingHurt(LivingHurtEvent event) {
-        applySourcePolicy(event, event.getSource());
+        if (event.getSource().is(GenesisDamageTypeTags.BYPASSES_ALL)) protect(event);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
     public static void onLivingDamage(LivingDamageEvent event) {
-        if (DamagePolicyResolver.isBypassesAll(event.getSource())) {
-            GenesisDamageApi.setUncancelable(event, true);
-            GenesisDamageApi.lockMinimumDamage(event, true);
-        }
+        if (event.getSource().is(GenesisDamageTypeTags.BYPASSES_ALL)) protect(event);
     }
 
-    @SubscribeEvent(priority = EventPriority.HIGHEST)
-    public static void onLivingDeathHighest(LivingDeathEvent event) {
-        applyDeathPolicy(event);
+    private static void protect(LivingEvent event) {
+        GenesisDamageApi.setUncancelable(event, true);
+        GenesisDamageApi.lockMinimumDamage(event, true);
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onLivingDeathLowest(LivingDeathEvent event) {
-        applyDeathPolicy(event);
+    @SubscribeEvent(priority = EventPriority.HIGHEST, receiveCanceled = true)
+    public static void onLivingDeath(LivingDeathEvent event) {
+        if (event.getSource().is(GenesisDamageTypeTags.BYPASSES_ALL)) GenesisDamageApi.forceDeath(event);
     }
 
-    private static void applySourcePolicy(net.minecraftforge.event.entity.living.LivingEvent event, net.minecraft.world.damagesource.DamageSource source) {
-        GenesisDamagePolicy policy = DamagePolicyResolver.fromSource(source);
-        GenesisDamageApi.applyPolicy(event, source, policy);
-    }
-
-    private static void applyDeathPolicy(LivingDeathEvent event) {
-        if (DamagePolicyResolver.isBypassesAll(event.getSource())) {
-            GenesisDamageApi.forceDeath(event);
-        }
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void verifyDeath(LivingDeathEvent event) {
+        // Another listener can restore health directly even if the event can't be cancelled.
+        if (event.getSource().is(GenesisDamageTypeTags.BYPASSES_ALL)) GenesisDamageApi.forceDeath(event);
     }
 }

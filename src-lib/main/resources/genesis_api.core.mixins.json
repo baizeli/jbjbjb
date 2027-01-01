@@ -6,9 +6,8 @@
   "refmap": "genesis_api.refmap.json",
   "mixins": [
     "minecraft.world.damagesource.DamageSourceMixin",
-    "minecraftforge.event.entity.living.LivingDamageEventMixin",
-    "minecraftforge.event.entity.living.LivingEventMixin",
-    "minecraftforge.event.entity.living.LivingHurtEventMixin"
+    "minecraftforge.event.entity.living.DamageAmountMixin",
+    "minecraftforge.event.entity.living.LivingEventMixin"
   ],
   "client": [
   ],

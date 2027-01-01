@@ -23,6 +23,7 @@ public abstract class LivingEventMixin extends EntityEvent implements GenesisLiv
 
     @Override
     public void genesis$setUncancelable(boolean value) {
+        if (value && isCanceled()) super.setCanceled(false);
         genesis$uncancelable = value;
     }
 
