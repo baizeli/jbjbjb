@@ -19,6 +19,7 @@ public class SlashEffect {
     private static final int LIFETIME = 18;
     private static final int SEGMENTS = 20;
     private static final Random RANDOM = new Random();
+    private static final Section[] ARC = buildArc();
 
     private int age = 0;
     private final Vec3 center;
@@ -32,7 +33,7 @@ public class SlashEffect {
     private final float coreR;
     private final float coreG;
     private final float coreB;
-    private boolean finished = false;
+    private final int color;
 
     public SlashEffect(Vec3 center, float yaw, float pitch) {
         this(center, yaw, pitch, 0xFF4AA6FF);
@@ -40,6 +41,7 @@ public class SlashEffect {
 
     public SlashEffect(Vec3 center, float yaw, float pitch, int argbColor) {
         this.center = center;
+        this.color = argbColor;
         this.yaw = yaw;
         this.pitch = pitch;
         this.leftToRight = RANDOM.nextBoolean();
@@ -59,18 +61,19 @@ public class SlashEffect {
 
     public void tick() {
         age++;
-        if (age >= LIFETIME) {
-            finished = true;
-        }
     }
 
     public boolean isFinished() {
-        return finished;
+        return age >= LIFETIME;
+    }
+
+    boolean sharesUniforms(SlashEffect other) {
+        return age == other.age && color == other.color;
     }
 
     public void render(PoseStack poseStack, MultiBufferSource buffer, float partialTick) {
         // The stage selects immediate or deferred rendering before it submits the batch.
-        if (finished) {
+        if (isFinished()) {
             return;
         }
 
@@ -93,21 +96,36 @@ public class SlashEffect {
 
         Vec3 camPos = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         poseStack.pushPose();
-        poseStack.translate(center.x - camPos.x, center.y - camPos.y, center.z - camPos.z);
-        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-        poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(slashTilt));
-        poseStack.scale(4.8F, 1.05F, 1.0F);
+        try {
+            poseStack.translate(center.x - camPos.x, center.y - camPos.y, center.z - camPos.z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
+            poseStack.mulPose(Axis.XP.rotationDegrees(-pitch));
+            poseStack.mulPose(Axis.ZP.rotationDegrees(slashTilt));
+            poseStack.scale(4.8F, 1.05F, 1.0F);
+            drawRibbon(vc, poseStack.last().pose(), cleaveProgress, leftToRight ? 1.0F : 0.0F, alpha);
+        } finally {
+            poseStack.popPose();
+        }
+    }
 
-        Matrix4f matrix = poseStack.last().pose();
-        float rColor = cleaveProgress;
-        float gColor = leftToRight ? 1.0F : 0.0F;
-        float prevLeftX = 0.0F;
-        float prevLeftY = 0.0F;
-        float prevRightX = 0.0F;
-        float prevRightY = 0.0F;
-        float prevU = 0.0F;
+    static void drawRibbon(VertexConsumer vc, Matrix4f matrix, float r, float g, float alpha) {
+        Section a = ARC[0];
+        for (int i = 1; i <= SEGMENTS; i++) {
+            Section b = ARC[i];
+            emitVertex(vc, matrix, a.leftX, a.leftY, a.u, 0, r, g, alpha);
+            emitVertex(vc, matrix, b.leftX, b.leftY, b.u, 0, r, g, alpha);
+            emitVertex(vc, matrix, b.rightX, b.rightY, b.u, 1, r, g, alpha);
+            emitVertex(vc, matrix, a.leftX, a.leftY, a.u, 0, r, g, alpha);
+            emitVertex(vc, matrix, b.rightX, b.rightY, b.u, 1, r, g, alpha);
+            emitVertex(vc, matrix, a.rightX, a.rightY, a.u, 1, r, g, alpha);
+            a = b;
+        }
+    }
 
+    private record Section(float leftX, float leftY, float rightX, float rightY, float u) {}
+
+    private static Section[] buildArc() {
+        Section[] sections = new Section[SEGMENTS + 1];
         for (int i = 0; i <= SEGMENTS; i++) {
             float t = i / (float) SEGMENTS;
             float x = Mth.lerp(t, -RADIUS, RADIUS);
@@ -130,23 +148,9 @@ public class SlashEffect {
             float rightX = x - normalX * halfWidth;
             float rightY = y - normalY * halfWidth;
 
-            if (i > 0) {
-                emitVertex(vc, matrix, prevLeftX, prevLeftY, prevU, 0.0F, rColor, gColor, alpha);
-                emitVertex(vc, matrix, leftX, leftY, t, 0.0F, rColor, gColor, alpha);
-                emitVertex(vc, matrix, rightX, rightY, t, 1.0F, rColor, gColor, alpha);
-                emitVertex(vc, matrix, prevLeftX, prevLeftY, prevU, 0.0F, rColor, gColor, alpha);
-                emitVertex(vc, matrix, rightX, rightY, t, 1.0F, rColor, gColor, alpha);
-                emitVertex(vc, matrix, prevRightX, prevRightY, prevU, 1.0F, rColor, gColor, alpha);
-            }
-
-            prevLeftX = leftX;
-            prevLeftY = leftY;
-            prevRightX = rightX;
-            prevRightY = rightY;
-            prevU = t;
+            sections[i] = new Section(leftX, leftY, rightX, rightY, t);
         }
-
-        poseStack.popPose();
+        return sections;
     }
 
     private static float arcY(float t) {

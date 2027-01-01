@@ -20,7 +20,7 @@ public final class SlashEffectEvents {
             return;
         }
 
-        if (GenesisShaderCompat.hasDeferredWorldPass()) {
+        if (SlashEffectManager.isEmpty() || GenesisShaderCompat.hasDeferredWorldPass()) {
             return;
         }
 

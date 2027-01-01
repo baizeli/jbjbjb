@@ -10,10 +10,16 @@ import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
 
 public class GlowCubeParticle extends Particle {
+    // Index bits 0, 1 and 2 choose the positive X, Y and Z faces, respectively.
+    private static final byte[] CORNERS = {
+            4, 5, 7, 6,  1, 0, 2, 3,
+            5, 1, 3, 7,  0, 4, 6, 2,
+            2, 6, 7, 3,  4, 0, 1, 5
+    };
     private final float cubeSize;
 
     protected GlowCubeParticle(ClientLevel level, double x, double y, double z, double red, double green, double blue) {
@@ -82,44 +88,25 @@ public class GlowCubeParticle extends Particle {
     }
 
     public void renderDeferred(VertexConsumer buffer, Camera camera, float partialTicks) {
-        Vector3f cameraPos = camera.getPosition().toVector3f();
-        float x = (float) (Mth.lerp(partialTicks, this.xo, this.x) - cameraPos.x());
-        float y = (float) (Mth.lerp(partialTicks, this.yo, this.y) - cameraPos.y());
-        float z = (float) (Mth.lerp(partialTicks, this.zo, this.z) - cameraPos.z());
-        renderCube(buffer, x, y, z, this.cubeSize);
+        Vec3 cameraPos = camera.getPosition();
+        float x = (float) (Mth.lerp(partialTicks, this.xo, this.x) - (float) cameraPos.x);
+        float y = (float) (Mth.lerp(partialTicks, this.yo, this.y) - (float) cameraPos.y);
+        float z = (float) (Mth.lerp(partialTicks, this.zo, this.z) - (float) cameraPos.z);
+        renderCube(buffer, x, y, z, cubeSize, rCol, gCol, bCol, alpha);
     }
 
-    private void renderCube(VertexConsumer buffer, float x, float y, float z, float size) {
-        float halfSize = size / 2.0F;
-        Vector3f[] vertices = new Vector3f[]{
-                new Vector3f(-halfSize, -halfSize, -halfSize),
-                new Vector3f(halfSize, -halfSize, -halfSize),
-                new Vector3f(halfSize, halfSize, -halfSize),
-                new Vector3f(-halfSize, halfSize, -halfSize),
-                new Vector3f(-halfSize, -halfSize, halfSize),
-                new Vector3f(halfSize, -halfSize, halfSize),
-                new Vector3f(halfSize, halfSize, halfSize),
-                new Vector3f(-halfSize, halfSize, halfSize)
-        };
-
-        for (Vector3f vertex : vertices) {
-            vertex.add(x, y, z);
+    static void renderCube(VertexConsumer buffer, float x, float y, float z, float size,
+                           float red, float green, float blue, float alpha) {
+        float half = size * 0.5F;
+        float x0 = x - half, x1 = x + half;
+        float y0 = y - half, y1 = y + half;
+        float z0 = z - half, z1 = z + half;
+        for (byte corner : CORNERS) {
+            buffer.vertex((corner & 1) == 0 ? x0 : x1,
+                            (corner & 2) == 0 ? y0 : y1,
+                            (corner & 4) == 0 ? z0 : z1)
+                    .color(red, green, blue, alpha).endVertex();
         }
-
-        int light = 15728880;
-        addQuad(buffer, vertices[4], vertices[5], vertices[6], vertices[7], light);
-        addQuad(buffer, vertices[1], vertices[0], vertices[3], vertices[2], light);
-        addQuad(buffer, vertices[5], vertices[1], vertices[2], vertices[6], light);
-        addQuad(buffer, vertices[0], vertices[4], vertices[7], vertices[3], light);
-        addQuad(buffer, vertices[3], vertices[7], vertices[6], vertices[2], light);
-        addQuad(buffer, vertices[4], vertices[0], vertices[1], vertices[5], light);
-    }
-
-    private void addQuad(VertexConsumer buffer, Vector3f v1, Vector3f v2, Vector3f v3, Vector3f v4, int light) {
-        buffer.vertex(v1.x(), v1.y(), v1.z()).color(this.rCol, this.gCol, this.bCol, this.alpha).endVertex();
-        buffer.vertex(v2.x(), v2.y(), v2.z()).color(this.rCol, this.gCol, this.bCol, this.alpha).endVertex();
-        buffer.vertex(v3.x(), v3.y(), v3.z()).color(this.rCol, this.gCol, this.bCol, this.alpha).endVertex();
-        buffer.vertex(v4.x(), v4.y(), v4.z()).color(this.rCol, this.gCol, this.bCol, this.alpha).endVertex();
     }
 
     @Override

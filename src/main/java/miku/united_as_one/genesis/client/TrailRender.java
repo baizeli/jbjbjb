@@ -26,7 +26,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
-import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -36,7 +35,6 @@ import org.lwjgl.opengl.GL11;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Queue;
 
 public final class TrailRender {
@@ -149,8 +147,10 @@ public final class TrailRender {
                 }
             }
             if (GenesisShaderCompat.hasDeferredWorldPass()) {
-                SlashEffectManager.render(new PoseStack(), bufferSource, renderPartialTicks);
-                bufferSource.endBatch(GenesisRenderType.ribbon);
+                if (!SlashEffectManager.isEmpty()) {
+                    SlashEffectManager.render(new PoseStack(), bufferSource, renderPartialTicks);
+                    bufferSource.endBatch(GenesisRenderType.ribbon);
+                }
                 CosmicBakedModel.flushDeferredHandItems(bufferSource);
                 renderGlowCubes(minecraft, camera, renderPartialTicks);
             }
@@ -186,22 +186,9 @@ public final class TrailRender {
     }
 
     private static void renderGlowCubes(Minecraft minecraft, Camera camera, float partialTicks) {
-        Map<ParticleRenderType, Queue<Particle>> particles = ((ParticleEngineAccessor) minecraft.particleEngine).getParticles();
-        boolean hasGlowCube = false;
-        for (Queue<Particle> queue : particles.values()) {
-            for (Particle particle : queue) {
-                if (particle instanceof GlowCubeParticle) {
-                    hasGlowCube = true;
-                    break;
-                }
-            }
-            if (hasGlowCube) {
-                break;
-            }
-        }
-        if (!hasGlowCube) {
-            return;
-        }
+        Queue<Particle> particles = ((ParticleEngineAccessor) minecraft.particleEngine)
+                .getParticles().get(GlowParticleRenderTypes.GLOW_CUBE);
+        if (particles == null || particles.isEmpty()) return;
 
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuilder();
@@ -210,11 +197,9 @@ public final class TrailRender {
         RenderSystem.depthMask(false);
         RenderSystem.disableCull();
         try {
-            for (Queue<Particle> queue : particles.values()) {
-                for (Particle particle : queue) {
-                    if (particle instanceof GlowCubeParticle glowCube) {
-                        glowCube.renderDeferred(bufferBuilder, camera, partialTicks);
-                    }
+            for (Particle particle : particles) {
+                if (particle instanceof GlowCubeParticle glowCube && particle.isAlive()) {
+                    glowCube.renderDeferred(bufferBuilder, camera, partialTicks);
                 }
             }
         } finally {

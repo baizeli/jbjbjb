@@ -16,6 +16,11 @@ public class SlashEffectAPI {
 
     @OnlyIn(Dist.CLIENT)
     public static void spawnOnEntity(LivingEntity attacker, Entity target, int argbColor) {
+        spawnOnEntity(attacker, target, argbColor, 1);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    public static void spawnOnEntity(LivingEntity attacker, Entity target, int argbColor, int count) {
         Vec3 targetCenter = new Vec3(
                 target.getX(),
                 target.getY() + target.getBbHeight() / 2.0F,
@@ -25,7 +30,9 @@ public class SlashEffectAPI {
         float yaw = attacker.getYRot();
         float pitch = attacker.getXRot();
 
-        SlashEffectManager.add(new SlashEffect(targetCenter, yaw, pitch, argbColor));
+        for (int i = 0; i < count; i++) {
+            SlashEffectManager.add(new SlashEffect(targetCenter, yaw, pitch, argbColor));
+        }
     }
 
     @OnlyIn(Dist.CLIENT)
