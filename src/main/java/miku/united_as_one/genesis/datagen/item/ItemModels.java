@@ -28,11 +28,11 @@ public final class ItemModels {
                     .texture("layer0", Genesis.MOD_ID + ":item/bow/" + ctx.getName() + "/bow_pulling_" + i);
 
             ItemModelBuilder.OverrideBuilder override = builder.override()
-                    .predicate(new ResourceLocation("pulling"), 1);
+                    .predicate(ResourceLocation.withDefaultNamespace("pulling"), 1);
             if (i == 1) {
-                override.predicate(new ResourceLocation("pull"), 0.7F);
+                override.predicate(ResourceLocation.withDefaultNamespace("pull"), 0.7F);
             } else if (i == 2) {
-                override.predicate(new ResourceLocation("pull"), 0.9F);
+                override.predicate(ResourceLocation.withDefaultNamespace("pull"), 0.9F);
             }
             override.model(new ModelFile.UncheckedModelFile(Genesis.MOD_ID + ":" + name));
         }

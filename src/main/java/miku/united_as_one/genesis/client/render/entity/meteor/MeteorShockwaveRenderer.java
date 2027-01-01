@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 public class MeteorShockwaveRenderer extends EntityRenderer<MeteorShockwaveEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("textures/misc/forcefield.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/forcefield.png");
     private static final int LATITUDE_SEGMENTS = 16;
     private static final int LONGITUDE_SEGMENTS = 32;
 

@@ -21,7 +21,7 @@ public final class CosmicAtlas {
         TextureAtlas atlas = event.getAtlas();
         if (!InventoryMenu.BLOCK_ATLAS.equals(atlas.location())) return;
         for (int i = 0; i < 10; i++) {
-            TextureAtlasSprite sprite = atlas.getSprite(new ResourceLocation(GenesisLib.MODID, "item/misc/cosmic_" + i));
+            TextureAtlasSprite sprite = atlas.getSprite(ResourceLocation.fromNamespaceAndPath(GenesisLib.MODID, "item/misc/cosmic_" + i));
             writeUvs(AvaritiaShaders.COSMIC_UVS, TRAIL_UVS, i * 4,
                     sprite.getU0(), sprite.getV0(), sprite.getU1(), sprite.getV1());
         }

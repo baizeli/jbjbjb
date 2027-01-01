@@ -20,7 +20,7 @@ public final class CuriosSlots extends RecordDataProvider {
     @Override
     public void add(BiConsumer<String, Record> map) {
         map.accept(Genesis.MOD_ID + "/curios/entities/genius_genesis_entities", new CurioEntityBuilder(
-                new ArrayList<>(List.of(new ResourceLocation("player"))),
+                new ArrayList<>(List.of(ResourceLocation.withDefaultNamespace("player"))),
                 new ArrayList<>(List.of("spellbook", "ring", "necklace", "magic_guide", "crown")),
                 SlotCondition.of()
         ));

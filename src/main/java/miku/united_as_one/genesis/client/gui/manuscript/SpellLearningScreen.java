@@ -33,8 +33,8 @@ import java.util.List;
 
 public final class SpellLearningScreen extends Screen {
     private static final String RESEARCH = "textures/gui/eldritch_research_screen/";
-    private static final ResourceLocation WINDOW = new ResourceLocation(IronsSpellbooks.MODID, RESEARCH + "window.png");
-    private static final ResourceLocation FRAME = new ResourceLocation(IronsSpellbooks.MODID, RESEARCH + "spell_frame.png");
+    private static final ResourceLocation WINDOW = ResourceLocation.fromNamespaceAndPath(IronsSpellbooks.MODID, RESEARCH + "window.png");
+    private static final ResourceLocation FRAME = ResourceLocation.fromNamespaceAndPath(IronsSpellbooks.MODID, RESEARCH + "spell_frame.png");
     private static final int WIDTH = 252, HEIGHT = 256;
     private static final int INNER_X = 9, INNER_Y = 18, INNER_WIDTH = 234, INNER_HEIGHT = 229;
     private static final Component LEARNED = Component.translatable("ui.irons_spellbooks.research_already_learned")

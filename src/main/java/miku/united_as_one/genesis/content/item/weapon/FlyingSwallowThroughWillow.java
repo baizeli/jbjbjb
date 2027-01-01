@@ -1,8 +1,8 @@
 package miku.united_as_one.genesis.content.item.weapon;
 
+import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import miku.united_as_one.genesis.client.render.item.FlyingSwallowExtension;
 import miku.united_as_one.genesis.content.particle.GenesisParticles;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -19,7 +19,6 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.common.ForgeTier;
-import net.minecraftforge.registries.ForgeRegistries;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
@@ -27,7 +26,6 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.function.Consumer;
 
-@SuppressWarnings("removal")
 public class FlyingSwallowThroughWillow extends SwordItem implements GeoItem {
     static final String FALL_IMMUNITY = "FlyingSwallowFallImmunity";
     private static final double DASH_SPEED = 3;
@@ -43,7 +41,7 @@ public class FlyingSwallowThroughWillow extends SwordItem implements GeoItem {
                         0.0F,
                         35,
                         BlockTags.NEEDS_STONE_TOOL,
-                        () -> Ingredient.of(ForgeRegistries.ITEMS.getValue(new ResourceLocation("irons_spellbooks", "arcane_ingot")))
+                        () -> Ingredient.of(ItemRegistry.ARCANE_INGOT.get())
                 ),
                 0,
                 0.0F,

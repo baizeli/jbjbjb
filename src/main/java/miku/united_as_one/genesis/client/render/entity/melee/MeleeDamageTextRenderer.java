@@ -14,6 +14,8 @@ import org.jetbrains.annotations.NotNull;
 import org.joml.Matrix4f;
 
 public class MeleeDamageTextRenderer extends EntityRenderer<MeleeDamageTextEntity> {
+    private static final ResourceLocation TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+
     public MeleeDamageTextRenderer(EntityRendererProvider.Context context) {
         super(context);
         this.shadowRadius = 0.0F;
@@ -54,6 +56,6 @@ public class MeleeDamageTextRenderer extends EntityRenderer<MeleeDamageTextEntit
 
     @Override
     public @NotNull ResourceLocation getTextureLocation(@NotNull MeleeDamageTextEntity entity) {
-        return new ResourceLocation("minecraft", "textures/misc/white.png");
+        return TEXTURE;
     }
 }

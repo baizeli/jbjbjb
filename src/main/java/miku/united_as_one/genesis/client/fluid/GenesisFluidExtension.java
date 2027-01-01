@@ -13,10 +13,10 @@ import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import org.joml.Vector3f;
 
 public record GenesisFluidExtension(GenesisFluidType fluid) implements IClientFluidTypeExtensions {
-    private static final ResourceLocation OVERLAY = new ResourceLocation("textures/misc/underwater.png");
+    private static final ResourceLocation OVERLAY = ResourceLocation.withDefaultNamespace("textures/misc/underwater.png");
 
     public static IClientFluidTypeExtensions innateInk() {
-        return new SimpleTintedClientFluidType(new ResourceLocation("forge", "block/milk_still"), 0xF7DF91);
+        return new SimpleTintedClientFluidType(ResourceLocation.fromNamespaceAndPath("forge", "block/milk_still"), 0xF7DF91);
     }
 
     @Override

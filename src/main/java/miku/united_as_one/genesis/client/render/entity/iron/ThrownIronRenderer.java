@@ -22,7 +22,7 @@ import org.jetbrains.annotations.NotNull;
 
 public class ThrownIronRenderer extends EntityRenderer<ThrownIron> {
     private final ItemStack displayStack = new ItemStack(Items.IRON_INGOT);
-    private static final ResourceLocation IRON_TEXTURE = new ResourceLocation("minecraft", "textures/item/iron_ingot.png");
+    private static final ResourceLocation IRON_TEXTURE = ResourceLocation.withDefaultNamespace("textures/item/iron_ingot.png");
     private static final TrailRenderStyle IRON_TRAIL = TrailRenderStyle
             .builder(Genesis.id("textures/images/trail_stellar.png"), ThrownIronRenderer::trailColor)
             .width(0.24F)

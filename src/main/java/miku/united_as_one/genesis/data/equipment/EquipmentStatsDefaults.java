@@ -16,7 +16,7 @@ public final class EquipmentStatsDefaults {
     public static final ResourceLocation ARMOR = EquipmentStatAttributes.ARMOR;
     public static final ResourceLocation ARMOR_TOUGHNESS = EquipmentStatAttributes.ARMOR_TOUGHNESS;
     public static final ResourceLocation KNOCKBACK_RESISTANCE = EquipmentStatAttributes.KNOCKBACK_RESISTANCE;
-    public static final ResourceLocation MAX_HEALTH = new ResourceLocation("minecraft", "generic.max_health");
+    public static final ResourceLocation MAX_HEALTH = ResourceLocation.withDefaultNamespace("generic.max_health");
 
     private static final ResourceLocation MAX_MANA = irons("max_mana");
     private static final ResourceLocation SPELL_POWER = irons("spell_power");
@@ -116,7 +116,7 @@ public final class EquipmentStatsDefaults {
                 attr(MAX_MANA, 200.0D, AttributeModifier.Operation.ADDITION),
                 attr(SPELL_POWER, 0.15D, AttributeModifier.Operation.MULTIPLY_BASE),
                 attr(ARMOR, 6.0D, AttributeModifier.Operation.ADDITION),
-                attr(new ResourceLocation("minecraft", "generic.luck"), 4.0D, AttributeModifier.Operation.ADDITION),
+                attr(ResourceLocation.withDefaultNamespace("generic.luck"), 4.0D, AttributeModifier.Operation.ADDITION),
                 attr(COOLDOWN_REDUCTION, 0.20D, AttributeModifier.Operation.MULTIPLY_BASE)
         ));
         putCurio(defaults, "genesis_curse", List.of(attr(MAX_MANA, 100000.0D, AttributeModifier.Operation.ADDITION)));
@@ -197,6 +197,6 @@ public final class EquipmentStatsDefaults {
     }
 
     private static ResourceLocation irons(String path) {
-        return new ResourceLocation("irons_spellbooks", path);
+        return ResourceLocation.fromNamespaceAndPath("irons_spellbooks", path);
     }
 }

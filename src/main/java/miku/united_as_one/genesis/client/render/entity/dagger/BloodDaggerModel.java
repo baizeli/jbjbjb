@@ -11,7 +11,7 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class BloodDaggerModel extends GeoModel<BloodDaggerEntity> {
     private static final ResourceLocation TEXTURE = Genesis.id("textures/entity/fiery_dagger.png");
-    private static final ResourceLocation MODEL = new ResourceLocation("irons_spellbooks", "geo/fiery_dagger.geo.json");
+    private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "geo/fiery_dagger.geo.json");
 
     @Override
     public ResourceLocation getModelResource(BloodDaggerEntity animatable) {

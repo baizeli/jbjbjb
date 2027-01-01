@@ -53,6 +53,6 @@ public final class CuriosItemTags extends ItemTagsProvider {
     }
 
     private static TagKey<Item> curios(String name) {
-        return TagKey.create(Registries.ITEM, new ResourceLocation("curios", name));
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("curios", name));
     }
 }

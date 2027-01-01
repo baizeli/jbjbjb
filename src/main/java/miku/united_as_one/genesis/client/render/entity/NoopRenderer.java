@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import org.jetbrains.annotations.NotNull;
 
 public class NoopRenderer<T extends Entity> extends EntityRenderer<T> {
-    private static final ResourceLocation EMPTY = new ResourceLocation("minecraft", "textures/misc/unknown_pack.png");
+    private static final ResourceLocation EMPTY = ResourceLocation.withDefaultNamespace("textures/misc/unknown_pack.png");
 
     public NoopRenderer(EntityRendererProvider.Context context) {
         super(context);

@@ -813,12 +813,12 @@ public class MeleeProjBase extends Entity implements IEntityAdditionalSpawnData 
         this.swingEndCalled = c.getBoolean("SwEnd");
         this.removeTimer = c.getInt("RemoveTimer");
         if (c.contains("SpellDamageSource")) {
-            this.spellDamageSource = new ResourceLocation(c.getString("SpellDamageSource"));
+            this.spellDamageSource = ResourceLocation.parse(c.getString("SpellDamageSource"));
         } else {
             this.spellDamageSource = null;
         }
         if (c.contains("DisplayTexture")) {
-            this.displayTexture = new ResourceLocation(c.getString("DisplayTexture"));
+            this.displayTexture = ResourceLocation.parse(c.getString("DisplayTexture"));
         } else {
             this.displayTexture = null;
         }

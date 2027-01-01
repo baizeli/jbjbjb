@@ -83,14 +83,14 @@ public final class ClientSetup {
     }
 
     private static void registerBowProperties(Item bow) {
-        ItemProperties.register(bow, new ResourceLocation("pull"), (stack, level, livingEntity, seed) -> {
+        ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pull"), (stack, level, livingEntity, seed) -> {
             if (livingEntity == null || livingEntity.getUseItem() != stack) {
                 return 0.0F;
             }
             return (float) (stack.getUseDuration() - livingEntity.getUseItemRemainingTicks()) / 20.0F;
         });
 
-        ItemProperties.register(bow, new ResourceLocation("pulling"), (stack, level, livingEntity, seed) ->
+        ItemProperties.register(bow, ResourceLocation.withDefaultNamespace("pulling"), (stack, level, livingEntity, seed) ->
                 livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == stack ? 1.0F : 0.0F);
     }
 
