@@ -21,14 +21,16 @@ public final class DeathLaserGameTests {
     @GameTest(template = "empty", batch = Genesis.MOD_ID)
     public static void castStartsNearOwnerAndHonorsDamageWindow(GameTestHelper helper) {
         var level = helper.getLevel();
-        var caster = helper.spawn(EntityType.COW, 0, 112, 0);
+        // GameTest may place the structure at Y=-60. Keep the beam in open air on every seed.
+        int y = level.getMaxBuildHeight() - 20 - helper.absolutePos(BlockPos.ZERO).getY();
+        var caster = helper.spawn(EntityType.COW, 0, y, 0);
         caster.setYRot(0);
         caster.setXRot(0);
         caster.setYHeadRot(0);
-        var target = helper.spawn(EntityType.COW, 0, 112, 4);
+        var target = helper.spawn(EntityType.COW, 0, y, 4);
         target.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
         target.setHealth(200);
-        var blocked = helper.spawn(EntityType.COW, 0, 112, 11);
+        var blocked = helper.spawn(EntityType.COW, 0, y, 11);
         BlockPos wall = caster.blockPosition().offset(0, 1, 7);
         var original = level.getBlockState(wall);
         var area = caster.getBoundingBox().inflate(3);
@@ -47,7 +49,8 @@ public final class DeathLaserGameTests {
                 beam.tick();
                 boolean damageTick = tick >= 30 && tick <= 100 && tick % 10 == 0;
                 helper.assertTrue(damageTick ? target.getHealth() < previous : target.getHealth() == previous,
-                        "incorrect damage at tick " + tick);
+                        "incorrect damage at tick " + tick + " from " + beam.position() + " to " + target.position()
+                                + ", health " + previous + " -> " + target.getHealth());
             }
             helper.assertTrue(beam.isRemoved(), "beam must expire after fading");
             helper.assertTrue(blocked.getHealth() == blocked.getMaxHealth(), "wall must stop damage");
