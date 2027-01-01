@@ -7,6 +7,7 @@ import miku.united_as_one.genesis.content.spell.celestial_source.MeteorSpell;
 import miku.united_as_one.genesis.content.spell.chaos.*;
 import miku.united_as_one.genesis.content.spell.chaos.blood_control.BloodControlSpell;
 import miku.united_as_one.genesis.content.spell.chaos.blood_war.BloodWarSpell;
+import miku.united_as_one.genesis.content.spell.chaos.shatter_fist.ShatterFistSpell;
 import miku.united_as_one.genesis.content.spell.eldritch.SilentAbyssalRealmSpell;
 import miku.united_as_one.genesis.content.spell.eldritch.SummonWardenSpell;
 import miku.united_as_one.genesis.content.spell.evocation.IronSpellSpell;
