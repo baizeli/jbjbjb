@@ -1,55 +1,46 @@
 package miku.united_as_one.genesis.content.spell.ice;
 
-import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.spells.*;
-import io.redspace.ironsspellbooks.api.util.*;
+import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
+import io.redspace.ironsspellbooks.api.spells.CastSource;
+import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
+import io.redspace.ironsspellbooks.api.util.AnimationHolder;
+import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.ice_spike.IceSpikeEntity;
 import io.redspace.ironsspellbooks.entity.spells.ray_of_frost.RayOfFrostVisualEntity;
 import io.redspace.ironsspellbooks.entity.spells.target_area.TargetedAreaEntity;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import net.minecraft.network.chat.*;
-import net.minecraft.world.entity.*;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.*;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
-import java.util.*;
+import java.util.List;
 
 @AutoSpellConfig
-public class FrostThrustArraySpell extends GenesisSpell {
+public final class FrostThrustArraySpell extends IceSpell {
     public static final String ID = "frost_thrust_array";
+    private static final int RADIUS = 7;
+    private static final int DURATION = 60;
 
     public FrostThrustArraySpell() {
-        super(ID, SchoolRegistry.ICE_RESOURCE, SpellRarity.LEGENDARY, 3, 60);
-        this.manaCostPerLevel = 25;
-        this.baseSpellPower = 6;
-        this.spellPowerPerLevel = 2;
-        this.castTime = 20*3;
-        this.baseManaCost = 125;
+        super(ID, 3, 60);
+        manaCostPerLevel = 25;
+        baseSpellPower = 6;
+        spellPowerPerLevel = 2;
+        castTime = DURATION;
+        baseManaCost = 125;
     }
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
-        return List.of(
-            Component.translatable(
-                "ui.irons_spellbooks.damage", Utils.stringTruncation(getDamage(spellLevel, caster), 1)
-            ),
-            Component.translatable(
-                "ui.irons_spellbooks.radius", Utils.stringTruncation(getRadius(), 1)
-            )
-        );
-    }
-
-    @Override
-    public CastType getCastType() {
-        return CastType.LONG;
-    }
-
-    @Override
-    public AnimationHolder getCastStartAnimation() {
-        return SpellAnimations.CHARGE_ANIMATION;
+        return List.of(Component.translatable("ui.irons_spellbooks.damage",
+                        Utils.stringTruncation(getSpellPower(spellLevel, caster), 1)),
+                Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(RADIUS, 1)));
     }
 
     @Override
@@ -57,56 +48,36 @@ public class FrostThrustArraySpell extends GenesisSpell {
         return SpellAnimations.OVERHEAD_MELEE_SWING_ANIMATION;
     }
 
-    private float getDamage(int spellLevel, LivingEntity caster) {
-        return getSpellPower(spellLevel, caster);
-    }
-
-    private int getRadius() {
-        return 7;
-    }
-
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (!level.isClientSide()) {
-            entity.playSound(SoundRegistry.ICE_CAST.get(), 1, 1);
-
-            int radius = getRadius();
-            AABB searchArea = new AABB(
-                entity.getX() - radius, entity.getY() - 5, entity.getZ() - radius,
-                entity.getX() + radius, entity.getY() + 10, entity.getZ() + radius
-            );
-
-            TargetedAreaEntity targetArea = TargetedAreaEntity.createTargetAreaEntity(level, entity.position(), radius, 0x0000ff);
-            targetArea.setDuration(20*3);
-            /*targetArea.setOwner(entity);*/
-
-            for (Entity targetEntity : level.getEntities(entity, searchArea)) {
-                if (targetEntity instanceof LivingEntity livingTarget &&
-                   targetEntity.isAlive() && !targetEntity.isSpectator()) {
-                    if (targetEntity.distanceToSqr(entity.position()) <= radius * radius) {
-                        IceSpikeEntity iceSpike = new IceSpikeEntity(level, entity);
-                        
-                        iceSpike.setPos(targetEntity.getX() + 0.5, targetEntity.getY(), targetEntity.getZ() + 0.5);
-
-                        iceSpike.setSpikeSize(3);
-                        iceSpike.setWaitTime(0);
-
-                        iceSpike.setDamage(getDamage(spellLevel, entity));
-                        level.addFreshEntity(iceSpike);
-
-                        Vec3 startPos = targetEntity.position().add(0, 2.5, 0);
-                        Vec3 endPos = startPos.add(0, -10, 0).add(targetEntity.getLookAngle().scale(3));
-
-                        RayOfFrostVisualEntity ray = new RayOfFrostVisualEntity(level, startPos, endPos, livingTarget);
-                        level.addFreshEntity(ray);
-
-                        DamageSources.applyDamage(livingTarget, getSpellPower(spellLevel, entity) * 0.8f,
-                            this.getDamageSource(entity).setFreezeTicks(livingTarget.getTicksRequiredToFreeze()));
-                    }
-                }
+    public void onCast(Level level, int rank, LivingEntity caster, CastSource source, MagicData magic) {
+        if (level instanceof ServerLevel server) {
+            caster.playSound(SoundRegistry.ICE_CAST.get(), 1, 1);
+            Vec3 origin = caster.position();
+            TargetedAreaEntity.createTargetAreaEntity(level, origin, RADIUS, 0x0000FF).setDuration(DURATION);
+            // Keep the original asymmetric height search and the three-dimensional distance cutoff.
+            AABB area = new AABB(origin.x - RADIUS, origin.y - 5, origin.z - RADIUS,
+                    origin.x + RADIUS, origin.y + 10, origin.z + RADIUS);
+            var targets = level.getEntitiesOfClass(LivingEntity.class, area,
+                    target -> target.distanceToSqr(origin) <= RADIUS * RADIUS && canAffect(caster, target));
+            if (!targets.isEmpty()) {
+                float power = getSpellPower(rank, caster);
+                for (var target : targets) strike(server, caster, target, power);
             }
         }
-        
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
+        super.onCast(level, rank, caster, source, magic);
+    }
+
+    private void strike(ServerLevel level, LivingEntity caster, LivingEntity target, float power) {
+        var spike = new IceSpikeEntity(level, caster);
+        spike.setPos(target.getX() + 0.5, target.getY(), target.getZ() + 0.5);
+        spike.setSpikeSize(3);
+        spike.setWaitTime(0);
+        spike.setDamage(power);
+        level.addFreshEntity(spike);
+
+        Vec3 start = target.position().add(0, 2.5, 0);
+        Vec3 end = start.add(0, -10, 0).add(target.getLookAngle().scale(3));
+        level.addFreshEntity(new RayOfFrostVisualEntity(level, start, end, target));
+        DamageSources.applyDamage(target, power * 0.8F, getDamageSource(caster).setFreezeTicks(target.getTicksRequiredToFreeze()));
     }
 }
