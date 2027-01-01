@@ -2,7 +2,6 @@
 
 uniform vec4 ColorModulator;
 uniform float iTime;
-uniform vec2 iResolution;
 
 in vec2 texCoord;
 out vec4 fragColor;

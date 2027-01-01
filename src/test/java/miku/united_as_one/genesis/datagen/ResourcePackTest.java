@@ -8,7 +8,9 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +56,46 @@ class ResourcePackTest {
                 }
             }
         }
+    }
+
+    @Test
+    void shaderInputsMatchBothStagesAndAreUsed() throws IOException {
+        Path shaders = Path.of("src-lib/main/resources/assets/genesis_api/shaders/core");
+        var uniform = Pattern.compile("\\buniform\\s+\\w+\\s+(\\w+)[^;]*;");
+        try (var entries = Files.list(shaders)) {
+            var programs = entries.filter(p -> p.toString().endsWith(".json")).toList();
+            assertFalse(programs.isEmpty());
+            for (Path file : programs) {
+                var config = json(file);
+                var inputs = new HashSet<String>();
+                for (String field : List.of("samplers", "uniforms")) {
+                    if (!config.has(field)) continue;
+                    for (var input : config.getAsJsonArray(field)) {
+                        String name = input.getAsJsonObject().get("name").getAsString();
+                        assertTrue(inputs.add(name), () -> file + " duplicates " + name);
+                    }
+                }
+
+                String source = shaderStage(shaders, config, "vertex", ".vsh") + "\n"
+                        + shaderStage(shaders, config, "fragment", ".fsh");
+                source = source.replaceAll("(?s)/\\*.*?\\*/|//[^\\n]*", "");
+                var declarations = uniform.matcher(source);
+                var names = new HashSet<String>();
+                while (declarations.find()) names.add(declarations.group(1));
+                assertEquals(inputs, names, file.toString());
+                String body = declarations.replaceAll("");
+                for (String name : names) {
+                    assertTrue(Pattern.compile("\\b" + Pattern.quote(name) + "\\b").matcher(body).find(),
+                            () -> file + " has unused shader input " + name);
+                }
+            }
+        }
+    }
+
+    private static String shaderStage(Path root, JsonObject config, String stage, String extension) throws IOException {
+        String id = config.get(stage).getAsString();
+        assertTrue(id.startsWith("genesis_api:"), id);
+        return Files.readString(root.resolve(id.substring("genesis_api:".length()) + extension));
     }
 
     private static JsonObject json(Path file) throws IOException {
