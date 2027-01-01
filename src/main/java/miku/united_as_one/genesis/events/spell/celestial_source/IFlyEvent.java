@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.events.spell.celestial_source;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.EffectRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;

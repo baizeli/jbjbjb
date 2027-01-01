@@ -1,31 +1,24 @@
 package miku.united_as_one.genesis.content.spell.thunder;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.api.util.*;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
 @AutoSpellConfig
-public class DeathLaserSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "death_laser");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.LEGENDARY)
-            .setSchoolResource(SchoolRegistry.LIGHTNING_RESOURCE)
-            .setMaxLevel(3)
-            .setCooldownSeconds(16)
-            .build();
+public class DeathLaserSpell extends GenesisSpell {
+    public static final String ID = "death_laser";
 
     public DeathLaserSpell() {
+        super(ID, SchoolRegistry.LIGHTNING_RESOURCE, SpellRarity.LEGENDARY, 3, 16);
         this.manaCostPerLevel = 25;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 2;
@@ -44,16 +37,6 @@ public class DeathLaserSpell extends AbstractSpell {
                         "ui.irons_spellbooks.duration", Utils.timeFromTicks(getDurationTicks(), 1)
                 )
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

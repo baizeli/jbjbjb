@@ -1,5 +1,6 @@
 package miku.united_as_one.genesis.registries;
 
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import io.redspace.ironsspellbooks.api.item.IScroll;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.ISpellContainer;

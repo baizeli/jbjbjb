@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -9,14 +8,11 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorShockwaveEntity;
-import miku.united_as_one.genesis.registries.EffectRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.util.Mth;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -33,30 +29,15 @@ public class ConfusionSpell extends ChaosBaseSpell {
     private static final float BASE_DURATION_SECONDS = 3.0F;
     private static final float DURATION_SECONDS_PER_POWER = 2.0F;
 
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "confusion");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.LEGENDARY)
-        .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-        .setMaxLevel(3)
-        .setCooldownSeconds(60)
-        .build();
+    public static final String ID = "confusion";
 
     public ConfusionSpell() {
+        super(ID, SpellRarity.LEGENDARY, 3, 60);
         this.manaCostPerLevel = 10;
         this.baseManaCost = 20;
         this.castTime = 10;
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 1;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

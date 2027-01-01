@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.config.IronConfigParameters;
 import io.redspace.ironsspellbooks.api.config.SpellConfigManager;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
@@ -11,11 +10,9 @@ import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.EffectRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -24,16 +21,10 @@ import java.util.List;
 
 @AutoSpellConfig
 public class WarpedBarrierSpell extends ChaosBaseSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "warped_barrier");
-    private final DefaultConfig defaultConfig;
+    public static final String ID = "warped_barrier";
 
     public WarpedBarrierSpell() {
-        this.defaultConfig = new DefaultConfig()
-                .setMinRarity(SpellRarity.COMMON)
-                .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-                .setMaxLevel(3)
-                .setCooldownSeconds(80)
-                .build();
+        super(ID, SpellRarity.COMMON, 3, 80);
         this.manaCostPerLevel = 20;
         this.baseSpellPower = 150;
         this.spellPowerPerLevel = 10;
@@ -47,16 +38,6 @@ public class WarpedBarrierSpell extends ChaosBaseSpell {
                 Component.translatable("ui." + Genesis.MOD_ID + ".health_conversion_efficiency", Utils.stringTruncation(getSpellPower(spellLevel, caster), 1)),
                 Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(getEffectDuration(spellLevel, caster), 1), 1)
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override
@@ -83,7 +64,6 @@ public class WarpedBarrierSpell extends ChaosBaseSpell {
         }
         return (baseDuration + Math.round((entitySpellPowerModifier + entitySchoolPowerModifier + configPowerModifier - 3) * 10)) * 20;
     }
-
 
     @Override
     public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {

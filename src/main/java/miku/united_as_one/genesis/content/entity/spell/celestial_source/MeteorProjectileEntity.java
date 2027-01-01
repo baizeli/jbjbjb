@@ -9,7 +9,7 @@ import miku.bai_ze_li.genesis.api.entity.PositionTrailBuffer;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.network.packet.MeteorGlowCubePacket;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
-import miku.united_as_one.genesis.registries.SpellRegistry;
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;

@@ -1,10 +1,13 @@
 package miku.united_as_one.genesis.mixin.ironsspellbooks.gui.scroll_forge;
 
+import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
+import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+import com.llamalad7.mixinextras.sugar.Cancellable;
 import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.block.scroll_forge.ScrollForgeTile;
 import io.redspace.ironsspellbooks.gui.scroll_forge.ScrollForgeMenu;
 import io.redspace.ironsspellbooks.item.InkItem;
-import miku.united_as_one.genesis.content.spell.SpellRarityLevelResolver;
+import miku.united_as_one.genesis.content.spell.rarity.SpellRarityLevelResolver;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -31,8 +34,7 @@ public abstract class ScrollForgeMenuInnateMixin {
     }, at = @At("HEAD"), cancellable = true, require = 1)
     private void genesis$keepMenuValidDuringInnateInkSync(Player player, CallbackInfoReturnable<Boolean> cir) {
         if (inkSlot.getItem().getItem() instanceof InkItem ink
-                && ink.getRarity() != null
-                && ink.getRarity().getValue() == 5) {
+                && InnateRarity.is(ink.getRarity())) {
             var pos = blockEntity.getBlockPos();
             boolean sameBlockEntity = level.getBlockEntity(pos) == blockEntity;
             boolean withinUseDistance = player.distanceToSqr(
@@ -44,15 +46,6 @@ public abstract class ScrollForgeMenuInnateMixin {
         }
     }
 
-    @Inject(method = "setupResultSlot", at = @At("HEAD"), cancellable = true)
-    private void genesis$rejectInnateInkForNonInnateSpells(AbstractSpell spell, CallbackInfo ci) {
-        if (inkSlot.getItem().getItem() instanceof InkItem ink
-                && SpellRarityLevelResolver.findFirstExactLevel(spell, ink.getRarity()) < 1) {
-            resultSlot.set(ItemStack.EMPTY);
-            ci.cancel();
-        }
-    }
-
     @Redirect(
             method = "setupResultSlot",
             at = @At(
@@ -60,9 +53,12 @@ public abstract class ScrollForgeMenuInnateMixin {
                     target = "Lio/redspace/ironsspellbooks/api/spells/AbstractSpell;getMinLevelForRarity(Lio/redspace/ironsspellbooks/api/spells/SpellRarity;)I"
             )
     )
-    private int genesis$useExactInkRarityLevel(AbstractSpell spell, io.redspace.ironsspellbooks.api.spells.SpellRarity ignored) {
-        return inkSlot.getItem().getItem() instanceof InkItem ink
-                ? SpellRarityLevelResolver.findFirstExactLevel(spell, ink.getRarity())
-                : 0;
+    private int genesis$useExactInkRarityLevel(AbstractSpell spell, SpellRarity rarity, @Cancellable CallbackInfo ci) {
+        int level = SpellRarityLevelResolver.findFirstExactLevel(spell, rarity);
+        if (level < 1) {
+            if (resultSlot.hasItem()) resultSlot.set(ItemStack.EMPTY);
+            ci.cancel();
+        }
+        return level;
     }
 }

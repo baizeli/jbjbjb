@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.spell;
+package miku.united_as_one.genesis.content.item.upgrade;
 
 import io.redspace.ironsspellbooks.item.armor.UpgradeOrbType;
 import io.redspace.ironsspellbooks.registries.UpgradeOrbTypeRegistry;

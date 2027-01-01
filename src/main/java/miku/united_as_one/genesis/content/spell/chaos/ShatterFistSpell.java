@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -17,7 +16,6 @@ import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.network.packet.PlayerAnimationPacket;
 import miku.united_as_one.genesis.network.packet.PlayerShadowPacket;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
@@ -58,15 +56,10 @@ public class ShatterFistSpell extends ChaosBaseSpell {
     private static final List<PendingDash> PENDING_DASHES = new ArrayList<>();
     private static final List<ActiveDash> ACTIVE_DASHES = new ArrayList<>();
 
-    private final ResourceLocation spellId = Genesis.id("shatter_fist");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.COMMON)
-            .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-            .setMaxLevel(5)
-            .setCooldownSeconds(15.0D)
-            .build();
+    public static final String ID = "shatter_fist";
 
     public ShatterFistSpell() {
+        super(ID, SpellRarity.COMMON, 5, 15);
         this.manaCostPerLevel = 15;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 1;
@@ -77,16 +70,6 @@ public class ShatterFistSpell extends ChaosBaseSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(Component.translatable("ui.irons_spellbooks.damage", getDamageText(spellLevel, caster)));
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
     }
 
     @Override
@@ -152,7 +135,7 @@ public class ShatterFistSpell extends ChaosBaseSpell {
     }
 
     private static boolean impact(ServerLevel level, LivingEntity caster, int spellLevel, Vec3 impactCenter) {
-        ShatterFistSpell spell = (ShatterFistSpell) miku.united_as_one.genesis.registries.SpellRegistry.SHATTER_FIST.get();
+        ShatterFistSpell spell = (ShatterFistSpell) miku.united_as_one.genesis.content.spell.SpellRegistry.SHATTER_FIST.get();
         finishDash(caster);
 
         boolean killed = false;

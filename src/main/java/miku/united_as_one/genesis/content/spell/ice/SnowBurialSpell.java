@@ -1,8 +1,7 @@
 package miku.united_as_one.genesis.content.spell.ice;
 
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
-import miku.united_as_one.genesis.Genesis;
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
@@ -11,7 +10,6 @@ import io.redspace.ironsspellbooks.api.util.*;
 import io.redspace.ironsspellbooks.capabilities.magic.*;
 import io.redspace.ironsspellbooks.entity.spells.ice_tomb.IceTombEntity;
 import net.minecraft.network.chat.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -20,16 +18,11 @@ import net.minecraft.world.level.Level;
 import java.util.*;
 
 @AutoSpellConfig
-public class SnowBurialSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "snow_burial");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.LEGENDARY)
-        .setSchoolResource(SchoolRegistry.ICE_RESOURCE)
-        .setMaxLevel(1)
-        .setCooldownSeconds(240)
-        .build();
+public class SnowBurialSpell extends GenesisSpell {
+    public static final String ID = "snow_burial";
 
     public SnowBurialSpell() {
+        super(ID, SchoolRegistry.ICE_RESOURCE, SpellRarity.LEGENDARY, 1, 240);
         this.baseManaCost = 600;
         this.castTime = 80;
     }
@@ -45,16 +38,6 @@ public class SnowBurialSpell extends AbstractSpell {
                 "ui.irons_spellbooks.duration", Utils.timeFromTicks(getDuration(), 1)
             )
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

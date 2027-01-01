@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -9,12 +8,9 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -25,16 +21,10 @@ import java.util.List;
 
 @AutoSpellConfig
 public class GutrenderPunctureSpell extends ChaosBaseSpell {
-    private final ResourceLocation spellId = Genesis.id("gutrender_puncture");
-    private final DefaultConfig defaultConfig;
+    public static final String ID = "gutrender_puncture";
 
     public GutrenderPunctureSpell() {
-        this.defaultConfig = new DefaultConfig()
-                .setMinRarity(SpellRarity.COMMON)
-                .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-                .setMaxLevel(3)
-                .setCooldownSeconds(20.0F)
-                .build();
+        super(ID, SpellRarity.COMMON, 3, 20);
         this.manaCostPerLevel = 50;
         this.baseSpellPower = 8;
         this.spellPowerPerLevel = 3;
@@ -45,16 +35,6 @@ public class GutrenderPunctureSpell extends ChaosBaseSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getSpellPower(spellLevel, caster), 1)));
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
     }
 
     @Override

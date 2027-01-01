@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.content.spell.fire;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
@@ -8,10 +8,8 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
 import io.redspace.ironsspellbooks.entity.spells.fiery_dagger.FieryDaggerEntity;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import miku.united_as_one.genesis.Genesis;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,9 +19,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 @AutoSpellConfig
-public class BlazingBladeBarrageSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "blazing_blade_barrage");
-    private final DefaultConfig defaultConfig;
+public class BlazingBladeBarrageSpell extends GenesisSpell {
+    public static final String ID = "blazing_blade_barrage";
 
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
@@ -32,12 +29,7 @@ public class BlazingBladeBarrageSpell extends AbstractSpell {
     }
 
     public BlazingBladeBarrageSpell() {
-        this.defaultConfig = new DefaultConfig()
-                .setMinRarity(SpellRarity.UNCOMMON)
-                .setSchoolResource(SchoolRegistry.FIRE_RESOURCE)
-                .setMaxLevel(3)
-                .setCooldownSeconds(50.0F)
-                .build();
+        super(ID, SchoolRegistry.FIRE_RESOURCE, SpellRarity.UNCOMMON, 3, 50);
         this.manaCostPerLevel = 100;
         this.baseSpellPower = 8;
         this.spellPowerPerLevel = 3;
@@ -48,16 +40,6 @@ public class BlazingBladeBarrageSpell extends AbstractSpell {
     @Override
     public CastType getCastType() {
         return CastType.INSTANT;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.spellId;
     }
 
     @Override

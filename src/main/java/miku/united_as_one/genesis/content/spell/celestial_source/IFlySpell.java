@@ -1,18 +1,14 @@
 package miku.united_as_one.genesis.content.spell.celestial_source;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.EffectRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,30 +18,15 @@ import java.util.List;
 
 @AutoSpellConfig
 public class IFlySpell extends CelestialSourceBaseSpell {
-    private final ResourceLocation spellId = Genesis.id("i_fly");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.COMMON)
-            .setSchoolResource(SpellSchoolRegistry.CELESTIAL_SOURCE_RESOURCE)
-            .setMaxLevel(3)
-            .setCooldownSeconds(50)
-            .build();
+    public static final String ID = "i_fly";
 
     public IFlySpell() {
+        super(ID, SpellRarity.COMMON, 3, 50);
         this.manaCostPerLevel = 50;
         this.baseSpellPower = 180;
         this.spellPowerPerLevel = 120;
         this.castTime = 100;
         this.baseManaCost = 100;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

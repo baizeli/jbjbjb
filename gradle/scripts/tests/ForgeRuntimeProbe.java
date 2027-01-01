@@ -75,7 +75,7 @@ public final class ForgeRuntimeProbe {
             reading.get(10, TimeUnit.SECONDS);
             Set<String> required = new HashSet<>(List.of("miku.united_as_one.genesis.Genesis",
                     "miku.united_as_one.genesis.mixin.ironsspellbooks.api.spells.SpellRarityMixin",
-                    "miku.united_as_one.genesis.effect.spell.chaos.WarpedBarrierEffect"));
+                    "miku.united_as_one.genesis.content.effect.chaos.WarpedBarrierEffect"));
             if (client) required.add("miku.united_as_one.genesis.client.spellhud.SpellCardAnimationState");
             if (process.exitValue() != 0 || !ready.get() || !nativeLoaded.get() || failed.get() || !restored.containsAll(required))
                 throw new IOException("Forge acceptance failed: exit=" + process.exitValue() + ", ready=" + ready + ", Native="

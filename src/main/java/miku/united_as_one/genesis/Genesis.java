@@ -1,5 +1,9 @@
 package miku.united_as_one.genesis;
 
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
+import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
+import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import com.mojang.logging.LogUtils;
 import dev.xkmc.l2library.base.L2Registrate;
 import miku.united_as_one.genesis.client.ClientSetup;

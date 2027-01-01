@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.events;
 
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.SpellAttributesRegistry;
+import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;

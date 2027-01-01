@@ -1,15 +1,14 @@
 package miku.united_as_one.genesis.content.spell.eldritch;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.entity.mobs.wizards.fire_boss.FireBossEntity;
 import io.redspace.ironsspellbooks.registries.EntityRegistry;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -18,32 +17,16 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
 @AutoSpellConfig
-public class SilentAbyssalRealmSpell extends AbstractSpell {
-    private final ResourceLocation spellId = Genesis.id("silent_abyssal_realm");
-    private final DefaultConfig defaultConfig;
+public class SilentAbyssalRealmSpell extends GenesisSpell {
+    public static final String ID = "silent_abyssal_realm";
 
     public SilentAbyssalRealmSpell() {
-        this.defaultConfig = new DefaultConfig()
-                .setMinRarity(SpellRarity.LEGENDARY)
-                .setSchoolResource(SchoolRegistry.ELDRITCH_RESOURCE)
-                .setMaxLevel(1)
-                .setCooldownSeconds(0.0F)
-                .build();
+        super(ID, SchoolRegistry.ELDRITCH_RESOURCE, SpellRarity.LEGENDARY, 1, 0);
         this.manaCostPerLevel = 0;
         this.baseSpellPower = 0;
         this.spellPowerPerLevel = 0;
         this.castTime = 200;
         this.baseManaCost = 200000;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
     }
 
     @Override

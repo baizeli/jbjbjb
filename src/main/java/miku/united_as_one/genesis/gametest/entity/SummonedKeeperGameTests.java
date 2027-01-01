@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.capabilities.magic.SummonManager;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
-import miku.united_as_one.genesis.registries.SpellRegistry;
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityType;

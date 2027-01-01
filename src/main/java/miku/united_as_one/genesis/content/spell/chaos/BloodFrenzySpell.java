@@ -1,18 +1,14 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.EffectRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,30 +18,15 @@ import java.util.List;
 
 @AutoSpellConfig
 public class BloodFrenzySpell extends ChaosBaseSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "blood_frenzy");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.COMMON)
-        .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-        .setMaxLevel(3)
-        .setCooldownSeconds(102)
-        .build();
+    public static final String ID = "blood_frenzy";
 
     public BloodFrenzySpell() {
+        super(ID, SpellRarity.COMMON, 3, 102);
         this.baseManaCost = 500;
         this.manaCostPerLevel = 100;
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 1;
         this.castTime = 100;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

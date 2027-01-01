@@ -1,18 +1,14 @@
 package miku.united_as_one.genesis.content.spell.fire;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
-import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
 import miku.united_as_one.genesis.content.spell.summon.PairedSummonSpell;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -22,31 +18,15 @@ import net.minecraft.world.item.ItemStack;
 
 @AutoSpellConfig
 public final class SummonKeeperSpell extends PairedSummonSpell<SummonedKeeperEntity> {
-    private static final ResourceLocation ID = Genesis.id("summon_keeper");
-    private static final DefaultConfig CONFIG = new DefaultConfig()
-            .setMinRarity(SpellRarity.LEGENDARY)
-            .setSchoolResource(SchoolRegistry.FIRE_RESOURCE)
-            .setMaxLevel(6)
-            .setCooldownSeconds(180)
-            .build();
+    public static final String ID = "summon_keeper";
 
     public SummonKeeperSpell() {
-        super(20 * 90);
+        super(ID, SchoolRegistry.FIRE_RESOURCE, 6, 180, 20 * 90);
         manaCostPerLevel = 50;
         baseSpellPower = 10;
         spellPowerPerLevel = 10;
         castTime = 60;
         baseManaCost = 50;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return ID;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return CONFIG;
     }
 
     @Override

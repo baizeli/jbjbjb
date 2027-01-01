@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.registries;
+package miku.united_as_one.genesis.content.spell.attribute;
 
 import io.redspace.ironsspellbooks.api.attribute.MagicPercentAttribute;
 import miku.united_as_one.genesis.Genesis;

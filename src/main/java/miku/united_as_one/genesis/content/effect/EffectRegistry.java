@@ -1,9 +1,9 @@
-package miku.united_as_one.genesis.registries;
+package miku.united_as_one.genesis.content.effect;
 
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.effect.spell.chaos.*;
-import miku.united_as_one.genesis.effect.spell.celestial_source.IFlyEffect;
+import miku.united_as_one.genesis.content.effect.chaos.*;
+import miku.united_as_one.genesis.content.effect.celestial_source.IFlyEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -14,7 +14,7 @@ import net.minecraftforge.registries.RegistryObject;
 import org.jetbrains.annotations.NotNull;
 
 public final class EffectRegistry {
-    public static final DeferredRegister<MobEffect> MOB_EFFECTS =
+    private static final DeferredRegister<MobEffect> MOB_EFFECTS =
             DeferredRegister.create(Registries.MOB_EFFECT, Genesis.MOD_ID);
 
     public static final RegistryObject<MobEffect> BLOOD_FRENZY =
@@ -45,6 +45,9 @@ public final class EffectRegistry {
 
     public static final RegistryObject<MobEffect> MANA_SHIELD =
             MOB_EFFECTS.register("mana_shield", () -> new MobEffect(MobEffectCategory.BENEFICIAL, 0x4682B4) {});
+
+    private EffectRegistry() {
+    }
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.celestial_source;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -10,12 +9,9 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.RecastInstance;
 import io.redspace.ironsspellbooks.damage.SpellDamageSource;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorProjectileEntity;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,15 +26,10 @@ public class MeteorSpell extends CelestialSourceBaseSpell {
     private static final float STAR_DAMAGE_MULTIPLIER = 0.5F;
     private static final float STAR_RADIUS = 4.0F;
 
-    private final ResourceLocation spellId = Genesis.id("meteor");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-            .setMinRarity(SpellRarity.LEGENDARY)
-            .setSchoolResource(SpellSchoolRegistry.CELESTIAL_SOURCE_RESOURCE)
-            .setMaxLevel(5)
-            .setCooldownSeconds(15)
-            .build();
+    public static final String ID = "meteor";
 
     public MeteorSpell() {
+        super(ID, SpellRarity.LEGENDARY, 5, 15);
         this.manaCostPerLevel = 15;
         this.baseSpellPower = 8;
         this.spellPowerPerLevel = 0;
@@ -53,16 +44,6 @@ public class MeteorSpell extends CelestialSourceBaseSpell {
                 Component.translatable("ui.irons_spellbooks.blast_count", getRecastCount(spellLevel, caster)),
                 Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(STAR_RADIUS, 1))
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return this.spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return this.defaultConfig;
     }
 
     @Override

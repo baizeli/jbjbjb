@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastType;
@@ -9,9 +8,7 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.spell.chaos.reverse_plague.ReversePlagueBindings;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -26,16 +23,10 @@ import java.util.Objects;
 @AutoSpellConfig
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ReversePlagueSpell extends ChaosBaseSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "reverse_plague");
-    private final DefaultConfig defaultConfig;
+    public static final String ID = "reverse_plague";
 
     public ReversePlagueSpell() {
-        this.defaultConfig = new DefaultConfig()
-                .setMinRarity(SpellRarity.LEGENDARY)
-                .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-                .setMaxLevel(1)
-                .setCooldownSeconds(90F)
-                .build();
+        super(ID, SpellRarity.LEGENDARY, 1, 90);
         this.manaCostPerLevel = 0;
         this.baseSpellPower = 0;
         this.spellPowerPerLevel = 0;
@@ -46,16 +37,6 @@ public class ReversePlagueSpell extends ChaosBaseSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of();
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

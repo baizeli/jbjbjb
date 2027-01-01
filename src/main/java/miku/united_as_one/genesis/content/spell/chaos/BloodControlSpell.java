@@ -1,6 +1,5 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
@@ -16,11 +15,9 @@ import miku.united_as_one.genesis.combat.meleeproj.MeleeProjResources;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.registries.ItemRegistry;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
-import miku.united_as_one.genesis.content.spell.InnateRarity;
+import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,30 +30,15 @@ import java.util.Optional;
 @AutoSpellConfig
 public class BloodControlSpell extends ChaosBaseSpell {
     private static final float HEALTH_COST_PERCENT = 0.07F;
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "blood_control");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.COMMON)
-        .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-        .setMaxLevel(6)
-        .setCooldownSeconds(5)
-        .build();
+    public static final String ID = "blood_control";
 
     public BloodControlSpell() {
+        super(ID, SpellRarity.COMMON, 6, 5);
         this.baseManaCost = 30;
         this.manaCostPerLevel = 15;
         this.baseSpellPower = 5;
         this.spellPowerPerLevel = 2;
         this.castTime = 10;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

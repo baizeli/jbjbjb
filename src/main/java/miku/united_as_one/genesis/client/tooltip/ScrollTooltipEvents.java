@@ -6,7 +6,7 @@ import miku.united_as_one.genesis.Genesis;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderEffect;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisItemShaderRegistry;
 import miku.united_as_one.genesis.client.gui.manuscript.SpellLearningBackground;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
+import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.world.item.ItemStack;

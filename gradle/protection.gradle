@@ -78,7 +78,7 @@ tasks.register('protectedProbeJar', miku.united_as_one.build.protection.Protecte
     modVersion.set(project.mod_version.toString())
     protectedNames.set([
             'miku/united_as_one/genesis/Genesis',
-            'miku/united_as_one/genesis/effect/spell/chaos/WarpedBarrierEffect',
+            'miku/united_as_one/genesis/content/effect/chaos/WarpedBarrierEffect',
             'miku/united_as_one/genesis/mixin/ironsspellbooks/api/spells/SpellRarityMixin',
             'miku/united_as_one/genesis/client/spellhud/SpellCardAnimationState'
     ] as Set)

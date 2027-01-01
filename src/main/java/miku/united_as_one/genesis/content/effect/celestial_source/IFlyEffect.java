@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.effect.spell.celestial_source;
+package miku.united_as_one.genesis.content.effect.celestial_source;
 
 import miku.united_as_one.genesis.Genesis;
 import net.minecraft.world.effect.MobEffect;

@@ -1,13 +1,9 @@
 package miku.united_as_one.genesis.content.spell.chaos;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.spells.*;
-import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.SpellSchoolRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -15,30 +11,15 @@ import net.minecraft.world.level.Level;
 
 @AutoSpellConfig
 public class BloodRitualSpell extends ChaosBaseSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "blood_ritual");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.LEGENDARY)
-        .setSchoolResource(SpellSchoolRegistry.CHAOS_RESOURCE)
-        .setMaxLevel(1)
-        .setCooldownSeconds(120)
-        .build();
+    public static final String ID = "blood_ritual";
 
     public BloodRitualSpell() {
+        super(ID, SpellRarity.LEGENDARY, 1, 120);
         this.manaCostPerLevel = 0;
         this.baseSpellPower = 1;
         this.spellPowerPerLevel = 0;
         this.castTime = 0;
         this.baseManaCost = 0;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

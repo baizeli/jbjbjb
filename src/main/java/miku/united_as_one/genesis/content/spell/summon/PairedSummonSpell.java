@@ -1,7 +1,9 @@
 package miku.united_as_one.genesis.content.spell.summon;
 
+import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
+import net.minecraft.resources.ResourceLocation;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
 import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.ICastDataSerializable;
@@ -26,11 +28,13 @@ import java.util.List;
 import java.util.Objects;
 
 /** Shared placement, ownership and recast lifecycle for a pair of summoned mobs. */
-public abstract class PairedSummonSpell<T extends Mob & SummonedAlly> extends AbstractSpell {
+public abstract class PairedSummonSpell<T extends Mob & SummonedAlly> extends GenesisSpell {
     private static final int PAIR_SIZE = 2;
     private final int duration;
 
-    protected PairedSummonSpell(int durationTicks) {
+    protected PairedSummonSpell(String id, ResourceLocation school, int maxLevel, double cooldownSeconds,
+                                int durationTicks) {
+        super(id, school, SpellRarity.LEGENDARY, maxLevel, cooldownSeconds);
         duration = durationTicks;
     }
 

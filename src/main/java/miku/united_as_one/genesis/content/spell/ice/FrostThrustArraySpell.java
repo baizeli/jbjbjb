@@ -1,7 +1,6 @@
 package miku.united_as_one.genesis.content.spell.ice;
 
-import miku.united_as_one.genesis.Genesis;
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
@@ -12,7 +11,6 @@ import io.redspace.ironsspellbooks.entity.spells.ray_of_frost.RayOfFrostVisualEn
 import io.redspace.ironsspellbooks.entity.spells.target_area.TargetedAreaEntity;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.minecraft.network.chat.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
@@ -20,16 +18,11 @@ import net.minecraft.world.phys.*;
 import java.util.*;
 
 @AutoSpellConfig
-public class FrostThrustArraySpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "frost_thrust_array");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.LEGENDARY)
-        .setSchoolResource(SchoolRegistry.ICE_RESOURCE)
-        .setMaxLevel(3)
-        .setCooldownSeconds(60)
-        .build();
+public class FrostThrustArraySpell extends GenesisSpell {
+    public static final String ID = "frost_thrust_array";
 
     public FrostThrustArraySpell() {
+        super(ID, SchoolRegistry.ICE_RESOURCE, SpellRarity.LEGENDARY, 3, 60);
         this.manaCostPerLevel = 25;
         this.baseSpellPower = 6;
         this.spellPowerPerLevel = 2;
@@ -47,16 +40,6 @@ public class FrostThrustArraySpell extends AbstractSpell {
                 "ui.irons_spellbooks.radius", Utils.stringTruncation(getRadius(), 1)
             )
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override

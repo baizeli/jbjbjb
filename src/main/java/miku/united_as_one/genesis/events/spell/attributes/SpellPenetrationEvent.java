@@ -4,7 +4,7 @@ import io.redspace.ironsspellbooks.api.events.SpellDamageEvent;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.SpellAttributesRegistry;
+import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistry;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraftforge.eventbus.api.SubscribeEvent;

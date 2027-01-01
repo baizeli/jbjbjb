@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.events.spell.chaos;
 
-import miku.united_as_one.genesis.registries.EffectRegistry;
+import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;

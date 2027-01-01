@@ -1,15 +1,13 @@
 package miku.united_as_one.genesis.content.spell.evocation;
 
-import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.spell.GenesisSpell;
 import miku.united_as_one.genesis.content.entity.projectile.ThrownIron;
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
 import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.*;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.*;
 import net.minecraft.network.chat.*;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -17,16 +15,11 @@ import net.minecraft.world.level.Level;
 import java.util.*;
 
 @AutoSpellConfig
-public class MultiIronSpellSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(Genesis.MOD_ID, "multi_iron_spell");
-    private final DefaultConfig defaultConfig = new DefaultConfig()
-        .setMinRarity(SpellRarity.COMMON)
-        .setSchoolResource(SchoolRegistry.EVOCATION_RESOURCE)
-        .setMaxLevel(10)
-        .setCooldownSeconds(20)
-        .build();
+public class MultiIronSpellSpell extends GenesisSpell {
+    public static final String ID = "multi_iron_spell";
 
     public MultiIronSpellSpell() {
+        super(ID, SchoolRegistry.EVOCATION_RESOURCE, SpellRarity.COMMON, 10, 20);
         this.manaCostPerLevel = 16;
         this.baseSpellPower = 0;
         this.spellPowerPerLevel = 0;
@@ -44,16 +37,6 @@ public class MultiIronSpellSpell extends AbstractSpell {
                 "ui.irons_spellbooks.projectile_count", getRecastCount(spellLevel, caster)
             )
         );
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
-    public DefaultConfig getDefaultConfig() {
-        return defaultConfig;
     }
 
     @Override
