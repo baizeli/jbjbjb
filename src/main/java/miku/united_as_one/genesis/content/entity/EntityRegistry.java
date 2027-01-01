@@ -10,9 +10,9 @@ import miku.united_as_one.genesis.content.entity.protected_zombie.ProtectedZombi
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.BloodBossFireEruptionAoe;
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodField;
-import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorProjectileEntity;
-import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorShockwaveEntity;
-import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorStarEntity;
+import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
+import miku.united_as_one.genesis.content.entity.meteor.MeteorShockwaveEntity;
+import miku.united_as_one.genesis.content.entity.meteor.MeteorStarEntity;
 import miku.united_as_one.genesis.content.entity.summon.warden.SummonedWardenEntity;
 import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;

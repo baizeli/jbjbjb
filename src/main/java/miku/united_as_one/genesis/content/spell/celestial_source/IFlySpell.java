@@ -64,8 +64,7 @@ public class IFlySpell extends CelestialSourceBaseSpell {
     }
 
     private int getDuration(int spellLevel, LivingEntity caster) {
-        int[] durations = {60, 120, 180};
-        int baseDuration = durations[Math.min(spellLevel - 1, durations.length - 1)] * 20;
+        int baseDuration = Math.max(1, Math.min(3, spellLevel)) * 60 * 20;
         return baseDuration + (int) ((getSpellPower(spellLevel, caster) - 1.0F) * 40);
     }
 }

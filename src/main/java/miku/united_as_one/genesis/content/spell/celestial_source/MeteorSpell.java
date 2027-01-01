@@ -9,7 +9,7 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.RecastInstance;
 import io.redspace.ironsspellbooks.damage.SpellDamageSource;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorProjectileEntity;
+import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
@@ -76,11 +76,12 @@ public class MeteorSpell extends CelestialSourceBaseSpell {
         }
 
         if (!level.isClientSide) {
+            float damage = getDamage(spellLevel, entity);
             MeteorProjectileEntity projectile = new MeteorProjectileEntity(
                     level,
                     entity,
-                    getDamage(spellLevel, entity),
-                    getDamage(spellLevel, entity) * STAR_DAMAGE_MULTIPLIER,
+                    damage,
+                    damage * STAR_DAMAGE_MULTIPLIER,
                     STAR_RADIUS
             );
             projectile.shootFromRotation(entity, entity.getXRot(), entity.getYRot(), 0.0F, PROJECTILE_SPEED, 0.0F);

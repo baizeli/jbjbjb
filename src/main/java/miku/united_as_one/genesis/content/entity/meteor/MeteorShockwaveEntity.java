@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.content.entity.spell.celestial_source;
+package miku.united_as_one.genesis.content.entity.meteor;
 
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.nbt.CompoundTag;

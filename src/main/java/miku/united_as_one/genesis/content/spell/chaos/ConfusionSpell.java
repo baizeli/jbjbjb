@@ -8,7 +8,7 @@ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.spells.SpellAnimations;
 import io.redspace.ironsspellbooks.api.util.AnimationHolder;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorShockwaveEntity;
+import miku.united_as_one.genesis.content.entity.meteor.MeteorShockwaveEntity;
 import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import net.minecraft.util.Mth;
 import net.minecraft.network.chat.Component;
