@@ -1,7 +1,8 @@
 package miku.united_as_one.genesis.workbench.registry;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchRecipe;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchRecipe;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchSerializer;
 import miku.united_as_one.genesis.workbench.arcane_cauldron.ArcaneCauldronRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -16,7 +17,7 @@ public final class RecipeSerializerRegistry {
     public static final RegistryObject<RecipeSerializer<ArcaneCauldronRecipe>> ARCANE_CAULDRON =
             RECIPE_SERIALIZERS.register("arcane_cauldron", ArcaneCauldronRecipe.Serializer::new);
     public static final RegistryObject<RecipeSerializer<ArcaneWorkbenchRecipe>> ARCANE_WORKBENCH =
-            RECIPE_SERIALIZERS.register("arcane_workbench_recipe", ArcaneWorkbenchRecipe.Serializer::new);
+            RECIPE_SERIALIZERS.register("arcane_workbench_recipe", ArcaneWorkbenchSerializer::new);
 
     private RecipeSerializerRegistry() {
     }

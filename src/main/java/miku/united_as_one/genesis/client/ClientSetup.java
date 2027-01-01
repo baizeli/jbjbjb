@@ -15,7 +15,7 @@ import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
-import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;
+import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;

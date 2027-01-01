@@ -1,6 +1,7 @@
 package miku.united_as_one.genesis.workbench.arcane;
 
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchMenu;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;

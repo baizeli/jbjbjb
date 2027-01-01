@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import dev.xkmc.l2library.base.L2Registrate;
 import miku.united_as_one.genesis.client.ClientSetup;
 import miku.united_as_one.genesis.compat.terrablender.GenesisTerraBlender;
+import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;

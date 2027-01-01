@@ -2,7 +2,10 @@ package miku.united_as_one.genesis.workbench.arcane;
 
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.transfer.IRecipeTransferInfo;
-import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlockEntity;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchMenu;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchRecipe;
+import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.crafting.Ingredient;

@@ -1,9 +1,6 @@
-package miku.united_as_one.genesis.workbench.registry;
+package miku.united_as_one.genesis.content.block.workbench;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchBlockEntity;
-import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchMenu;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraftforge.common.extensions.IForgeMenuType;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -17,10 +14,7 @@ public final class MenuTypeRegistry {
 
     public static final RegistryObject<MenuType<ArcaneWorkbenchMenu>> ARCANE_WORKBENCH =
             MENU_TYPES.register("arcane_workbench_menu", () -> IForgeMenuType.create((windowId, inventory, data) -> {
-                BlockPos pos = data.readBlockPos();
-                if (inventory.player.level().getBlockEntity(pos) instanceof ArcaneWorkbenchBlockEntity workbench) {
-                    return new ArcaneWorkbenchMenu(MenuTypeRegistry.ARCANE_WORKBENCH.get(), windowId, inventory, workbench);
-                }
+                data.readBlockPos(); // Retain the existing open-screen payload. The client uses slot sync only.
                 return new ArcaneWorkbenchMenu(MenuTypeRegistry.ARCANE_WORKBENCH.get(), windowId, inventory);
             }));
 
