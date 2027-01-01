@@ -1,4 +1,11 @@
 {
+  "commands.genius_genesis.ore_missing": "水平范围 %2$s 格内的已加载区块中没有找到 %1$s 矿石。",
+  "commands.genius_genesis.ore_found": "最近的 %1$s 矿石为 %2$s，位于 %3$s %4$s %5$s，距离 %6$s 格。",
+  "commands.genius_genesis.scanning": "正在搜索 %s 个区块范围内的源流森林……",
+  "commands.genius_genesis.no_forest": "在 %s 个区块范围内未找到源流森林。",
+  "commands.genius_genesis.unsafe_forest": "源流森林中未找到安全落点，已取消传送。",
+  "commands.genius_genesis.forest_found": "已传送至源流森林，坐标为 %s %s %s。",
+  "commands.genius_genesis.search_failed": "源流森林传送失败。",
   "key.categories.genius_genesis": "Genius Genesis",
   "key.genius_genesis.toggle_spell_card_hud": "开关法术卡牌栏",
   "message.genius_genesis.spell_card_hud.enabled": "已启用右侧法术卡牌栏",

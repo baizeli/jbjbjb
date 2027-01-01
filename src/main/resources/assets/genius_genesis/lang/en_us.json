@@ -1,4 +1,11 @@
 {
+  "commands.genius_genesis.ore_missing": "No loaded %s ore found within %s blocks horizontally.",
+  "commands.genius_genesis.ore_found": "Nearest %s ore is %s at %s %s %s (%s blocks)",
+  "commands.genius_genesis.scanning": "Searching for Source Forest within %s chunks…",
+  "commands.genius_genesis.no_forest": "No Source Forest found within %s chunks.",
+  "commands.genius_genesis.unsafe_forest": "No safe landing found in the Source Forest. Teleport cancelled.",
+  "commands.genius_genesis.forest_found": "Teleported to Source Forest at %s %s %s.",
+  "commands.genius_genesis.search_failed": "Source Forest teleport failed.",
   "key.categories.genius_genesis": "Genius Genesis",
   "key.genius_genesis.toggle_spell_card_hud": "Toggle spell card HUD",
   "message.genius_genesis.spell_card_hud.enabled": "Right-side spell card HUD enabled",

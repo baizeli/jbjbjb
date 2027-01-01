@@ -17,12 +17,10 @@ import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistr
 import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 import miku.united_as_one.genesis.content.worldgen.FeatureRegistry;
 import miku.united_as_one.genesis.data.equipment.ModEquipmentStatsConfigs;
-import miku.united_as_one.genesis.events.CommonEventHandler;
 import miku.united_as_one.genesis.network.GenesisNetwork;
 import miku.united_as_one.genesis.registries.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.DistExecutor;
 import net.minecraftforge.fml.common.Mod;
@@ -64,8 +62,6 @@ public class Genesis {
 
         modBus.addListener(Genesis::commonSetup);
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> ClientSetup.register(modBus));
-
-        MinecraftForge.EVENT_BUS.register(new CommonEventHandler());
     }
 
     public static ResourceLocation id(String path) {
