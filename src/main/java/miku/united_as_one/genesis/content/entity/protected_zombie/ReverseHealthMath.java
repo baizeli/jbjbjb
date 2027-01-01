@@ -1,9 +1,9 @@
-package miku.united_as_one.genesis.combat.protectedhealth;
+package miku.united_as_one.genesis.content.entity.protected_zombie;
 
 public final class ReverseHealthMath {
     private ReverseHealthMath() {}
     public static float full(float max) { return -Math.abs(max); }
-    public static float damage(float value, float amount) { return value + Math.max(0, amount); }
+    public static float damage(float value, float amount) { return Math.min(0, value + Math.max(0, amount)); }
     public static float limitIncomingDamage(float amount, float limit) {
         if (!Float.isFinite(amount) || amount <= 0 || limit <= 0) {
             return amount == Float.POSITIVE_INFINITY ? Math.max(0, limit) : 0;

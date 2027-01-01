@@ -11,8 +11,8 @@ def executableChecks = [
     'client.spellhud.SpellSchoolColorsTest',
     'client.spellhud.nativebridge.PureJavaBackendTest',
     'combat.autoswing.HoldActivationGateTest',
-    'combat.protectedhealth.ProtectedHealthCipherTest',
-    'combat.protectedhealth.ReverseHealthMathTest',
+    'content.entity.protected_zombie.ProtectedHealthCipherTest',
+    'content.entity.protected_zombie.ReverseHealthMathTest',
     'compat.curios.TickSnapshotCacheTest',
     'content.ContentPackageMigrationTest'
 ]

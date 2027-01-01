@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.combat.protectedhealth;
+package miku.united_as_one.genesis.content.entity.protected_zombie;
 
 import java.nio.charset.StandardCharsets;
 
