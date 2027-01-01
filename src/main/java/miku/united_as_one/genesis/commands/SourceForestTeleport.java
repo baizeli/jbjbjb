@@ -45,7 +45,7 @@ public final class SourceForestTeleport {
         origin = new BlockPos(player.getBlockX(), level.getSeaLevel(), player.getBlockZ());
         var generator = level.getChunkSource();
         search = new ForestSearch(generator.getGenerator().getBiomeSource(), generator.randomState().sampler(),
-                origin, radius, level.getMinBuildHeight(), level.getMaxBuildHeight());
+                origin, radius);
         result = CompletableFuture.supplyAsync(search::find, Util.backgroundExecutor());
     }
 
