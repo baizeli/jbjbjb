@@ -14,64 +14,28 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
-public class ChaosSpellArmorModel<T extends LivingEntity> extends EntityModel<T> {
+final class ChaosSpellArmorModel extends EntityModel<LivingEntity> {
 	private final ModelPart bipedHead;
-	private final ModelPart armorHead;
-	private final ModelPart dyeHat;
-	private final ModelPart bone3;
-	private final ModelPart skull;
-	private final ModelPart bone2;
-	private final ModelPart side;
-	private final ModelPart bone;
-	private final ModelPart bone9;
 	private final ModelPart bipedBody;
-	private final ModelPart armorBody;
-	private final ModelPart bone4;
 	private final ModelPart bipedRightArm;
-	private final ModelPart armorRightArm;
-	private final ModelPart bone8;
-	private final ModelPart bone5;
 	private final ModelPart bipedLeftArm;
-	private final ModelPart armorLeftArm;
-	private final ModelPart bone7;
-	private final ModelPart bone6;
 	private final ModelPart bipedLeftLeg;
 	private final ModelPart armorLeftLeg;
-	private final ModelPart leftskirt;
 	private final ModelPart armorLeftBoot;
 	private final ModelPart bipedRightLeg;
 	private final ModelPart armorRightLeg;
-	private final ModelPart rightskirt;
 	private final ModelPart armorRightBoot;
 
 	public ChaosSpellArmorModel(ModelPart root) {
 		this.bipedHead = root.getChild("bipedHead");
-		this.armorHead = this.bipedHead.getChild("armorHead");
-		this.dyeHat = this.armorHead.getChild("dyeHat");
-		this.bone3 = this.dyeHat.getChild("bone3");
-		this.skull = this.dyeHat.getChild("skull");
-		this.bone2 = this.skull.getChild("bone2");
-		this.side = this.dyeHat.getChild("side");
-		this.bone = this.dyeHat.getChild("bone");
-		this.bone9 = this.dyeHat.getChild("bone9");
 		this.bipedBody = root.getChild("bipedBody");
-		this.armorBody = this.bipedBody.getChild("armorBody");
-		this.bone4 = this.armorBody.getChild("bone4");
 		this.bipedRightArm = root.getChild("bipedRightArm");
-		this.armorRightArm = this.bipedRightArm.getChild("armorRightArm");
-		this.bone8 = this.armorRightArm.getChild("bone8");
-		this.bone5 = this.bone8.getChild("bone5");
 		this.bipedLeftArm = root.getChild("bipedLeftArm");
-		this.armorLeftArm = this.bipedLeftArm.getChild("armorLeftArm");
-		this.bone7 = this.armorLeftArm.getChild("bone7");
-		this.bone6 = this.bone7.getChild("bone6");
 		this.bipedLeftLeg = root.getChild("bipedLeftLeg");
 		this.armorLeftLeg = this.bipedLeftLeg.getChild("armorLeftLeg");
-		this.leftskirt = this.armorLeftLeg.getChild("leftskirt");
 		this.armorLeftBoot = this.bipedLeftLeg.getChild("armorLeftBoot");
 		this.bipedRightLeg = root.getChild("bipedRightLeg");
 		this.armorRightLeg = this.bipedRightLeg.getChild("armorRightLeg");
-		this.rightskirt = this.armorRightLeg.getChild("rightskirt");
 		this.armorRightBoot = this.bipedRightLeg.getChild("armorRightBoot");
 	}
 
@@ -226,52 +190,36 @@ public class ChaosSpellArmorModel<T extends LivingEntity> extends EntityModel<T>
 	}
 
 	@Override
-	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(LivingEntity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 
 	}
 
-	public void copyFrom(HumanoidModel<?> source, EquipmentSlot slot) {
-		this.young = source.young;
-		this.riding = source.riding;
-		this.attackTime = source.attackTime;
-		this.bipedHead.copyFrom(source.head);
-		this.bipedBody.copyFrom(source.body);
-		this.bipedRightArm.copyFrom(source.rightArm);
-		this.bipedLeftArm.copyFrom(source.leftArm);
-		this.bipedRightLeg.copyFrom(source.rightLeg);
-		this.bipedLeftLeg.copyFrom(source.leftLeg);
-		setSlotVisible(slot);
+	static int mask(EquipmentSlot slot) {
+		return 1 << slot.ordinal();
 	}
 
-	private void setSlotVisible(EquipmentSlot slot) {
-		setAllVisible(false);
-		switch (slot) {
-			case HEAD -> this.bipedHead.visible = true;
-			case CHEST -> {
-				this.bipedBody.visible = true;
-				this.bipedRightArm.visible = true;
-				this.bipedLeftArm.visible = true;
-			}
-			case LEGS -> {
-				this.bipedBody.visible = true;
-				this.bipedRightLeg.visible = true;
-				this.bipedLeftLeg.visible = true;
-			}
-			case FEET -> {
-				this.bipedRightLeg.visible = true;
-				this.bipedLeftLeg.visible = true;
-			}
+	void copyFrom(HumanoidModel<?> source, int mask) {
+		boolean helmet = (mask & mask(EquipmentSlot.HEAD)) != 0;
+		boolean chest = (mask & mask(EquipmentSlot.CHEST)) != 0;
+		boolean legs = (mask & mask(EquipmentSlot.LEGS)) != 0;
+		boolean boots = (mask & mask(EquipmentSlot.FEET)) != 0;
+		bipedHead.visible = helmet;
+		bipedBody.visible = bipedRightArm.visible = bipedLeftArm.visible = chest;
+		bipedLeftLeg.visible = bipedRightLeg.visible = legs || boots;
+		armorLeftLeg.visible = armorRightLeg.visible = legs;
+		armorLeftBoot.visible = armorRightBoot.visible = boots;
+		if (helmet) bipedHead.copyFrom(source.head);
+		if (chest) {
+			bipedBody.copyFrom(source.body);
+			bipedRightArm.copyFrom(source.rightArm);
+			bipedLeftArm.copyFrom(source.leftArm);
+		}
+		if (legs || boots) {
+			bipedRightLeg.copyFrom(source.rightLeg);
+			bipedLeftLeg.copyFrom(source.leftLeg);
 		}
 	}
 
-	private void setAllVisible(boolean visible) {
-		this.bipedHead.visible = visible;
-		this.bipedBody.visible = visible;
-		this.bipedRightArm.visible = visible;
-		this.bipedLeftArm.visible = visible;
-		this.bipedLeftLeg.visible = visible;
-		this.bipedRightLeg.visible = visible;
-	}
 	@Override
 	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
 		bipedHead.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);

@@ -14,8 +14,8 @@ import io.redspace.ironsspellbooks.registries.MobEffectRegistry;
 import io.redspace.ironsspellbooks.setup.PacketDistributor;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.item.GenesisArmorMaterials;
-import miku.united_as_one.genesis.content.item.armor.GenesisArmorPiece;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -150,7 +150,7 @@ public final class GenesisArmorEvents {
 
     @Nullable
     private static GenesisArmorMaterials material(LivingEntity entity, EquipmentSlot slot) {
-        return entity.getItemBySlot(slot).getItem() instanceof GenesisArmorPiece armor ? armor.genesisMaterial() : null;
+        return entity.getItemBySlot(slot).getItem() instanceof GenesisArmorItem armor ? armor.genesisMaterial() : null;
     }
 
     @Nullable
@@ -176,7 +176,7 @@ public final class GenesisArmorEvents {
         int totalDamage = 0;
         for (int i = 0; i < armor.size(); i++) {
             ItemStack stack = armor.get(i);
-            if (!(stack.getItem() instanceof GenesisArmorPiece)) continue;
+            if (!(stack.getItem() instanceof GenesisArmorItem)) continue;
             int damage = stack.getDamageValue();
             if (damage <= 0) continue;
             totalDamage += damage;

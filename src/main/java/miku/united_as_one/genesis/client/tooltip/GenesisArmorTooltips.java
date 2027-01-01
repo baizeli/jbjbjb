@@ -1,14 +1,20 @@
 package miku.united_as_one.genesis.client.tooltip;
 
-import miku.united_as_one.genesis.content.item.GenesisArmorMaterials;
-import miku.united_as_one.genesis.content.item.armor.GenesisArmorPiece;
+import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ArmorItem;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
 
+@Mod.EventBusSubscriber(modid = Genesis.MOD_ID, value = Dist.CLIENT)
 public final class GenesisArmorTooltips {
     private static final ChatFormatting DIVINE = ChatFormatting.GOLD;
     private static final ChatFormatting VIOLET = ChatFormatting.LIGHT_PURPLE;
@@ -19,7 +25,10 @@ public final class GenesisArmorTooltips {
     private GenesisArmorTooltips() {
     }
 
-    public static void append(GenesisArmorPiece armor, List<Component> tooltip) {
+    @SubscribeEvent
+    public static void append(ItemTooltipEvent event) {
+        if (!(event.getItemStack().getItem() instanceof GenesisArmorItem armor)) return;
+        var tooltip = event.getToolTip();
         GenesisArmorMaterials material = armor.genesisMaterial();
         ChatFormatting color = color(material);
 
@@ -43,7 +52,7 @@ public final class GenesisArmorTooltips {
         }
     }
 
-    private static boolean hasPieceEffect(GenesisArmorPiece armor) {
+    private static boolean hasPieceEffect(GenesisArmorItem armor) {
         return armor.getType() == ArmorItem.Type.HELMET
                 && (armor.genesisMaterial() == GenesisArmorMaterials.DIVINE_METAL
                 || armor.genesisMaterial() == GenesisArmorMaterials.VIOLET_ZENITH

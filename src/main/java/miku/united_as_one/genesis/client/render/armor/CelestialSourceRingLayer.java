@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.client.render.armor;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import miku.united_as_one.genesis.content.item.armor.GenesisGeoArmorItem;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -15,17 +15,18 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.renderer.GeoArmorRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
-public class CelestialSourceRingLayer extends GeoRenderLayer<GenesisGeoArmorItem> {
-    private final GeoModel<GenesisGeoArmorItem> ringModel = new CelestialSourceRingModel();
+final class CelestialSourceRingLayer extends GeoRenderLayer<GenesisArmorItem> {
+    private final GeoModel<GenesisArmorItem> ringModel = new GenesisArmorModel(
+            "celestial_source_spell_ring", "celestial_source_spell_ring", "celestial_source_spell_armor");
 
-    public CelestialSourceRingLayer(GeoArmorRenderer<GenesisGeoArmorItem> renderer) {
+    public CelestialSourceRingLayer(GeoArmorRenderer<GenesisArmorItem> renderer) {
         super(renderer);
     }
 
     @Override
     public void render(
             PoseStack poseStack,
-            GenesisGeoArmorItem armor,
+            GenesisArmorItem armor,
             BakedGeoModel bakedModel,
             RenderType renderType,
             MultiBufferSource bufferSource,
@@ -34,21 +35,21 @@ public class CelestialSourceRingLayer extends GeoRenderLayer<GenesisGeoArmorItem
             int packedLight,
             int packedOverlay
     ) {
-        GeoArmorRenderer<GenesisGeoArmorItem> armorRenderer = (GeoArmorRenderer<GenesisGeoArmorItem>) this.renderer;
+        GeoArmorRenderer<GenesisArmorItem> armorRenderer = (GeoArmorRenderer<GenesisArmorItem>) this.renderer;
         if (!(armorRenderer.getCurrentEntity() instanceof LivingEntity livingEntity)
                 || armorRenderer.getCurrentSlot() != EquipmentSlot.CHEST
                 || !hasFullCelestialSourceSet(livingEntity)) {
             return;
         }
 
-        AnimationState<GenesisGeoArmorItem> animationState = new AnimationState<>(armor, 0, 0, partialTick, false);
+        BakedGeoModel ringBakedModel = ringModel.getBakedModel(ringModel.getModelResource(armor));
+        AnimationState<GenesisArmorItem> animationState = new AnimationState<>(armor, 0, 0, partialTick, false);
         long instanceId = this.renderer.getInstanceId(armor);
         ringModel.addAdditionalStateData(armor, instanceId, animationState::setData);
         ringModel.handleAnimations(armor, instanceId, animationState);
 
         RenderType ringRenderType = RenderType.entityTranslucentEmissive(ringModel.getTextureResource(armor));
         VertexConsumer ringBuffer = bufferSource.getBuffer(ringRenderType);
-        BakedGeoModel ringBakedModel = ringModel.getBakedModel(ringModel.getModelResource(armor));
 
         this.renderer.actuallyRender(
                 poseStack,

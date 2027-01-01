@@ -7,8 +7,6 @@ import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
-import miku.united_as_one.genesis.client.render.WingLayer;
-import miku.united_as_one.genesis.client.render.armor.ChaosSpellArmorGlowLayer;
 import miku.united_as_one.genesis.client.render.entity.spell.*;
 import miku.united_as_one.genesis.client.render.entity.NoopRenderer;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
@@ -22,19 +20,12 @@ import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
 import miku.united_as_one.genesis.workbench.registry.MenuTypeRegistry;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchScreen;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
@@ -56,7 +47,6 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::registerGeometryLoaders);
         modBus.addListener(CosmicAtlas::onStitched);
         modBus.addListener(ClientSetup::registerEntityRenderers);
-        modBus.addListener(ClientSetup::addPlayerLayers);
         modBus.addListener(ClientSetup::registerParticleProviders);
         modBus.addListener(SpellCardHudClientEvents::registerKeyMapping);
         modBus.addListener(SpellCardHudClientEvents::registerOverlay);
@@ -137,39 +127,6 @@ public final class ClientSetup {
         event.registerEntityRenderer(EntityRegistry.MELEE_PROJ_BASE.get(), MeleeProjBaseRenderer::new);
         event.registerEntityRenderer(EntityRegistry.MELEE_DAMAGE_TEXT.get(), MeleeDamageTextRenderer::new);
         event.registerBlockEntityRenderer(BlockEntityRegistry.ARCANE_CAULDRON.get(), ArcaneCauldronRenderer::new);
-    }
-
-    private static void addPlayerLayers(EntityRenderersEvent.AddLayers event) {
-        addWingLayer(event, "default");
-        addWingLayer(event, "slim");
-        addChaosArmorGlowLayer(event, "default");
-        addChaosArmorGlowLayer(event, "slim");
-        addChaosArmorStandGlowLayer(event);
-    }
-
-    private static void addWingLayer(EntityRenderersEvent.AddLayers event, String skinName) {
-        LivingEntityRenderer<Player, PlayerModel<Player>> renderer = event.getSkin(skinName);
-        if (renderer != null) {
-            renderer.addLayer(new WingLayer(renderer));
-        }
-    }
-
-    private static void addChaosArmorGlowLayer(EntityRenderersEvent.AddLayers event, String skinName) {
-        LivingEntityRenderer<Player, PlayerModel<Player>> renderer = event.getSkin(skinName);
-        if (renderer != null) {
-            renderer.addLayer(new ChaosSpellArmorGlowLayer<>(renderer));
-        }
-    }
-
-    private static void addChaosArmorStandGlowLayer(EntityRenderersEvent.AddLayers event) {
-        LivingEntityRenderer<ArmorStand, ? extends EntityModel<ArmorStand>> renderer = event.getRenderer(EntityType.ARMOR_STAND);
-        if (renderer != null) {
-            addChaosArmorGlowLayer(renderer);
-        }
-    }
-
-    private static <T extends LivingEntity, M extends EntityModel<T>> void addChaosArmorGlowLayer(LivingEntityRenderer<T, M> renderer) {
-        renderer.addLayer(new ChaosSpellArmorGlowLayer<>(renderer));
     }
 
     private static void registerParticleProviders(RegisterParticleProvidersEvent event) {

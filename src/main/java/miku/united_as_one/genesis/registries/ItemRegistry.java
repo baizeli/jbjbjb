@@ -12,12 +12,11 @@ import miku.bai_ze_li.genesis.api.item.GenesisGoldTooltipParticleItem;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.FireBossDagger;
 import miku.united_as_one.genesis.content.item.FlyingSwallowThroughWillow;
-import miku.united_as_one.genesis.content.item.GenesisArmorMaterials;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorMaterials;
 import miku.united_as_one.genesis.content.item.GenesisTiers;
 import miku.united_as_one.genesis.content.item.InfiniteShrivingStoneItem;
 import miku.united_as_one.genesis.content.item.VioletGalaxyIngotItem;
-import miku.united_as_one.genesis.content.item.armor.ChaosSpellArmorItem;
-import miku.united_as_one.genesis.content.item.armor.GenesisGeoArmorItem;
+import miku.united_as_one.genesis.content.item.armor.GenesisArmorItem;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
 import miku.united_as_one.genesis.content.item.curios.GenesisCurseItem;
 import miku.united_as_one.genesis.content.item.curios.LaoWang237Curio;
@@ -140,27 +139,27 @@ public final class ItemRegistry {
     public static final ItemEntry<FlyingSwallowThroughWillow> FLYING_SWALLOW_THROUGH_WILLOW = noModel("flying_swallow_through_willow", properties -> new FlyingSwallowThroughWillow(), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
 
     // 神圣金属护甲
-    public static final ItemEntry<GenesisGeoArmorItem> DIVINE_METAL_HELMET = armor("divine_metal_helmet", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.HELMET);
-    public static final ItemEntry<GenesisGeoArmorItem> DIVINE_METAL_CHESTPLATE = armor("divine_metal_chestplate", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.CHESTPLATE);
-    public static final ItemEntry<GenesisGeoArmorItem> DIVINE_METAL_LEGGINGS = armor("divine_metal_leggings", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.LEGGINGS);
-    public static final ItemEntry<GenesisGeoArmorItem> DIVINE_METAL_BOOTS = armor("divine_metal_boots", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.BOOTS);
+    public static final ItemEntry<GenesisArmorItem> DIVINE_METAL_HELMET = armor("divine_metal_helmet", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.HELMET);
+    public static final ItemEntry<GenesisArmorItem> DIVINE_METAL_CHESTPLATE = armor("divine_metal_chestplate", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.CHESTPLATE);
+    public static final ItemEntry<GenesisArmorItem> DIVINE_METAL_LEGGINGS = armor("divine_metal_leggings", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.LEGGINGS);
+    public static final ItemEntry<GenesisArmorItem> DIVINE_METAL_BOOTS = armor("divine_metal_boots", GenesisArmorMaterials.DIVINE_METAL, ArmorItem.Type.BOOTS);
     // 法术护甲
-    public static final ItemEntry<GenesisGeoArmorItem> CELESTIAL_SOURCE_SPELL_HELMET = armor("celestial_source_spell_helmet", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.HELMET);
-    public static final ItemEntry<GenesisGeoArmorItem> CELESTIAL_SOURCE_SPELL_CHESTPLATE = armor("celestial_source_spell_chestplate", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.CHESTPLATE);
-    public static final ItemEntry<GenesisGeoArmorItem> CELESTIAL_SOURCE_SPELL_LEGGINGS = armor("celestial_source_spell_leggings", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.LEGGINGS);
-    public static final ItemEntry<GenesisGeoArmorItem> CELESTIAL_SOURCE_SPELL_BOOTS = armor("celestial_source_spell_boots", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.BOOTS);
-    public static final ItemEntry<ChaosSpellArmorItem> CHAOS_SPELL_HELMET = chaosArmor("chaos_spell_helmet", ArmorItem.Type.HELMET);
-    public static final ItemEntry<ChaosSpellArmorItem> CHAOS_SPELL_CHESTPLATE = chaosArmor("chaos_spell_chestplate", ArmorItem.Type.CHESTPLATE);
-    public static final ItemEntry<ChaosSpellArmorItem> CHAOS_SPELL_LEGGINGS = chaosArmor("chaos_spell_leggings", ArmorItem.Type.LEGGINGS);
-    public static final ItemEntry<ChaosSpellArmorItem> CHAOS_SPELL_BOOTS = chaosArmor("chaos_spell_boots", ArmorItem.Type.BOOTS);
-    public static final ItemEntry<GenesisGeoArmorItem> VIOLET_ZENITH_HELMET = armor("violet_zenith_helmet", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.HELMET);
-    public static final ItemEntry<GenesisGeoArmorItem> VIOLET_ZENITH_CHESTPLATE = armor("violet_zenith_chestplate", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.CHESTPLATE);
-    public static final ItemEntry<GenesisGeoArmorItem> VIOLET_ZENITH_LEGGINGS = armor("violet_zenith_leggings", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.LEGGINGS);
-    public static final ItemEntry<GenesisGeoArmorItem> VIOLET_ZENITH_BOOTS = armor("violet_zenith_boots", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.BOOTS);
-    public static final ItemEntry<GenesisGeoArmorItem> ARCANE_CRYSTAL_HELMET = armor("arcane_crystal_helmet", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.HELMET);
-    public static final ItemEntry<GenesisGeoArmorItem> ARCANE_CRYSTAL_CHESTPLATE = armor("arcane_crystal_chestplate", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.CHESTPLATE);
-    public static final ItemEntry<GenesisGeoArmorItem> ARCANE_CRYSTAL_LEGGINGS = armor("arcane_crystal_leggings", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.LEGGINGS);
-    public static final ItemEntry<GenesisGeoArmorItem> ARCANE_CRYSTAL_BOOTS = armor("arcane_crystal_boots", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.BOOTS);
+    public static final ItemEntry<GenesisArmorItem> CELESTIAL_SOURCE_SPELL_HELMET = armor("celestial_source_spell_helmet", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.HELMET);
+    public static final ItemEntry<GenesisArmorItem> CELESTIAL_SOURCE_SPELL_CHESTPLATE = armor("celestial_source_spell_chestplate", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.CHESTPLATE);
+    public static final ItemEntry<GenesisArmorItem> CELESTIAL_SOURCE_SPELL_LEGGINGS = armor("celestial_source_spell_leggings", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.LEGGINGS);
+    public static final ItemEntry<GenesisArmorItem> CELESTIAL_SOURCE_SPELL_BOOTS = armor("celestial_source_spell_boots", GenesisArmorMaterials.CELESTIAL_SOURCE_SPELL, ArmorItem.Type.BOOTS);
+    public static final ItemEntry<GenesisArmorItem> CHAOS_SPELL_HELMET = armor("chaos_spell_helmet", GenesisArmorMaterials.CHAOS_SPELL, ArmorItem.Type.HELMET);
+    public static final ItemEntry<GenesisArmorItem> CHAOS_SPELL_CHESTPLATE = armor("chaos_spell_chestplate", GenesisArmorMaterials.CHAOS_SPELL, ArmorItem.Type.CHESTPLATE);
+    public static final ItemEntry<GenesisArmorItem> CHAOS_SPELL_LEGGINGS = armor("chaos_spell_leggings", GenesisArmorMaterials.CHAOS_SPELL, ArmorItem.Type.LEGGINGS);
+    public static final ItemEntry<GenesisArmorItem> CHAOS_SPELL_BOOTS = armor("chaos_spell_boots", GenesisArmorMaterials.CHAOS_SPELL, ArmorItem.Type.BOOTS);
+    public static final ItemEntry<GenesisArmorItem> VIOLET_ZENITH_HELMET = armor("violet_zenith_helmet", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.HELMET);
+    public static final ItemEntry<GenesisArmorItem> VIOLET_ZENITH_CHESTPLATE = armor("violet_zenith_chestplate", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.CHESTPLATE);
+    public static final ItemEntry<GenesisArmorItem> VIOLET_ZENITH_LEGGINGS = armor("violet_zenith_leggings", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.LEGGINGS);
+    public static final ItemEntry<GenesisArmorItem> VIOLET_ZENITH_BOOTS = armor("violet_zenith_boots", GenesisArmorMaterials.VIOLET_ZENITH, ArmorItem.Type.BOOTS);
+    public static final ItemEntry<GenesisArmorItem> ARCANE_CRYSTAL_HELMET = armor("arcane_crystal_helmet", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.HELMET);
+    public static final ItemEntry<GenesisArmorItem> ARCANE_CRYSTAL_CHESTPLATE = armor("arcane_crystal_chestplate", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.CHESTPLATE);
+    public static final ItemEntry<GenesisArmorItem> ARCANE_CRYSTAL_LEGGINGS = armor("arcane_crystal_leggings", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.LEGGINGS);
+    public static final ItemEntry<GenesisArmorItem> ARCANE_CRYSTAL_BOOTS = armor("arcane_crystal_boots", GenesisArmorMaterials.ARCANE_CRYSTAL, ArmorItem.Type.BOOTS);
 
     public static final ItemEntry<LaoWang237Curio> LAO_WANG_237 = item("lao_wang_237", LaoWang237Curio::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<GenesisCurseItem> GENESIS_CURSE = noModel("genesis_curse", GenesisCurseItem::new, epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
@@ -291,18 +290,9 @@ public final class ItemRegistry {
                 .register();
     }
 
-    private static ItemEntry<GenesisGeoArmorItem> armor(String id, GenesisArmorMaterials material, ArmorItem.Type type) {
+    private static ItemEntry<GenesisArmorItem> armor(String id, GenesisArmorMaterials material, ArmorItem.Type type) {
         return Genesis.L2_REGISTRATE
-                .item(id, properties -> new GenesisGeoArmorItem(material, type, properties))
-                .initialProperties(ItemRegistry::epicProps)
-                .setData(ProviderType.ITEM_MODEL, ItemRegistry::createArmorModel)
-                .tab(CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT)
-                .register();
-    }
-
-    private static ItemEntry<ChaosSpellArmorItem> chaosArmor(String id, ArmorItem.Type type) {
-        return Genesis.L2_REGISTRATE
-                .item(id, properties -> new ChaosSpellArmorItem(GenesisArmorMaterials.CHAOS_SPELL, type, properties))
+                .item(id, properties -> new GenesisArmorItem(material, type, properties))
                 .initialProperties(ItemRegistry::epicProps)
                 .setData(ProviderType.ITEM_MODEL, ItemRegistry::createArmorModel)
                 .tab(CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT)
