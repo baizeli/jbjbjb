@@ -3,12 +3,13 @@ package miku.bai_ze_li.genesis.api.render.shader;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nullable;
 import java.io.IOException;
+import javax.annotation.Nullable;
 
 @OnlyIn(Dist.CLIENT)
 public class GenesisShaderInstance extends ShaderInstance {
@@ -16,8 +17,12 @@ public class GenesisShaderInstance extends ShaderInstance {
     public final @Nullable Uniform timeUniform = this.getUniform("iTime");
     public final @Nullable Uniform intensityUniform = this.getUniform("intensity");
 
-    public GenesisShaderInstance(ResourceProvider pResourceProvider, String pName, VertexFormat pVertexFormat) throws IOException {
-        super(pResourceProvider, pName, pVertexFormat);
+    public GenesisShaderInstance(ResourceProvider provider, String name, VertexFormat format) throws IOException {
+        this(provider, ResourceLocation.parse(name), format);
+    }
+
+    public GenesisShaderInstance(ResourceProvider provider, ResourceLocation id, VertexFormat format) throws IOException {
+        super(provider, id, format);
     }
 
     public void setColor(float red, float green, float blue, float alpha) {
