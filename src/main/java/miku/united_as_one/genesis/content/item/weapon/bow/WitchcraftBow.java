@@ -1,102 +1,77 @@
 package miku.united_as_one.genesis.content.item.weapon.bow;
 
-import io.redspace.ironsspellbooks.api.events.SpellOnCastEvent;
-import io.redspace.ironsspellbooks.api.magic.MagicData;
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.spells.CastSource;
+import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
 import io.redspace.ironsspellbooks.api.util.CameraShakeData;
 import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.eldritch_blast.EldritchBlastVisualEntity;
-import io.redspace.ironsspellbooks.network.SyncManaPacket;
-import io.redspace.ironsspellbooks.setup.PacketDistributor;
-import io.redspace.ironsspellbooks.spells.eldritch.EldritchBlastSpell;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.MinecraftForge;
-import org.jetbrains.annotations.NotNull;
 
 public class WitchcraftBow extends SpellBowItem {
+    private static final int RANGE = 22;
+
     public WitchcraftBow(Properties properties) {
-        super(properties, "witchcraft_bow", 4);
+        super(properties, 4, "sonic_boom", SchoolRegistry.ELDRITCH, 100, 100);
     }
 
     @Override
-    public void releaseUsing(@NotNull ItemStack stack, @NotNull Level level, @NotNull LivingEntity entityLiving, int timeLeft) {
-        if (!(entityLiving instanceof Player player) || level.isClientSide) {
-            return;
-        }
-
-        float power = getPowerForTime(getUseDuration(stack) - timeLeft);
-        if (power < 0.5F) {
-            return;
-        }
-
-        float range = 22;
+    protected void shoot(ItemStack stack, ServerLevel level, ServerPlayer player, float power) {
         Vec3 start = player.getEyePosition();
-        Vec3 end = start.add(player.getForward().scale(range));
-
-        for (Entity target : level.getEntities(player, player.getBoundingBox().expandTowards(end.subtract(start)).inflate(1.0D))) {
-            if (Utils.checkEntityIntersecting(target, start, end, 0.4F).getType() != HitResult.Type.MISS) {
-                target.invulnerableTime = 0;
-                DamageSources.applyDamage(target, power * 16, level.damageSources().sonicBoom(player));
-
-                Vec3 targetPos = target.position();
-                Vec3 targetUp = new Vec3(0, 5, 0);
-                Vec3 perpendicularRight = horizontalRight(targetPos.subtract(player.position()), player.getLookAngle());
-                Vec3 leftStart = targetPos.add(targetUp).subtract(perpendicularRight.scale(2));
-                Vec3 rightStart = targetPos.add(targetUp).add(perpendicularRight.scale(2));
-                Vec3 down = targetPos.add(0, -5, 0);
-
-                addEldritchVisual(level, leftStart, down, player);
-                target.invulnerableTime = 0;
-                DamageSources.applyDamage(target, power * 8, new EldritchBlastSpell().getDamageSource(target, player));
-
-                addEldritchVisual(level, rightStart, down, player);
-                target.invulnerableTime = 0;
-                DamageSources.applyDamage(target, power * 8, new EldritchBlastSpell().getDamageSource(target, player));
-            }
+        Vec3 direction = player.getForward();
+        Vec3 ray = direction.scale(RANGE);
+        Vec3 end = start.add(ray);
+        var targets = level.getEntities(player, player.getBoundingBox().expandTowards(ray).inflate(1.0));
+        var blast = SpellRegistry.ELDRITCH_BLAST_SPELL.get();
+        // Preserve the two damage passes, but query the shared bounding box just once.
+        for (Entity target : targets) {
+            if (Utils.checkEntityIntersecting(target, start, end, 0.4F).getType() == HitResult.Type.MISS) continue;
+            target.invulnerableTime = 0;
+            DamageSources.applyDamage(target, power * 16, level.damageSources().sonicBoom(player));
+            Vec3 pos = target.position();
+            Vec3 offset = horizontalRight(pos.subtract(player.position()), direction).scale(2);
+            Vec3 above = pos.add(0, 5, 0);
+            Vec3 below = pos.add(0, -5, 0);
+            addEldritchVisual(level, above.subtract(offset), below, player);
+            target.invulnerableTime = 0;
+            DamageSources.applyDamage(target, power * 8, blast.getDamageSource(target, player));
+            addEldritchVisual(level, above.add(offset), below, player);
+            target.invulnerableTime = 0;
+            DamageSources.applyDamage(target, power * 8, blast.getDamageSource(target, player));
         }
 
         Vec3 beamStart = start.add(0, -0.5, 0);
-        Vec3 beamEnd = beamStart.add(player.getForward().scale(range));
+        Vec3 beamEnd = beamStart.add(ray);
         level.addFreshEntity(new EldritchBlastVisualEntity(level, beamStart, beamEnd, player));
-
-        for (Entity target : level.getEntities(player, player.getBoundingBox().expandTowards(beamEnd.subtract(beamStart)).inflate(1.0D))) {
-            if (Utils.checkEntityIntersecting(target, beamStart, beamEnd, 0.4F).getType() != HitResult.Type.MISS) {
-                target.invulnerableTime = 0;
-                DamageSources.applyDamage(target, power * 8, new EldritchBlastSpell().getDamageSource(target, player));
-            }
+        for (Entity target : targets) {
+            if (target.isRemoved()) continue;
+            if (Utils.checkEntityIntersecting(target, beamStart, beamEnd, 0.4F).getType() == HitResult.Type.MISS) continue;
+            target.invulnerableTime = 0;
+            DamageSources.applyDamage(target, power * 8, blast.getDamageSource(target, player));
         }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.WARDEN_SONIC_BOOM, player.getSoundSource(), 3.5F, 0.9F + level.random.nextFloat() * 0.2F);
 
-        for (int i = 0; i < range; i++) {
-            Vec3 pos = player.getLookAngle().normalize().scale(i).add(player.getEyePosition());
-            MagicManager.spawnParticles(level, ParticleTypes.SONIC_BOOM, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0, false);
+        Vec3 forward = direction.normalize();
+        for (int i = 0; i < RANGE; i++) {
+            MagicManager.spawnParticles(level, ParticleTypes.SONIC_BOOM,
+                    start.x + forward.x * i, start.y + forward.y * i, start.z + forward.z * i,
+                    1, 0, 0, 0, 0, false);
         }
 
-        CameraShakeManager.addCameraShake(new CameraShakeData(30, player.position(), range));
-
-        if (!player.getAbilities().instabuild) {
-            stack.hurtAndBreak(100, player, p -> p.broadcastBreakEvent(player.getUsedItemHand()));
-            MagicData magicData = MagicData.getPlayerMagicData(player);
-            SpellOnCastEvent event = new SpellOnCastEvent(player, "sonic_boom", 1, 100, SchoolRegistry.ELDRITCH.get(), CastSource.SWORD);
-            MinecraftForge.EVENT_BUS.post(event);
-            magicData.setMana(Math.max(magicData.getMana() - event.getManaCost(), 0));
-            PacketDistributor.sendToPlayer((ServerPlayer) player, new SyncManaPacket(magicData));
-        }
+        CameraShakeManager.addCameraShake(new CameraShakeData(30, player.position(), RANGE));
     }
 
     private static void addEldritchVisual(Level level, Vec3 start, Vec3 end, Player player) {
