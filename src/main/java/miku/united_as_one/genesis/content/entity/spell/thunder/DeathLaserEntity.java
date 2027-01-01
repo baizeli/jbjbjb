@@ -91,6 +91,10 @@ public final class DeathLaserEntity extends Entity {
         xo = getX();
         yo = getY();
         zo = getZ();
+        if ((!on && appearTimer == 0) || (caster != null && (!caster.isAlive() || caster.level() != level()))) {
+            discard();
+            return;
+        }
         boolean client = level().isClientSide;
         if (client && caster == null && getCasterID() >= 0 && level().getEntity(getCasterID()) instanceof LivingEntity living) {
             caster = living;
@@ -113,13 +117,11 @@ public final class DeathLaserEntity extends Entity {
         prevYaw = renderYaw;
         prevPitch = renderPitch;
 
-        if (!on && appearTimer == 0) discard();
         if (on && tickCount > WARMUP) {
             if (appearTimer < APPEAR_DURATION) appearTimer++;
         } else if (appearTimer > 0) {
             appearTimer--;
         }
-        if (caster != null && !caster.isAlive()) discard();
 
         int age = tickCount - WARMUP;
         if (age > 0 && (client || age % DAMAGE_INTERVAL == 0)) {
@@ -208,6 +210,8 @@ public final class DeathLaserEntity extends Entity {
         getEntityData().set(OFFSET_X, offsetX);
         getEntityData().set(OFFSET_Y, offsetY);
         getEntityData().set(OFFSET_Z, offsetZ);
+        // Tracking and ticking use the initial chunk even before the first entity tick.
+        if (follow && caster != null) updateWithPlayer();
     }
 
     public void setFollowPlayer(boolean follow) {
