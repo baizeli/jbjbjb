@@ -3,7 +3,7 @@ package miku.united_as_one.genesis.content.entity.projectile;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import miku.bai_ze_li.genesis.api.entity.PositionTrailBuffer;
-import miku.united_as_one.genesis.registries.EntityRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;

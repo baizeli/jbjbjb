@@ -13,7 +13,7 @@ import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjResources;
-import miku.united_as_one.genesis.registries.EntityRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import miku.united_as_one.genesis.registries.SpellSchoolRegistry;

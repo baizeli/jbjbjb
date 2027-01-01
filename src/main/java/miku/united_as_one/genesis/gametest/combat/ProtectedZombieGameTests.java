@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.gametest.combat;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.protected_zombie.ProtectedZombieDummy;
-import miku.united_as_one.genesis.registries.EntityRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;

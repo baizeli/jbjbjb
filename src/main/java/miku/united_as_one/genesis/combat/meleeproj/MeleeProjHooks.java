@@ -3,7 +3,7 @@ package miku.united_as_one.genesis.combat.meleeproj;
 import io.redspace.ironsspellbooks.api.util.CameraShakeData;
 import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
 import miku.united_as_one.genesis.content.entity.effect.MeleeDamageTextEntity;
-import miku.united_as_one.genesis.registries.EntityRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;

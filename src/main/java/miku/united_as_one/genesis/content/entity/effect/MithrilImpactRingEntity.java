@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.content.entity.effect;
 
-import miku.united_as_one.genesis.registries.EntityRegistry;
+import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;

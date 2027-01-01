@@ -7,13 +7,9 @@ import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
-import miku.united_as_one.genesis.client.render.entity.spell.*;
-import miku.united_as_one.genesis.client.render.entity.NoopRenderer;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
 import miku.united_as_one.genesis.client.particle.OverlordParticle;
-import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
 import miku.united_as_one.genesis.content.fluid.FluidRegistry;
-import miku.united_as_one.genesis.registries.EntityRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import miku.united_as_one.genesis.registries.ItemRegistry;
 import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
@@ -24,7 +20,6 @@ import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.client.renderer.entity.ZombieRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
@@ -46,7 +41,7 @@ public final class ClientSetup {
         modBus.addListener(ClientSetup::clientSetup);
         modBus.addListener(ClientSetup::registerGeometryLoaders);
         modBus.addListener(CosmicAtlas::onStitched);
-        modBus.addListener(ClientSetup::registerEntityRenderers);
+        modBus.addListener(ClientSetup::registerBlockEntityRenderers);
         modBus.addListener(ClientSetup::registerParticleProviders);
         modBus.addListener(SpellCardHudClientEvents::registerKeyMapping);
         modBus.addListener(SpellCardHudClientEvents::registerOverlay);
@@ -106,26 +101,7 @@ public final class ClientSetup {
         event.register("cosmic", CosmicModelLoader.INSTANCE);
     }
 
-    private static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(EntityRegistry.THROWN_IRON.get(), ThrownIronRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.SUMMONED_KEEPER.get(), io.redspace.ironsspellbooks.entity.mobs.keeper.KeeperRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.SUMMONED_WARDEN.get(), net.minecraft.client.renderer.entity.WardenRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.PROTECTED_ZOMBIE_DUMMY.get(), ZombieRenderer::new);
-        // blood boss entities
-        event.registerEntityRenderer(EntityRegistry.BLOOD_DAGGER_PROJECTILE.get(), BloodDaggerRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.BLOOD_FIELD.get(), NoopRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.BLOOD_BOSS_FIRE_ERUPTION_AOE.get(), NoopRenderer::new);
-
-        event.registerEntityRenderer(EntityRegistry.METEOR_PROJECTILE.get(), MeteorProjectileRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.METEOR_STAR.get(), MeteorStarRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.METEOR_SHOCKWAVE.get(), MeteorShockwaveRenderer::new);
-        DeathLaserEntity.setCollisionParticles(DeathLaserRenderer::spawnCollisionParticles);
-        event.registerEntityRenderer(EntityRegistry.DEATH_LASER.get(), DeathLaserRenderer::new);
-
-        event.registerEntityRenderer(EntityRegistry.MITHRIL_IMPACT_RING.get(), MithrilImpactRingRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.MITHRIL_MELEE_SLASH.get(), MithrilMeleeSlashRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.MELEE_PROJ_BASE.get(), MeleeProjBaseRenderer::new);
-        event.registerEntityRenderer(EntityRegistry.MELEE_DAMAGE_TEXT.get(), MeleeDamageTextRenderer::new);
+    private static void registerBlockEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(BlockEntityRegistry.ARCANE_CAULDRON.get(), ArcaneCauldronRenderer::new);
     }
 
