@@ -2,20 +2,20 @@ package miku.united_as_one.genesis.content.entity;
 
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
+import miku.united_as_one.genesis.content.entity.dagger.BloodDaggerEntity;
+import miku.united_as_one.genesis.content.entity.dagger.BloodEruption;
+import miku.united_as_one.genesis.content.entity.dagger.BloodField;
 import miku.united_as_one.genesis.content.entity.effect.MeleeDamageTextEntity;
 import miku.united_as_one.genesis.content.entity.effect.MithrilImpactRingEntity;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;
 import miku.united_as_one.genesis.content.entity.iron.ThrownIron;
-import miku.united_as_one.genesis.content.entity.protected_zombie.ProtectedZombieDummy;
-import miku.united_as_one.genesis.content.entity.spell.blood_boss.BloodBossFireEruptionAoe;
-import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;
-import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodField;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorShockwaveEntity;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorStarEntity;
-import miku.united_as_one.genesis.content.entity.summon.warden.SummonedWardenEntity;
-import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
+import miku.united_as_one.genesis.content.entity.protected_zombie.ProtectedZombieDummy;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
+import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
+import miku.united_as_one.genesis.content.entity.summon.warden.SummonedWardenEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -35,8 +35,8 @@ public final class EntityRegistry {
     public static final RegistryObject<EntityType<BloodField>> BLOOD_FIELD =
             fastMisc("blood_field", BloodField::new, 4.0F, 1.2F);
 
-    public static final RegistryObject<EntityType<BloodBossFireEruptionAoe>> BLOOD_BOSS_FIRE_ERUPTION_AOE =
-            fastMisc("blood_boss_fire_eruption", BloodBossFireEruptionAoe::new, 4.0F, 0.8F);
+    public static final RegistryObject<EntityType<BloodEruption>> BLOOD_BOSS_FIRE_ERUPTION_AOE =
+            fastMisc("blood_boss_fire_eruption", BloodEruption::new, 4.0F, 0.8F);
 
     public static final RegistryObject<EntityType<MeteorProjectileEntity>> METEOR_PROJECTILE =
             fastMisc("meteor_projectile", MeteorProjectileEntity::new, 0.45F, 0.45F);

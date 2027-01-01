@@ -3,7 +3,7 @@ package miku.united_as_one.genesis.content.spell.chaos;
 import io.redspace.ironsspellbooks.api.spells.AutoSpellConfig;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
-import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;
+import miku.united_as_one.genesis.content.entity.dagger.BloodDaggerEntity;
 import miku.united_as_one.genesis.content.spell.dagger.DaggerVolleySpell;
 import miku.united_as_one.genesis.content.spell.school.SpellSchoolRegistry;
 

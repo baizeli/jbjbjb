@@ -5,6 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "genius_genesis.refmap.json",
   "mixins": [
+    "ironsspellbooks.dagger.FieryDaggerAccessor",
     "ironsspellbooks.gui.arcane_anvil.ArcaneAnvilMenuMixin",
     "ironsspellbooks.gui.scroll_forge.ScrollForgeMenuInnateMixin",
     "ironsspellbooks.api.spells.SpellRarityMixin",
@@ -33,6 +34,7 @@
     "minecraft.world.item.ItemStackMixin"
   ],
   "client": [
+    "ironsspellbooks.dagger.FieryDaggerParticlesMixin",
     "minecraft.client.renderer.GameRendererMixin",
     "minecraft.client.renderer.entity.ItemRendererMixin",
     "client.ItemInHandLayerMixin",

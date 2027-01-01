@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.client.render.entity;
 
 import io.redspace.ironsspellbooks.entity.mobs.keeper.KeeperRenderer;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.client.render.entity.spell.BloodDaggerRenderer;
+import miku.united_as_one.genesis.client.render.entity.dagger.BloodDaggerRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.DeathLaserRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MeleeDamageTextRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MeleeProjBaseRenderer;

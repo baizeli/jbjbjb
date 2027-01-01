@@ -6,7 +6,7 @@ import io.redspace.ironsspellbooks.api.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
 import io.redspace.ironsspellbooks.entity.spells.fiery_dagger.FieryDaggerEntity;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;
+import miku.united_as_one.genesis.content.entity.dagger.BloodDaggerEntity;
 import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import miku.united_as_one.genesis.content.spell.targeting.SpellTargets;
 import net.minecraft.gametest.framework.GameTest;
