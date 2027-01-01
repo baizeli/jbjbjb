@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
@@ -158,8 +159,10 @@ public final class SpellLearningScreen extends Screen {
         var name = node.spell.getDisplayName(null).withStyle(node.learned ? ChatFormatting.DARK_AQUA : ChatFormatting.RED)
                 .withStyle(ChatFormatting.UNDERLINE);
         tooltip.add(name.getVisualOrderText());
-        tooltip.addAll(font.split(Component.translatable(node.spell.getComponentId() + ".guide")
-                .withStyle(ChatFormatting.GRAY), 180));
+        String guide = node.spell.getComponentId() + ".guide";
+        if (I18n.exists(guide)) {
+            tooltip.addAll(font.split(Component.translatable(guide).withStyle(ChatFormatting.GRAY), 180));
+        }
         tooltip.add(FormattedCharSequence.EMPTY);
         tooltip.add((node.learned ? LEARNED : Component.translatable("ui.genius_genesis.research_warning", title)
                 .withStyle(ChatFormatting.RED)).getVisualOrderText());

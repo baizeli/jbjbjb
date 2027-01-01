@@ -82,7 +82,7 @@ public final class SpellRegistrationGameTests {
     }
 
     @GameTest(template = "empty", batch = Genesis.MOD_ID)
-    public static void spellNamesAndIcons(GameTestHelper helper) throws IOException {
+    public static void spellNamesIconsAndManuscripts(GameTestHelper helper) throws IOException {
         // Use the packaged resources directly. The dedicated server does not load client asset packs.
         var assets = ModList.get().getModFileById(Genesis.MOD_ID).getFile().findResource("assets", Genesis.MOD_ID);
         var en = JsonParser.parseString(Files.readString(assets.resolve("lang/en_us.json"))).getAsJsonObject();
@@ -93,6 +93,12 @@ public final class SpellRegistrationGameTests {
             var key = spell.getComponentId();
             helper.assertTrue(en.has(key) && !en.get(key).getAsString().isBlank(), "missing English " + key);
             helper.assertTrue(zh.has(key) && !zh.get(key).getAsString().isBlank(), "missing Chinese " + key);
+            var school = spell.getSchoolType();
+            if (school == SpellSchoolRegistry.CHAOS.get() || school == SpellSchoolRegistry.CELESTIAL_SOURCE.get()) {
+                var guide = key + ".guide";
+                helper.assertTrue(en.has(guide) && !en.get(guide).getAsString().isBlank(), "missing English " + guide);
+                helper.assertTrue(zh.has(guide) && !zh.get(guide).getAsString().isBlank(), "missing Chinese " + guide);
+            }
             var icon = spell.getSpellIconResource();
             helper.assertTrue(icon.getNamespace().equals(Genesis.MOD_ID) && Files.isRegularFile(assets.resolve(icon.getPath())),
                     "missing icon " + icon);
