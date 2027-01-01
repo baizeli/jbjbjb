@@ -28,6 +28,9 @@ try {
     if (($metadata | ConvertTo-Json -Depth 15) -match 'vzling' -or $mod.Entries.FullName -match 'vzling|example_mob') {
         throw 'VzlingLib or its example mob has been reintroduced.'
     }
+    if ($mod.Entries.FullName -like 'assets/genius_genesis/patchouli_books.disabled/*') {
+        throw 'Disabled Patchouli drafts found in the release JAR.'
+    }
     $embedded = @($metadata.jars | Where-Object { $_.identifier.artifact -in @('GenesisLib', 'genesis_api') })
     if ($embedded.Count -ne 1) { throw 'Expected exactly one embedded GenesisLib in JarJar metadata.' }
     $entry = $mod.GetEntry($embedded[0].path)

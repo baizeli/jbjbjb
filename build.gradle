@@ -125,6 +125,8 @@ jar {
     // Development-only Forge GameTests stay available to runGameTestServer.
     exclude 'miku/united_as_one/genesis/gametest/**'
     exclude 'data/genius_genesis/structures/empty.nbt'
+    // Preserve the unfinished Patchouli drafts in source without shipping them as assets.
+    exclude "assets/${mod_id}/patchouli_books.disabled/**"
     // Forge treats a top-level transformation service JAR as a service, not a normal mod.
     // Only the explicitly marked architecture probe currently supplies this declaration.
     exclude 'META-INF/services/cpw.mods.modlauncher.api.ITransformationService'

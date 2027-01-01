@@ -13,7 +13,8 @@ def checkArchive = { JarFile jar, String id, String root, List<String> configs -
     def names = new HashSet<String>()
     jar.entries().each { entry ->
         if (!names.add(entry.name)) throw new GradleException("Duplicate archive entry ${entry.name}")
-        if (entry.name ==~ /(?i).*(?:\.cache\/|\/gametest\/|\/nativebridge\/|vzling|example_mob|LocalHudSmoke|RecordingVertices|Acceptance\.class|data\/genius_genesis\/structures\/empty\.nbt).*/
+        if (entry.name.startsWith("assets/${id}/patchouli_books.disabled/")
+                || entry.name ==~ /(?i).*(?:\.cache\/|\/gametest\/|\/nativebridge\/|vzling|example_mob|LocalHudSmoke|RecordingVertices|Acceptance\.class|data\/genius_genesis\/structures\/empty\.nbt).*/
                 || entry.name ==~ /(?i).*\.(?:dll|so|dylib|ggc)$/) {
             throw new GradleException("Not a release file: ${entry.name}")
         }
