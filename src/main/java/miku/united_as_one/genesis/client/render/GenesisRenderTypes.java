@@ -25,7 +25,7 @@ public final class GenesisRenderTypes extends RenderType {
             "genesis_cosmic_tooltip_background",
             DefaultVertexFormat.POSITION_COLOR_TEX_LIGHTMAP,
             VertexFormat.Mode.QUADS,
-            256,
+            256, false, false,
             CompositeState.builder()
                     .setShaderState(new ShaderStateShard(() -> AvaritiaShaders.cosmicShader))
                     .setTextureState(AvaritiaShaders.RenderStateShardAccess.COSMIC_TEXTURE_ISOLATED)

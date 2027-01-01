@@ -3,19 +3,20 @@ package miku.united_as_one.genesis.content.entity.spell.thunder;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
-import net.minecraft.world.entity.animal.Salmon;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Salmon;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
@@ -26,8 +27,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.function.BiConsumer;
-
 public final class DeathLaserEntity extends Entity {
     public LivingEntity caster;
 
@@ -36,10 +35,15 @@ public final class DeathLaserEntity extends Entity {
     private static final ResourceKey<DamageType> LIGHTNING =
             ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "lightning_magic"));
 
-    private float customDamage = 3;
-    private static BiConsumer<DeathLaserEntity, Vec3> collisionParticles;
+    @FunctionalInterface
+    public interface CollisionParticles {
+        void spawn(Level level, Vec3 hit, RandomSource random);
+    }
 
-    public static void setCollisionParticles(BiConsumer<DeathLaserEntity, Vec3> particles) {
+    private float customDamage = 3;
+    private static CollisionParticles collisionParticles;
+
+    public static void setCollisionParticles(CollisionParticles particles) {
         collisionParticles = particles;
     }
 
@@ -135,7 +139,7 @@ public final class DeathLaserEntity extends Entity {
         boolean blocked = hit.getType() == HitResult.Type.BLOCK;
         if (client) {
             blockSide = blocked ? hit.getDirection() : null;
-            if (blocked && collisionParticles != null) collisionParticles.accept(this, hit.getLocation());
+            if (blocked && collisionParticles != null) collisionParticles.spawn(level(), hit.getLocation(), random);
             return;
         }
 

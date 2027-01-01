@@ -15,7 +15,9 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -37,15 +39,15 @@ public final class DeathLaserRenderer extends EntityRenderer<DeathLaserEntity> {
         return GenesisRenderTypes.DEATH_LASER_TEXTURE;
     }
 
-    public static void spawnCollisionParticles(DeathLaserEntity laser, Vec3 hit) {
+    public static void spawnCollisionParticles(Level level, Vec3 hit, RandomSource random) {
         for (int i = 0; i < 20; i++) {
-            laser.level().addParticle(ParticleHelper.ELECTRICITY,
-                    hit.x + laser.random.nextDouble() * 0.4 - 0.2,
-                    hit.y + 0.1d + laser.random.nextDouble() * 0.4 - 0.2,
-                    hit.z + laser.random.nextDouble() * 0.4 - 0.2,
-                    (laser.random.nextDouble() - 0.5) * 0.3,
-                    (laser.random.nextDouble() - 0.5) * 0.3,
-                    (laser.random.nextDouble() - 0.5) * 0.3
+            level.addParticle(ParticleHelper.ELECTRICITY,
+                    hit.x + random.nextDouble() * 0.4 - 0.2,
+                    hit.y + 0.1d + random.nextDouble() * 0.4 - 0.2,
+                    hit.z + random.nextDouble() * 0.4 - 0.2,
+                    (random.nextDouble() - 0.5) * 0.3,
+                    (random.nextDouble() - 0.5) * 0.3,
+                    (random.nextDouble() - 0.5) * 0.3
             );
         }
     }
