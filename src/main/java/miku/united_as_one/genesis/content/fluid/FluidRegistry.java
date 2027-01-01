@@ -5,10 +5,12 @@ import io.redspace.ironsspellbooks.fluids.NoopFluid;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraftforge.common.SoundActions;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fluids.FluidType;
 import net.minecraftforge.fluids.ForgeFlowingFluid;
@@ -20,21 +22,20 @@ public final class FluidRegistry {
     private static final DeferredRegister<FluidType> FLUID_TYPES = DeferredRegister.create(ForgeRegistries.Keys.FLUID_TYPES, Genesis.MOD_ID);
     private static final DeferredRegister<Fluid> FLUIDS = DeferredRegister.create(ForgeRegistries.FLUIDS, Genesis.MOD_ID);
     public static final RegistryObject<FluidType> INNATE_INK_TYPE = FLUID_TYPES.register("innate_ink", InnateInkFluidType::new);
-    public static final RegistryObject<Fluid> INNATE_INK = registerNoop("innate_ink", INNATE_INK_TYPE);
+    public static final RegistryObject<Fluid> INNATE_INK = FLUIDS.register("innate_ink", () -> new NoopFluid(
+            new ForgeFlowingFluid.Properties(INNATE_INK_TYPE, FluidRegistry.INNATE_INK, FluidRegistry.INNATE_INK)
+                    .bucket(() -> Items.AIR)));
 
     public static final TagKey<Fluid> SOURCE_FLUID_TAG = FluidTags.create(Genesis.id("source_fluid"));
     public static final FluidEntry<ForgeFlowingFluid.Flowing> SOURCE_FLUID = fluid(
-            "source_fluid",
-            new GenesisFluidType.Visual(33.0F / 255.0F, 154.0F / 255.0F, 1.0F, -8.0F, 15.0F, GenesisFluidType.FogShapeType.CYLINDER),
+            "source_fluid", GenesisFluidType.Kind.SOURCE,
             FluidTags.WATER,
             SOURCE_FLUID_TAG);
     public static final FluidEntry<ForgeFlowingFluid.Flowing> BLACKWATER_FLUID = fluid(
-            "blackwater_fluid",
-            new GenesisFluidType.Visual(5.0F / 255.0F, 5.0F / 255.0F, 5.0F / 255.0F, -8.0F, 3.0F, GenesisFluidType.FogShapeType.SPHERE),
+            "blackwater_fluid", GenesisFluidType.Kind.BLACKWATER,
             FluidTags.WATER);
     public static final FluidEntry<ForgeFlowingFluid.Flowing> BLOOD_FLUID = fluid(
-            "blood_fluid",
-            new GenesisFluidType.Visual(150.0F / 255.0F, 0.0F, 0.0F, -8.0F, 12.0F, GenesisFluidType.FogShapeType.CYLINDER),
+            "blood_fluid", GenesisFluidType.Kind.BLOOD,
             FluidTags.WATER);
 
     private FluidRegistry() {
@@ -45,23 +46,19 @@ public final class FluidRegistry {
         FLUIDS.register(bus);
     }
 
-    private static RegistryObject<Fluid> registerNoop(String name, RegistryObject<FluidType> type) {
-        RegistryObject<Fluid> reference = RegistryObject.create(Genesis.id(name), ForgeRegistries.FLUIDS);
-        ForgeFlowingFluid.Properties properties = new ForgeFlowingFluid.Properties(type, reference, reference).bucket(() -> Items.AIR);
-        FLUIDS.register(name, () -> new NoopFluid(properties));
-        return reference;
-    }
-
     @SafeVarargs
     private static FluidEntry<ForgeFlowingFluid.Flowing> fluid(
             String name,
-            GenesisFluidType.Visual visual,
+            GenesisFluidType.Kind kind,
             TagKey<Fluid>... tags
     ) {
         ResourceLocation stillTexture = Genesis.id("block/" + name + "_still");
         ResourceLocation flowingTexture = Genesis.id("block/" + name + "_flow");
         return Genesis.L2_REGISTRATE
-                .fluid(name, stillTexture, flowingTexture, (properties, still, flowing) -> new GenesisFluidType(properties, still, flowing, visual))
+                .fluid(name, stillTexture, flowingTexture, (properties, still, flowing) -> new GenesisFluidType(properties, kind, still, flowing))
+                .properties(properties -> properties.canConvertToSource(true)
+                        .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
+                        .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY))
                 .fluidProperties(properties -> properties
                         .levelDecreasePerBlock(1)
                         .tickRate(5)

@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.worldgen;
 
-import miku.united_as_one.genesis.registries.BlockRegistry;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 
@@ -10,7 +10,7 @@ public final class ModSurfaceRules {
 
     public static SurfaceRules.RuleSource horrorForest() {
         SurfaceRules.RuleSource grass = state(BlockRegistry.QUIETNESS_GRASS.get());
-        SurfaceRules.RuleSource dirt = state(BlockRegistry.GENESIS_DIRT.getBase().get());
+        SurfaceRules.RuleSource dirt = state(BlockRegistry.GENESIS_DIRT.get());
 
         return SurfaceRules.ifTrue(
                 SurfaceRules.isBiome(ModBiomes.HORROR_FOREST),

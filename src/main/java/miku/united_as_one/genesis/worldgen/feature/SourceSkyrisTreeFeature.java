@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.worldgen.feature;
 
 import com.mojang.serialization.Codec;
-import miku.united_as_one.genesis.registries.BlockRegistry;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -51,7 +51,7 @@ public class SourceSkyrisTreeFeature extends Feature<NoneFeatureConfiguration> {
         }
 
         BlockState logY = logState(Direction.Axis.Y);
-        BlockState sourceDirt = BlockRegistry.SOURCE_DIRT.getBase().get().defaultBlockState();
+        BlockState sourceDirt = BlockRegistry.SOURCE_DIRT.get().defaultBlockState();
         Set<BlockPos> logs = new HashSet<>();
         Set<BlockPos> leafCandidates = new HashSet<>();
 
@@ -131,7 +131,7 @@ public class SourceSkyrisTreeFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
 
-        BlockState leaves = BlockRegistry.SOURCE_PLANKS.getLeaves().orElseThrow().get().defaultBlockState();
+        BlockState leaves = BlockRegistry.SOURCE_PLANKS.leaves().get().defaultBlockState();
         List<BlockPos> placedLeaves = distances.entrySet().stream()
                 .filter(entry -> entry.getValue() > 0)
                 .sorted(Comparator.comparingInt(Map.Entry::getValue))
@@ -197,8 +197,8 @@ public class SourceSkyrisTreeFeature extends Feature<NoneFeatureConfiguration> {
 
     private static boolean isValidGround(BlockState state) {
         return state.is(BlockTags.DIRT)
-                || state.is(BlockRegistry.SOURCE_DIRT.getBase().get())
-                || state.is(BlockRegistry.SOURCE_DIRT.getGrass().orElseThrow().get());
+                || state.is(BlockRegistry.SOURCE_DIRT.get())
+                || state.is(BlockRegistry.SOURCE_GRASS.get());
     }
 
     private static boolean canReplace(BlockState state) {
@@ -213,7 +213,7 @@ public class SourceSkyrisTreeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static BlockState logState(Direction.Axis axis) {
-        BlockState state = BlockRegistry.SOURCE_LOG.getBase().get().defaultBlockState();
+        BlockState state = BlockRegistry.SOURCE_LOG.get().defaultBlockState();
         if (state.hasProperty(RotatedPillarBlock.AXIS)) {
             state = state.setValue(RotatedPillarBlock.AXIS, axis);
         }

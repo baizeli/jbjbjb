@@ -2,8 +2,8 @@ package miku.united_as_one.genesis.gametest.block;
 
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
 import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlockEntity;
-import miku.united_as_one.genesis.registries.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;

@@ -1,85 +1,74 @@
 package miku.united_as_one.genesis.content.block;
 
-import com.tterrag.registrate.providers.DataGenContext;
-import com.tterrag.registrate.providers.RegistrateBlockstateProvider;
-import miku.united_as_one.genesis.content.block.util.VoxelBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.model.generators.BlockModelBuilder;
-import net.minecraftforge.client.model.generators.ModelBuilder;
-import org.jetbrains.annotations.NotNull;
 
-public class VerticalSlabBlock extends HorizontalLoggedBlock {
+public final class VerticalSlabBlock extends HorizontalDirectionalBlock implements SimpleWaterloggedBlock {
+    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    private static final VoxelShape NORTH = box(0, 0, 0, 16, 16, 8);
+    private static final VoxelShape SOUTH = box(0, 0, 8, 16, 16, 16);
+    private static final VoxelShape WEST = box(0, 0, 0, 8, 16, 16);
+    private static final VoxelShape EAST = box(8, 0, 0, 16, 16, 16);
 
-    private static final VoxelShape[] SHAPES;
-
-    static {
-        SHAPES = new VoxelShape[4];
-        var box = new VoxelBuilder(0, 0, 0, 16, 16, 8);
-        for (int i = 0; i < 4; i++) {
-            Direction dir = Direction.from2DDataValue(i);
-            SHAPES[i] = box.rotateFromNorth(dir);
-        }
-    }
-
-    public VerticalSlabBlock(Properties pProperties) {
-        super(pProperties);
+    public VerticalSlabBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(WATERLOGGED, false));
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        BlockState state = defaultBlockState();
-        FluidState fluid = ctx.getLevel().getFluidState(ctx.getClickedPos());
-        var face = ctx.getClickedFace();
-        Direction dir;
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, WATERLOGGED);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockPos pos = context.getClickedPos();
+        Direction face = context.getClickedFace();
+        Direction facing;
         if (face.getAxis().isVertical()) {
-            var loc = ctx.getClickLocation();
-            dir = Direction.getNearest(Mth.positiveModulo(loc.x, 1) - 0.5, 0, Mth.positiveModulo(loc.z, 1) - 0.5);
+            var hit = context.getClickLocation();
+            facing = Direction.getNearest(hit.x - pos.getX() - 0.5, 0, hit.z - pos.getZ() - 0.5);
         } else {
-            if (ctx.replacingClickedOnBlock())
-                dir = face;
-            else dir = face.getOpposite();
+            facing = context.replacingClickedOnBlock() ? face : face.getOpposite();
         }
-        state = state.setValue(FACING, dir);
-        return state.setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+        boolean water = context.getLevel().getFluidState(pos).getType() == Fluids.WATER;
+        return defaultBlockState().setValue(FACING, facing).setValue(WATERLOGGED, water);
     }
 
     @Override
-    public @NotNull VoxelShape getShape(
-            BlockState pState,
-            @NotNull BlockGetter pLevel,
-            @NotNull BlockPos pPos,
-            @NotNull CollisionContext pContext
-    ) {
-        return SHAPES[pState.getValue(FACING).get2DDataValue()];
+    public FluidState getFluidState(BlockState state) {
+        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
-    private static void cube(ModelBuilder<?> builder) {
-        var elem = builder.element();
-        elem.from(0, 0, 0).to(16, 16, 8);
-        elem.face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#side").end();
-        elem.face(Direction.SOUTH).uvs(16, 0, 0, 16).texture("#side").end();
-        elem.face(Direction.UP).uvs(16, 0, 0, 8).texture("#top").end();
-        elem.face(Direction.DOWN).uvs(16, 8, 0, 16).texture("#top").end();
-        elem.face(Direction.WEST).uvs(8, 0, 16, 16).texture("#side").end();
-        elem.face(Direction.EAST).uvs(0, 0, 8, 16).texture("#side").end();
+    @Override
+    public BlockState updateShape(BlockState state, Direction face, BlockState neighbor,
+                                   LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
+        if (state.getValue(WATERLOGGED)) level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+        return super.updateShape(state, face, neighbor, level, pos, neighborPos);
     }
 
-    public static BlockModelBuilder buildModel(DataGenContext<Block, ? extends VerticalSlabBlock> ctx, RegistrateBlockstateProvider pvd) {
-        var builder = pvd.models().withExistingParent(ctx.getName(), "block/block");
-        cube(builder);
-        builder.texture("particle", "#top");
-        return builder;
-
+    @Override
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return switch (state.getValue(FACING)) {
+            case NORTH -> NORTH;
+            case SOUTH -> SOUTH;
+            case WEST -> WEST;
+            case EAST -> EAST;
+            default -> throw new IllegalStateException("Vertical slab requires a horizontal facing");
+        };
     }
-
 }

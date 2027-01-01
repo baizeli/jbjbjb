@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.worldgen.feature;
 
 import com.mojang.serialization.Codec;
-import miku.united_as_one.genesis.registries.BlockRegistry;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
@@ -57,7 +57,7 @@ public class QuietnessHorrorTreeFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static void placeOakCanopy(WorldGenLevel level, BlockPos origin, int height) {
-        BlockState leaves = BlockRegistry.QUIETNESS_PLANKS.getLeaves().orElseThrow().get().defaultBlockState();
+        BlockState leaves = BlockRegistry.QUIETNESS_PLANKS.leaves().get().defaultBlockState();
         for (int y = height - 2; y <= height; y++) {
             int radius = y == height ? 1 : 2;
             int distance = Math.max(1, height - y);
@@ -109,7 +109,7 @@ public class QuietnessHorrorTreeFeature extends Feature<NoneFeatureConfiguration
         return state.is(Blocks.NETHERRACK)
                 || state.is(Blocks.WARPED_NYLIUM)
                 || state.is(Blocks.CRIMSON_NYLIUM)
-                || state.is(BlockRegistry.GENESIS_DIRT.getBase().get())
+                || state.is(BlockRegistry.GENESIS_DIRT.get())
                 || state.is(BlockRegistry.QUIETNESS_GRASS.get());
     }
 
@@ -138,7 +138,7 @@ public class QuietnessHorrorTreeFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static BlockState logState(Direction.Axis axis) {
-        BlockState state = BlockRegistry.QUIETNESS_LOG.getBase().get().defaultBlockState();
+        BlockState state = BlockRegistry.QUIETNESS_LOG.get().defaultBlockState();
         if (state.hasProperty(RotatedPillarBlock.AXIS)) {
             state = state.setValue(RotatedPillarBlock.AXIS, axis);
         }

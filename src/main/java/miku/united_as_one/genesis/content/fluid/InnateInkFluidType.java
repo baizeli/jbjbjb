@@ -1,7 +1,6 @@
 package miku.united_as_one.genesis.content.fluid;
 
-import io.redspace.ironsspellbooks.fluids.SimpleTintedClientFluidType;
-import net.minecraft.resources.ResourceLocation;
+import miku.united_as_one.genesis.client.fluid.GenesisFluidExtension;
 import net.minecraftforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.minecraftforge.fluids.FluidType;
 
@@ -12,6 +11,6 @@ public final class InnateInkFluidType extends FluidType {
 
     @Override
     public void initializeClient(Consumer<IClientFluidTypeExtensions> consumer) {
-        consumer.accept(new SimpleTintedClientFluidType(ResourceLocation.fromNamespaceAndPath("forge", "block/milk_still"), 0xF7DF91));
+        consumer.accept(GenesisFluidExtension.innateInk());
     }
 }

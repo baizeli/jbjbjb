@@ -1,12 +1,12 @@
 package miku.united_as_one.genesis.worldgen.feature;
 
 import com.mojang.serialization.Codec;
-import miku.united_as_one.genesis.registries.BlockRegistry;
+import miku.united_as_one.genesis.content.block.BlockRegistry;
 import miku.united_as_one.genesis.worldgen.ModBiomes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -161,10 +161,10 @@ public class SourceForestTerrainFeature extends Feature<NoneFeatureConfiguration
             int minY,
             SurfaceKind surfaceKind
     ) {
-        BlockState sourceGrass = BlockRegistry.SOURCE_DIRT.getGrass().orElseThrow().get().defaultBlockState();
-        BlockState sourceDirt = BlockRegistry.SOURCE_DIRT.getBase().get().defaultBlockState();
-        BlockState sourceSand = BlockRegistry.SOURCE_SAND.getBase().get().defaultBlockState();
-        BlockState sourceStone = BlockRegistry.SOURCE_STONE.getBase().get().defaultBlockState();
+        BlockState sourceGrass = BlockRegistry.SOURCE_GRASS.get().defaultBlockState();
+        BlockState sourceDirt = BlockRegistry.SOURCE_DIRT.get().defaultBlockState();
+        BlockState sourceSand = BlockRegistry.SOURCE_SAND.get().defaultBlockState();
+        BlockState sourceStone = BlockRegistry.SOURCE_STONE.get().defaultBlockState();
         boolean changed = false;
 
         int bottomY = Math.max(minY, groundY - SHALLOW_SOURCE_STONE_DEPTH);
@@ -216,9 +216,9 @@ public class SourceForestTerrainFeature extends Feature<NoneFeatureConfiguration
                 || block == Blocks.SANDSTONE
                 || block == Blocks.RED_SANDSTONE
                 || block == Blocks.CLAY
-                || block == BlockRegistry.SOURCE_DIRT.getBase().get()
-                || block == BlockRegistry.SOURCE_DIRT.getGrass().orElseThrow().get()
-                || block == BlockRegistry.SOURCE_SAND.getBase().get()
-                || block == BlockRegistry.SOURCE_STONE.getBase().get();
+                || block == BlockRegistry.SOURCE_DIRT.get()
+                || block == BlockRegistry.SOURCE_GRASS.get()
+                || block == BlockRegistry.SOURCE_SAND.get()
+                || block == BlockRegistry.SOURCE_STONE.get();
     }
 }

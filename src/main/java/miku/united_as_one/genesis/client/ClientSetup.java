@@ -1,11 +1,11 @@
 package miku.united_as_one.genesis.client;
 
-import com.tterrag.registrate.util.entry.FluidEntry;
 import miku.bai_ze_li.genesis.api.render.particle.GlowCubeParticle;
 import miku.united_as_one.genesis.client.gui.workbench.ArcaneWorkbenchScreen;
 import miku.united_as_one.genesis.client.particle.FlyingSwallowTrail;
 import miku.united_as_one.genesis.client.particle.OverlordParticle;
 import miku.united_as_one.genesis.client.render.block.ArcaneCauldronRenderer;
+import miku.united_as_one.genesis.client.render.block.BlockRenderLayers;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicAtlas;
 import miku.united_as_one.genesis.client.render.cosmic.CosmicModelLoader;
 import miku.united_as_one.genesis.client.render.entity.player.PlayerShadowRenderer;
@@ -13,15 +13,12 @@ import miku.united_as_one.genesis.client.spellhud.SpellCardHudClientEvents;
 import miku.united_as_one.genesis.client.tooltip.ScrollTooltipEvents;
 import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
-import miku.united_as_one.genesis.content.fluid.FluidRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.screens.MenuScreens;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
@@ -31,7 +28,6 @@ import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.client.event.RegisterRecipeBookCategoriesEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fluids.ForgeFlowingFluid;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 import java.util.stream.Stream;
@@ -83,7 +79,7 @@ public final class ClientSetup {
         ).forEach(ClientSetup::registerBowProperties));
         event.enqueueWork(() -> MenuScreens.register(MenuTypeRegistry.ARCANE_WORKBENCH.get(), ArcaneWorkbenchScreen::new));
         event.enqueueWork(ScrollTooltipEvents::registerShaderResolver);
-        event.enqueueWork(ClientSetup::registerFluidRenderLayers);
+        event.enqueueWork(BlockRenderLayers::register);
     }
 
     private static void registerBowProperties(Item bow) {
@@ -96,18 +92,6 @@ public final class ClientSetup {
 
         ItemProperties.register(bow, new ResourceLocation("pulling"), (stack, level, livingEntity, seed) ->
                 livingEntity != null && livingEntity.isUsingItem() && livingEntity.getUseItem() == stack ? 1.0F : 0.0F);
-    }
-
-    private static void registerFluidRenderLayers() {
-        RenderType renderType = RenderType.translucent();
-        registerFluidRenderLayer(FluidRegistry.SOURCE_FLUID, renderType);
-        registerFluidRenderLayer(FluidRegistry.BLACKWATER_FLUID, renderType);
-        registerFluidRenderLayer(FluidRegistry.BLOOD_FLUID, renderType);
-    }
-
-    private static void registerFluidRenderLayer(FluidEntry<? extends ForgeFlowingFluid> fluid, RenderType renderType) {
-        ItemBlockRenderTypes.setRenderLayer(fluid.getSource(), renderType);
-        fluid.getBlock().ifPresent(block -> ItemBlockRenderTypes.setRenderLayer(block, renderType));
     }
 
     private static void registerGeometryLoaders(ModelEvent.RegisterGeometryLoaders event) {

@@ -1,9 +1,8 @@
 package miku.united_as_one.genesis.content.block;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.registries.BlockRegistry;
-import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlockEntity;
 import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlockEntity;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -27,7 +26,7 @@ public final class BlockEntityRegistry {
     private BlockEntityRegistry() {
     }
 
-    public static void register(IEventBus modBus) {
+    static void register(IEventBus modBus) {
         BLOCK_ENTITIES.register(modBus);
     }
 }

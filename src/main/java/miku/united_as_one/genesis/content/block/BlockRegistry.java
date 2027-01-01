@@ -1,69 +1,72 @@
-package miku.united_as_one.genesis.registries;
+package miku.united_as_one.genesis.content.block;
 
 import com.tterrag.registrate.util.entry.BlockEntry;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.content.block.util.SimpleBlockSet;
+import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlock;
+import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlock;
 import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
-import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlock;
-import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlock;
 import miku.united_as_one.genesis.worldgen.SourceTreeGrower;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.GrassBlock;
+import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraftforge.common.Tags;
+import net.minecraftforge.eventbus.api.IEventBus;
 
 import java.util.function.Supplier;
 
 public final class BlockRegistry {
 
     // 装饰石材
-    public static final SimpleBlockSet<Block> WEATHERED_SANDSTONE = SimpleBlockSet.buildStone("weathered_sandstone", Blocks.SANDSTONE).simpleStone();
-    public static final SimpleBlockSet<Block> WEATHERED_STONE_BRICKS = SimpleBlockSet.buildStone("weathered_stone_bricks", Blocks.STONE_BRICKS).simpleStone();
-    public static final SimpleBlockSet<Block> WEATHERED_SAND = SimpleBlockSet.buildStone("weathered_sand", Blocks.SAND);
-    public static final SimpleBlockSet<Block> BLOOD_SAND = SimpleBlockSet.buildStone("blood_sand", Blocks.SAND);
-    public static final SimpleBlockSet<Block> FIRE_SAND = SimpleBlockSet.buildStone("fire_sand", Blocks.SAND);
-    public static final SimpleBlockSet<Block> HEART_SCULPTING = SimpleBlockSet.buildStone("heart_sculpting", Blocks.STONE).simpleStone();
-    public static final SimpleBlockSet<Block> FIRE_STONE = SimpleBlockSet.buildStone("fire_stone", Blocks.STONE).simpleStone();
-    public static final SimpleBlockSet<Block> DEEP_FEAR_STONE = SimpleBlockSet.buildStone("deep_fear_stone", Blocks.STONE).simpleStone();
-    public static final SimpleBlockSet<Block> SMOOTH_DEEP_FEAR_STONE = SimpleBlockSet.buildStone("smooth_deep_fear_stone", Blocks.SMOOTH_STONE).simpleStone();
-    public static final SimpleBlockSet<Block> DEEP_FEAR_STONE_BRICKS = SimpleBlockSet.buildStone("deep_fear_stone_bricks", Blocks.STONE_BRICKS).simpleStone();
-    public static final SimpleBlockSet<Block> CRACKED_DEEP_FEAR_STONE_BRICKS = SimpleBlockSet.buildStone("cracked_deep_fear_stone_bricks", Blocks.CRACKED_STONE_BRICKS).simpleStone();
-    public static final SimpleBlockSet<Block> SWAY_STONE = SimpleBlockSet.buildStone("sway_stone", Blocks.STONE).simpleStone();
+    public static final BlockEntry<Block> WEATHERED_SANDSTONE = BlockFamilies.masonry("weathered_sandstone", Blocks.SANDSTONE);
+    public static final BlockEntry<Block> WEATHERED_STONE_BRICKS = BlockFamilies.masonry("weathered_stone_bricks", Blocks.STONE_BRICKS);
+    public static final BlockEntry<Block> WEATHERED_SAND = BlockFamilies.stone("weathered_sand", Blocks.SAND);
+    public static final BlockEntry<Block> BLOOD_SAND = BlockFamilies.stone("blood_sand", Blocks.SAND);
+    public static final BlockEntry<Block> FIRE_SAND = BlockFamilies.stone("fire_sand", Blocks.SAND);
+    public static final BlockEntry<Block> HEART_SCULPTING = BlockFamilies.masonry("heart_sculpting", Blocks.STONE);
+    public static final BlockEntry<Block> FIRE_STONE = BlockFamilies.masonry("fire_stone", Blocks.STONE);
+    public static final BlockEntry<Block> DEEP_FEAR_STONE = BlockFamilies.masonry("deep_fear_stone", Blocks.STONE);
+    public static final BlockEntry<Block> SMOOTH_DEEP_FEAR_STONE = BlockFamilies.masonry("smooth_deep_fear_stone", Blocks.SMOOTH_STONE);
+    public static final BlockEntry<Block> DEEP_FEAR_STONE_BRICKS = BlockFamilies.masonry("deep_fear_stone_bricks", Blocks.STONE_BRICKS);
+    public static final BlockEntry<Block> CRACKED_DEEP_FEAR_STONE_BRICKS = BlockFamilies.masonry("cracked_deep_fear_stone_bricks", Blocks.CRACKED_STONE_BRICKS);
+    public static final BlockEntry<Block> SWAY_STONE = BlockFamilies.masonry("sway_stone", Blocks.STONE);
 
     // 木材套装
-    public static final SimpleBlockSet<RotatedPillarBlock> SWAY_LOG = SimpleBlockSet.buildLog("sway_log", Blocks.OAK_LOG).addStrippedLog().addWood().addStrippedWood();
-    public static final SimpleBlockSet<Block> SWAY_PLANKS = SimpleBlockSet.buildPlanks("sway", Blocks.OAK_PLANKS).simplePlank(BlockSetType.OAK);
-    public static final SimpleBlockSet<RotatedPillarBlock> QUIETNESS_LOG = SimpleBlockSet.buildLog("quietness_log", Blocks.OAK_LOG).addStrippedLog().addWood().addStrippedWood();
-    public static final SimpleBlockSet<Block> QUIETNESS_PLANKS = SimpleBlockSet.buildPlanks("quietness", Blocks.OAK_PLANKS).simplePlank();
+    public static final BlockEntry<RotatedPillarBlock> SWAY_LOG = BlockFamilies.logs("sway");
+    public static final Planks SWAY_PLANKS = BlockFamilies.planks("sway");
+    public static final BlockEntry<RotatedPillarBlock> QUIETNESS_LOG = BlockFamilies.logs("quietness");
+    public static final Planks QUIETNESS_PLANKS = BlockFamilies.planks("quietness");
 
     // 水晶方块
     public static final BlockEntry<Block> ARCANE_CRYSTAL_BLOCK = crystalBlock("arcane_crystal_block");
     public static final BlockEntry<Block> FEAR_CRYSTALS = crystalBlock("fear_crystals");
 
     // 自然方块
-    public static final SimpleBlockSet<Block> GENESIS_DIRT = SimpleBlockSet.buildDirt("genesis", Blocks.DIRT).addGrassVariant("sway").addGrassVariant("quietness");
-    public static final BlockEntry<GrassBlock> QUIETNESS_GRASS = GENESIS_DIRT.getGrassVariant("quietness").orElseThrow();
-    public static final SimpleBlockSet<Block> SOURCE_DIRT = SimpleBlockSet.buildDirt("source", Blocks.DIRT).addGrass();
-    public static final SimpleBlockSet<Block> SOURCE_SAND = SimpleBlockSet.buildSimple("source_sand", Blocks.SAND, BlockTags.SAND, Tags.Items.SAND, BlockTags.MINEABLE_WITH_SHOVEL);
-    public static final SimpleBlockSet<Block> SOURCE_STONE = SimpleBlockSet.buildStone("source_stone", Blocks.STONE).simpleStone();
-    public static final SimpleBlockSet<Block> SOURCE_BRICKS = SimpleBlockSet.buildStone("source_bricks", Blocks.STONE_BRICKS).simpleStone();
-    public static final SimpleBlockSet<RotatedPillarBlock> SOURCE_LOG = SimpleBlockSet.buildLog("source_log", Blocks.OAK_LOG).addStrippedLog().addWood().addStrippedWood();
-    public static final SimpleBlockSet<Block> SOURCE_PLANKS = SimpleBlockSet.buildPlanks("source", Blocks.OAK_PLANKS).simplePlank(BlockSetType.OAK);
+    public static final BlockEntry<Block> GENESIS_DIRT = BlockFamilies.dirt("genesis");
+    public static final BlockEntry<GrassBlock> SWAY_GRASS = BlockFamilies.grass("sway", GENESIS_DIRT);
+    public static final BlockEntry<GrassBlock> QUIETNESS_GRASS = BlockFamilies.grass("quietness", GENESIS_DIRT);
+    public static final BlockEntry<Block> SOURCE_DIRT = BlockFamilies.dirt("source");
+    public static final BlockEntry<GrassBlock> SOURCE_GRASS = BlockFamilies.grass("source", SOURCE_DIRT);
+    public static final BlockEntry<Block> SOURCE_SAND = BlockFamilies.simple(
+            "source_sand", Blocks.SAND, BlockTags.SAND, Tags.Items.SAND, BlockTags.MINEABLE_WITH_SHOVEL);
+    public static final BlockEntry<Block> SOURCE_STONE = BlockFamilies.masonry("source_stone", Blocks.STONE);
+    public static final BlockEntry<Block> SOURCE_BRICKS = BlockFamilies.masonry("source_bricks", Blocks.STONE_BRICKS);
+    public static final BlockEntry<RotatedPillarBlock> SOURCE_LOG = BlockFamilies.logs("source");
+    public static final Planks SOURCE_PLANKS = BlockFamilies.planks("source");
     public static final BlockEntry<SaplingBlock> SOURCE_SAPLING = Genesis.L2_REGISTRATE
             .block("source_sapling", properties -> new SaplingBlock(new SourceTreeGrower(), properties))
             .initialProperties(() -> Blocks.OAK_SAPLING)
-            .addLayer(() -> RenderType::cutout)
             .blockstate((ctx, pvd) -> pvd.simpleBlock(
                     ctx.get(),
                     pvd.models().cross(ctx.getName(), pvd.modLoc("block/source_sapling")).renderType("cutout")
@@ -145,7 +148,12 @@ public final class BlockRegistry {
     private BlockRegistry() {
     }
 
-    public static void register() {
+    public record Planks(BlockEntry<Block> base, BlockEntry<DoorBlock> door,
+                         BlockEntry<TrapDoorBlock> trapdoor, BlockEntry<LeavesBlock> leaves) {
+    }
+
+    public static void register(IEventBus bus) {
+        BlockEntityRegistry.register(bus);
     }
 
     private static BlockEntry<Block> crystalBlock(String name) {
