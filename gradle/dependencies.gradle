@@ -29,6 +29,11 @@ repositories {
 
 configurations {
     runtimeClasspath.extendsFrom localRuntime
+    clientRenderMods {
+        canBeConsumed = false
+        transitive = false
+    }
+    compileOnly.extendsFrom clientRenderMods
 }
 
 configurations.configureEach {
@@ -44,6 +49,13 @@ configurations.configureEach {
 
 obfuscation {
     createRemappingConfiguration(configurations.localRuntime)
+    createRemappingConfiguration(configurations.clientRenderMods)
+}
+
+// Forge must discover the remapped render mods on the client mod path. The legacy
+// classpath loads their classes outside Forge and does not initialize their mixins.
+tasks.named('runClient') {
+    classpathProvider.from(configurations.clientRenderMods)
 }
 
 dependencies {
@@ -82,10 +94,8 @@ dependencies {
     modImplementation "curse.maven:curios-309927:6418456"
     modImplementation "curse.maven:irons-spells-n-spellbooks-855414:10427296"
     modImplementation "curse.maven:irons-lib-1492763:10346675"
-    modCompileOnly "curse.maven:embeddium-908741:5681725"
-    clientAdditionalRuntimeClasspath "curse.maven:embeddium-908741:5681725"
-    modCompileOnly "curse.maven:oculus-581495:6020952"
-    clientAdditionalRuntimeClasspath "curse.maven:oculus-581495:6020952"
+    modClientRenderMods "curse.maven:embeddium-908741:5681725"
+    modClientRenderMods "curse.maven:oculus-581495:6020952"
     modCompileOnly "curse.maven:better-brightness-slider-685037:4656287"
     clientAdditionalRuntimeClasspath "curse.maven:better-brightness-slider-685037:4656287"
     modImplementation "curse.maven:jade-324717:10373603"

@@ -64,6 +64,9 @@ legacyForge {
             } else {
                 disableIdeRun()
             }
+            // In userdev the sibling project is loaded from classes, without its JAR manifest.
+            programArguments.addAll '--mixin.config', "${lib_mod_id}.mixins.json",
+                    '--mixin.config', "${lib_mod_id}.core.mixins.json"
             systemProperty 'forge.logging.console.level', 'info'
             systemProperty 'mixin.verbose', 'false'
             systemProperty 'mixin.export', 'false'
