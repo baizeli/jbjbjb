@@ -22,7 +22,6 @@ import net.minecraftforge.event.entity.ProjectileImpactEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-@SuppressWarnings("removal")
 @Mod.EventBusSubscriber(modid = Genesis.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BowProjectileEvents {
     private BowProjectileEvents() {
@@ -45,7 +44,7 @@ public final class BowProjectileEvents {
         aoe.setOwner(owner);
         aoe.moveTo(impactLocation.x, impactLocation.y, impactLocation.z);
         fireArrow.level().addFreshEntity(aoe);
-        CameraShakeManager.addCameraShake(new CameraShakeData(40, impactLocation, 12));
+        CameraShakeManager.addCameraShake(new CameraShakeData(fireArrow.level(), 40, impactLocation, 12));
     }
 
     @SubscribeEvent

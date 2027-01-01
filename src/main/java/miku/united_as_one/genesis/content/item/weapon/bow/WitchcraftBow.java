@@ -71,7 +71,7 @@ public class WitchcraftBow extends SpellBowItem {
                     1, 0, 0, 0, 0, false);
         }
 
-        CameraShakeManager.addCameraShake(new CameraShakeData(30, player.position(), RANGE));
+        CameraShakeManager.addCameraShake(new CameraShakeData(level, 30, player.position(), RANGE));
     }
 
     private static void addEldritchVisual(Level level, Vec3 start, Vec3 end, Player player) {
