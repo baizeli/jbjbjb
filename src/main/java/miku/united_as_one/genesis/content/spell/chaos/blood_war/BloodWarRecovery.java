@@ -3,26 +3,22 @@ package miku.united_as_one.genesis.content.spell.chaos.blood_war;
 import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
 import miku.united_as_one.genesis.Genesis;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.ITeleporter;
 
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 
 final class BloodWarRecovery {
     private static final AttributeModifier DAMAGE_CLEANER = new AttributeModifier(
@@ -35,8 +31,17 @@ final class BloodWarRecovery {
     static void recover(ServerPlayer player) {
         setWeakness(player, true);
         TeleportTarget target = resolveSafeSpawn(player);
-        teleportEntityTo(player, target, calculateSpawnYaw(target));
-        preventWallClipping(player, target.level());
+        var level = target.level();
+        Vec3 pos = target.position();
+        var dimensions = player.getDimensions(Pose.STANDING);
+        while (pos.y < level.getMaxBuildHeight() && !level.noCollision(player, dimensions.makeBoundingBox(pos))) {
+            pos = pos.add(0, 1, 0);
+        }
+
+        // Resolve the final landing before sending the position packet, including across dimensions.
+        player.resetFallDistance();
+        player.setDeltaMovement(Vec3.ZERO);
+        player.teleportTo(level, pos.x, pos.y, pos.z, calculateSpawnYaw(target), 0.0F);
     }
 
     static void setWeakness(LivingEntity living, boolean active) {
@@ -51,82 +56,33 @@ final class BloodWarRecovery {
         if (active) attribute.addPermanentModifier(modifier);
     }
 
-    private record TeleportTarget(
-            ServerLevel level,
-            BlockPos anchorPos,   // 床/锚/世界出生点的方块坐标
-            Vec3 position,        // 实际可站立位置
-            float yaw
-    ) {}
+    private record TeleportTarget(ServerLevel level, BlockPos anchorPos, Vec3 position, float yaw) {}
 
     private static TeleportTarget resolveSafeSpawn(ServerPlayer player) {
-        // 尝试获取玩家重生点
-        BlockPos respawnPos = player.getRespawnPosition();
-        float respawnAngle = player.getRespawnAngle();
+        var overworld = player.server.overworld();
+        var level = player.server.getLevel(player.getRespawnDimension());
+        BlockPos spawn = player.getRespawnPosition();
         boolean forced = player.isRespawnForced();
-        ResourceKey<Level> dimension = player.getRespawnDimension();
-
-        // 回退到世界出生点
-        ServerLevel targetLevel = player.server.getLevel(dimension);
-        if (targetLevel == null || respawnPos == null) {
-            targetLevel = player.server.overworld();
-            respawnPos = targetLevel.getSharedSpawnPos();
-            respawnAngle = targetLevel.getSharedSpawnAngle();
-            forced = false; // 回退后不再是强制重生
+        float yaw = player.getRespawnAngle();
+        if (level == null || spawn == null) {
+            level = overworld;
+            spawn = overworld.getSharedSpawnPos();
+            yaw = overworld.getSharedSpawnAngle();
+            forced = false;
         }
+        Optional<Vec3> pos = Player.findRespawnPositionAndUseSpawnBlock(level, spawn, yaw, forced, true);
+        if (pos.isPresent()) return new TeleportTarget(level, spawn, pos.get(), yaw);
 
-        // 计算可站立位置
-        Optional<Vec3> pos = Player.findRespawnPositionAndUseSpawnBlock(
-                targetLevel, respawnPos, respawnAngle, forced, true);
-
-        if (pos.isEmpty()) {
-            targetLevel = player.server.overworld();
-            respawnPos = targetLevel.getSharedSpawnPos();
-            respawnAngle = targetLevel.getSharedSpawnAngle();
-            pos = Optional.of(Vec3.atBottomCenterOf(respawnPos));
-        }
-
-        return new TeleportTarget(targetLevel, respawnPos, pos.get(), respawnAngle);
-    }
-
-    private static void teleportEntityTo(ServerPlayer entity, TeleportTarget target, float finalYaw) {
-        if (entity.level().dimension() != target.level().dimension()) {
-            entity.changeDimension(target.level(), new ITeleporter() {
-                @Override
-                public Entity placeEntity(Entity entity, ServerLevel currentWorld, ServerLevel destWorld,
-                                          float yaw, Function<Boolean, Entity> repositionEntity) {
-                    Entity moved = repositionEntity.apply(false);
-                    moved.moveTo(target.position().x, target.position().y, target.position().z, finalYaw, 0.0F);
-                    return moved;
-                }
-            });
-        } else {
-            entity.teleportTo(target.position().x, target.position().y, target.position().z);
-            entity.setYRot(finalYaw);
-            entity.setXRot(0.0F);
-        }
+        BlockPos fallback = overworld.getSharedSpawnPos();
+        return new TeleportTarget(overworld, fallback, Vec3.atBottomCenterOf(fallback), overworld.getSharedSpawnAngle());
     }
 
     private static float calculateSpawnYaw(TeleportTarget target) {
-        BlockState blockAtSpawn = target.level().getBlockState(target.anchorPos());
-
-        // 计算朝向
-        boolean isAnchor = blockAtSpawn.is(Blocks.RESPAWN_ANCHOR);
-        float finalYaw;
-        if (!blockAtSpawn.is(BlockTags.BEDS) && !isAnchor) {
-            finalYaw = target.yaw();
-        } else {
-            Vec3 toCenter = Vec3.atBottomCenterOf(target.anchorPos()).subtract(target.position()).normalize();
-            finalYaw = (float) Mth.wrapDegrees(
-                    Mth.atan2(toCenter.z, toCenter.x) * (180F / (float) Math.PI) - 90.0F
-            );
-        }
-        return finalYaw;
+        BlockState block = target.level().getBlockState(target.anchorPos());
+        if (!block.is(BlockTags.BEDS) && !block.is(Blocks.RESPAWN_ANCHOR)) return target.yaw();
+        Vec3 toCenter = Vec3.atBottomCenterOf(target.anchorPos()).subtract(target.position()).normalize();
+        return (float) Mth.wrapDegrees(Mth.atan2(toCenter.z, toCenter.x) * (180F / Math.PI) - 90.0);
     }
 
-    private static void preventWallClipping(ServerPlayer serverPlayer, ServerLevel targetLevel) {
-        // 防卡墙
-        while (!targetLevel.noCollision(serverPlayer) && serverPlayer.getY() < targetLevel.getMaxBuildHeight()) {
-            serverPlayer.setPos(serverPlayer.getX(), serverPlayer.getY() + 1.0, serverPlayer.getZ());
-        }
-    }
+    private BloodWarRecovery() {}
 }
