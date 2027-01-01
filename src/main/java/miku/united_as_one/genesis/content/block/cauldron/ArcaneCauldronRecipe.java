@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.workbench.arcane_cauldron;
+package miku.united_as_one.genesis.content.block.cauldron;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -6,8 +6,8 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
 import com.mojang.serialization.JsonOps;
 import io.redspace.ironsspellbooks.api.backwards_compat.FluidHelper;
-import miku.united_as_one.genesis.workbench.registry.RecipeSerializerRegistry;
-import miku.united_as_one.genesis.workbench.registry.RecipeTypeRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeSerializerRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.FriendlyByteBuf;
@@ -23,11 +23,9 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.common.crafting.CraftingHelper;
 import net.minecraftforge.fluids.FluidStack;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static io.redspace.ironsspellbooks.registries.ItemRegistry.ARCANE_ESSENCE;
 
@@ -42,99 +40,92 @@ public class ArcaneCauldronRecipe implements Recipe<ArcaneCauldronRecipe.Input> 
     private final ItemStack result;
 
     public ArcaneCauldronRecipe(ResourceLocation id, NonNullList<Ingredient> ingredients, List<FluidStack> fluids, int essenceCost, ItemStack result) {
+        if (ingredients.isEmpty() || ingredients.size() > MAX_INGREDIENTS || fluids.isEmpty()
+                || fluids.size() > MAX_FLUIDS || essenceCost <= 0 || result.isEmpty()
+                || result.getCount() > result.getMaxStackSize()) {
+            throw new IllegalArgumentException("Invalid arcane cauldron recipe " + id);
+        }
         this.id = id;
         this.ingredients = NonNullList.withSize(ingredients.size(), Ingredient.EMPTY);
         for (int i = 0; i < ingredients.size(); i++) {
             this.ingredients.set(i, ingredients.get(i));
         }
-        this.fluids = fluids.stream().map(FluidStack::copy).toList();
+        this.fluids = combineFluids(id, fluids);
         this.essenceCost = essenceCost;
         this.result = result.copy();
     }
 
+    private static List<FluidStack> combineFluids(ResourceLocation id, List<FluidStack> fluids) {
+        List<FluidStack> combined = new ArrayList<>(fluids.size());
+        int remaining = CauldronFluids.CAPACITY;
+        for (FluidStack fluid : fluids) {
+            if (fluid.isEmpty() || fluid.getAmount() > remaining) {
+                throw new IllegalArgumentException("Invalid fluid volume in " + id);
+            }
+            remaining -= fluid.getAmount();
+            FluidStack match = null;
+            for (FluidStack existing : combined) {
+                if (FluidHelper.isSameFluidSameComponents(fluid, existing)) {
+                    match = existing;
+                    break;
+                }
+            }
+            if (match == null) combined.add(fluid.copy());
+            else match.grow(fluid.getAmount());
+        }
+        return List.copyOf(combined);
+    }
+
     @Override
     public boolean matches(Input input, Level level) {
-        return input.catalyst().is(ARCANE_ESSENCE.get())
-                && input.catalyst().getCount() >= essenceCost
-                && hasRequiredFluids(input.fluids())
-                && findMatchingSlots(input.items()).isPresent();
+        if (!input.catalyst().is(ARCANE_ESSENCE.get()) || input.catalyst().getCount() < essenceCost
+                || input.items().size() > MAX_INGREDIENTS) return false;
+        int occupied = 0;
+        for (int slot = 0; slot < input.items().size(); slot++) {
+            if (!input.items().get(slot).isEmpty()) occupied |= 1 << slot;
+        }
+        return hasRequiredFluids(input.fluids()) && outputSlot(input.items(), occupied) >= 0;
     }
 
-    public Optional<int[]> findMatchingSlots(NonNullList<ItemStack> items) {
-        int itemCount = 0;
-        for (ItemStack stack : items) {
-            if (!stack.isEmpty()) {
-                itemCount++;
-            }
-        }
-        if (itemCount != ingredients.size()) {
-            return Optional.empty();
-        }
-
-        boolean[] used = new boolean[items.size()];
-        int[] slots = new int[ingredients.size()];
-        return findMatchingSlots(items, used, slots, 0) ? Optional.of(slots) : Optional.empty();
+    int match(NonNullList<ItemStack> items, int occupied, CauldronFluids inventory, ItemStack essence) {
+        if (essence.getCount() < essenceCost || !inventory.containsAll(fluids)) return -1;
+        return outputSlot(items, occupied);
     }
 
-    private boolean findMatchingSlots(NonNullList<ItemStack> items, boolean[] used, int[] slots, int ingredientIndex) {
-        if (ingredientIndex >= ingredients.size()) {
-            return true;
-        }
+    void consumeFluids(CauldronFluids inventory) {
+        inventory.consume(fluids);
+    }
 
-        Ingredient ingredient = ingredients.get(ingredientIndex);
-        for (int slot = 0; slot < items.size(); slot++) {
-            if (!used[slot] && ingredient.test(items.get(slot))) {
-                used[slot] = true;
-                slots[ingredientIndex] = slot;
-                if (findMatchingSlots(items, used, slots, ingredientIndex + 1)) {
-                    return true;
-                }
-                used[slot] = false;
-            }
+    private int outputSlot(NonNullList<ItemStack> items, int occupied) {
+        if (Integer.bitCount(occupied) != ingredients.size()) return -1;
+        if (ingredients.size() == 1) {
+            int slot = Integer.numberOfTrailingZeros(occupied);
+            return ingredients.get(0).test(items.get(slot)) ? slot : -1;
         }
-        return false;
+        int[] candidates = new int[ingredients.size()];
+        for (int i = 0; i < ingredients.size(); i++) {
+            Ingredient ingredient = ingredients.get(i);
+            for (int slots = occupied; slots != 0; slots &= slots - 1) {
+                int slot = Integer.numberOfTrailingZeros(slots);
+                if (ingredient.test(items.get(slot))) candidates[i] |= 1 << slot;
+            }
+            if (candidates[i] == 0) return -1;
+        }
+        return IngredientAssignment.outputSlot(candidates);
     }
 
     public boolean hasRequiredFluids(List<FluidStack> availableFluids) {
-        List<FluidStack> remaining = availableFluids.stream()
-                .map(FluidStack::copy)
-                .collect(java.util.stream.Collectors.toCollection(ArrayList::new));
-
         for (FluidStack required : fluids) {
-            int requiredAmount = required.getAmount();
-            for (FluidStack available : remaining) {
+            int needed = required.getAmount();
+            for (FluidStack available : availableFluids) {
                 if (FluidHelper.isSameFluidSameComponents(required, available)) {
-                    int drained = Math.min(requiredAmount, available.getAmount());
-                    requiredAmount -= drained;
-                    available.setAmount(available.getAmount() - drained);
-                    if (requiredAmount <= 0) {
-                        break;
-                    }
+                    needed -= available.getAmount();
+                    if (needed <= 0) break;
                 }
             }
-            if (requiredAmount > 0) {
-                return false;
-            }
+            if (needed > 0) return false;
         }
         return true;
-    }
-
-    public boolean consumesFluid(FluidStack stack) {
-        for (FluidStack fluid : fluids) {
-            if (FluidHelper.isSameFluidSameComponents(fluid, stack)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean usesIngredient(ItemStack stack) {
-        for (Ingredient ingredient : ingredients) {
-            if (ingredient.test(stack)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     @Override
@@ -192,7 +183,8 @@ public class ArcaneCauldronRecipe implements Recipe<ArcaneCauldronRecipe.Input> 
 
         @Override
         public boolean isEmpty() {
-            return items.stream().allMatch(ItemStack::isEmpty);
+            for (ItemStack stack : items) if (!stack.isEmpty()) return false;
+            return true;
         }
 
         @Override
@@ -277,17 +269,22 @@ public class ArcaneCauldronRecipe implements Recipe<ArcaneCauldronRecipe.Input> 
             return new ArcaneCauldronRecipe(recipeId, ingredients, fluids, essenceCost, result);
         }
 
-        @Nullable
         @Override
         public ArcaneCauldronRecipe fromNetwork(ResourceLocation recipeId, FriendlyByteBuf buffer) {
             int ingredientCount = buffer.readVarInt();
+            if (ingredientCount < 1 || ingredientCount > MAX_INGREDIENTS) {
+                throw new IllegalArgumentException("Invalid cauldron ingredient count " + ingredientCount);
+            }
             NonNullList<Ingredient> ingredients = NonNullList.withSize(ingredientCount, Ingredient.EMPTY);
             for (int i = 0; i < ingredientCount; i++) {
                 ingredients.set(i, Ingredient.fromNetwork(buffer));
             }
 
             int fluidCount = buffer.readVarInt();
-            List<FluidStack> fluids = new ArrayList<>();
+            if (fluidCount < 1 || fluidCount > MAX_FLUIDS) {
+                throw new IllegalArgumentException("Invalid cauldron fluid count " + fluidCount);
+            }
+            List<FluidStack> fluids = new ArrayList<>(fluidCount);
             for (int i = 0; i < fluidCount; i++) {
                 fluids.add(FluidStack.readFromPacket(buffer));
             }

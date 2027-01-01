@@ -2,7 +2,7 @@ package miku.united_as_one.genesis.content.block.workbench;
 
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
+import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;

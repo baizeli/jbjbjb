@@ -1,7 +1,8 @@
-package miku.united_as_one.genesis.workbench.arcane_cauldron;
+package miku.united_as_one.genesis.content.block.cauldron;
 
-import miku.united_as_one.genesis.workbench.registry.BlockEntityRegistry;
+import miku.united_as_one.genesis.content.block.BlockEntityRegistry;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -52,7 +53,8 @@ public class ArcaneCauldronBlock extends BaseEntityBlock {
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        return level.isClientSide ? null : createTickerHelper(type, BlockEntityRegistry.ARCANE_CAULDRON.get(), ArcaneCauldronBlockEntity::serverTick);
+        return createTickerHelper(type, BlockEntityRegistry.ARCANE_CAULDRON.get(), level.isClientSide
+                ? ArcaneCauldronBlockEntity::clientTick : ArcaneCauldronBlockEntity::serverTick);
     }
 
     @Override
@@ -70,8 +72,8 @@ public class ArcaneCauldronBlock extends BaseEntityBlock {
 
     @Override
     public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
-        if (state.getBlock() != newState.getBlock() && level.getBlockEntity(pos) instanceof ArcaneCauldronBlockEntity cauldron) {
-            cauldron.dropContents();
+        if (!level.isClientSide && state.getBlock() != newState.getBlock() && level.getBlockEntity(pos) instanceof ArcaneCauldronBlockEntity cauldron) {
+            Containers.dropContents(level, pos, cauldron);
         }
         super.onRemove(state, level, pos, newState, isMoving);
     }

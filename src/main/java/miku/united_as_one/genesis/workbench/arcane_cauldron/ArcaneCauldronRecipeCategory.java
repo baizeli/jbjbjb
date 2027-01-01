@@ -10,6 +10,7 @@ import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.IRecipeCategory;
 import miku.united_as_one.genesis.Genesis;
+import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronRecipe;
 import miku.united_as_one.genesis.registries.BlockRegistry;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;

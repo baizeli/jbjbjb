@@ -1,7 +1,7 @@
 package miku.united_as_one.genesis.content.block.workbench;
 
-import miku.united_as_one.genesis.workbench.registry.RecipeSerializerRegistry;
-import miku.united_as_one.genesis.workbench.registry.RecipeTypeRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeSerializerRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;

@@ -8,7 +8,7 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.registration.IRecipeTransferRegistration;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.registries.BlockRegistry;
-import miku.united_as_one.genesis.workbench.registry.RecipeTypeRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchRecipeCategory;
 import miku.united_as_one.genesis.workbench.arcane.ArcaneWorkbenchTransferInfo;
 import miku.united_as_one.genesis.workbench.arcane_cauldron.ArcaneCauldronRecipeCategory;

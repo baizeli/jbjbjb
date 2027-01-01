@@ -6,7 +6,7 @@ import miku.united_as_one.genesis.content.block.util.SimpleBlockSet;
 import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.block.workbench.ArcaneWorkbenchBlock;
-import miku.united_as_one.genesis.workbench.arcane_cauldron.ArcaneCauldronBlock;
+import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlock;
 import miku.united_as_one.genesis.worldgen.SourceTreeGrower;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.tags.BlockTags;

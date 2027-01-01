@@ -4,9 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import io.redspace.ironsspellbooks.gui.overlays.ScreenTooltipOverlay;
-import it.unimi.dsi.fastutil.objects.ObjectIntImmutablePair;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.workbench.arcane_cauldron.ArcaneCauldronBlockEntity;
+import miku.united_as_one.genesis.content.block.cauldron.ArcaneCauldronBlockEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -18,7 +17,6 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
@@ -49,14 +47,14 @@ public class ArcaneCauldronRenderer implements BlockEntityRenderer<ArcaneCauldro
     public void render(ArcaneCauldronBlockEntity cauldron, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         Level level = cauldron.getLevel();
         int fluidAmount = cauldron.getFluidAmount();
-        float fluidOffset = Mth.lerp(fluidAmount / 1000.0F, 0.25F, 0.9F);
+        float fluidOffset = cauldron.fluidHeight();
 
         if (level != null && fluidAmount > 0) {
             renderFluid(cauldron, poseStack, bufferSource, packedLight, fluidOffset);
         }
 
-        for (int i = 0; i < cauldron.inputItems.size(); i++) {
-            ItemStack itemStack = cauldron.inputItems.get(i);
+        for (int i = 0; i < cauldron.getContainerSize(); i++) {
+            ItemStack itemStack = cauldron.getItem(i);
             if (!itemStack.isEmpty()) {
                 float time = level != null && fluidAmount > 0 ? level.getGameTime() + partialTick : 15.0F;
                 Vec2 floatOffset = getFloatingItemOffset(time, i * 587);
@@ -93,7 +91,8 @@ public class ArcaneCauldronRenderer implements BlockEntityRenderer<ArcaneCauldro
         float yOffset = 0.0F;
         float padding = 1.0F / 16.0F;
 
-        for (FluidStack fluid : cauldron.fluidInventory.fluids()) {
+        for (int layer = 0; layer < cauldron.layerCount(); layer++) {
+            FluidStack fluid = cauldron.layer(layer);
             int skylight = packedLight >> 4 & 15;
             int luminosity = Math.max(skylight, fluid.getFluid().getFluidType().getLightLevel(fluid));
             int fluidLight = packedLight & 0xF00000 | luminosity << 4;
@@ -157,18 +156,14 @@ public class ArcaneCauldronRenderer implements BlockEntityRenderer<ArcaneCauldro
 
         List<Component> text = new ArrayList<>();
         text.add(Component.translatable("block." + Genesis.MOD_ID + ".arcane_cauldron").withStyle(ChatFormatting.UNDERLINE, ChatFormatting.WHITE));
-        List<FluidStack> fluids = cauldron.fluidInventory.fluids();
-        if (fluids.isEmpty()) {
+        if (cauldron.layerCount() == 0) {
             text.add(Component.translatable("ui.irons_spellbooks.empty").withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
         } else {
-            List<ObjectIntImmutablePair<MutableComponent>> fluidInfo = new ArrayList<>();
-            for (int i = fluids.size() - 1; i >= 0; i--) {
-                FluidStack fluid = fluids.get(i);
-                fluidInfo.add(new ObjectIntImmutablePair<>(fluid.getFluid().getFluidType().getDescription(fluid).copy().withStyle(ChatFormatting.DARK_AQUA), fluid.getAmount()));
-            }
-
-            for (ObjectIntImmutablePair<MutableComponent> info : fluidInfo) {
-                text.add(Component.literal("  ").append(info.left()).append(": ").append(Component.literal(info.rightInt() + "mb").withStyle(ChatFormatting.GOLD)));
+            for (int i = cauldron.layerCount() - 1; i >= 0; i--) {
+                FluidStack fluid = cauldron.layer(i);
+                var name = fluid.getFluid().getFluidType().getDescription(fluid).copy().withStyle(ChatFormatting.DARK_AQUA);
+                text.add(Component.literal("  ").append(name).append(": ")
+                        .append(Component.literal(fluid.getAmount() + " mB").withStyle(ChatFormatting.GOLD)));
             }
         }
         ScreenTooltipOverlay.renderTooltip(text, (screenWidth, screenHeight, mouseX, mouseY, tooltipWidth, tooltipHeight) -> new Vector2i(screenWidth / 2 + 30, screenHeight / 2 - tooltipHeight / 2));

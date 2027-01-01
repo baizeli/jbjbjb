@@ -1,6 +1,6 @@
 package miku.united_as_one.genesis.content.block.workbench;
 
-import miku.united_as_one.genesis.workbench.registry.RecipeTypeRegistry;
+import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
