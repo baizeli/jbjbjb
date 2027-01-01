@@ -417,8 +417,11 @@
   "block.genius_genesis.weathered_stone_bricks_vertical_slab": "Weathered Stone Bricks Vertical Slab",
   "block.genius_genesis.weathered_stone_bricks_wall": "Weathered Stone Bricks Wall",
 
+  "fluid.genius_genesis.blackwater_fluid": "",
   "fluid_type.genius_genesis.blackwater_fluid": "",
+  "fluid.genius_genesis.blood_fluid": "",
   "fluid_type.genius_genesis.blood_fluid": "",
+  "fluid.genius_genesis.source_fluid": "",
   "fluid_type.genius_genesis.source_fluid": "",
 
   "block.genius_genesis.blackwater_fluid": "Blackwater Fluid",
@@ -462,6 +465,8 @@
   "ui.genius_genesis.research_warning": "Hold to learn (needs a %s)",
   "ui.genius_genesis.spell_power": "Spell Power: %d%%",
 
+  "subtitles.genius_genesis.van_sh_hit": "Attack lands",
+  "subtitles.genius_genesis.cute_hit": "Light hit lands",
   "subtitles.genius_genesis.evasion": "Perfect Evasion",
 
   "entity.genius_genesis.blood_boss": "§4Chaos Sequence·Blood Boss",
@@ -484,6 +489,7 @@
 
   "AIR": "",
   "damage_type.genius_genesis.celestial_source_magic": "Celestial Source Magic Damage",
+  "damage_type.genius_genesis.blood_field": "Blood Field Damage",
   "damage_type.genius_genesis.chaos_magic": "Chaos Magic Damage",
   "genius_genesis.category.client.visual_main": "",
   "genius_genesis.category.server.combat_main": "",

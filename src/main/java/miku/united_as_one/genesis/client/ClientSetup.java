@@ -16,7 +16,6 @@ import miku.united_as_one.genesis.content.block.workbench.MenuTypeRegistry;
 import miku.united_as_one.genesis.content.item.ItemRegistry;
 import miku.united_as_one.genesis.content.recipe.RecipeTypeRegistry;
 import miku.united_as_one.genesis.registries.GenesisParticles;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.RecipeBookCategories;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.item.ItemProperties;
@@ -104,7 +103,7 @@ public final class ClientSetup {
 
     private static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpecial(GenesisParticles.FLYING_SWALLOW_TRAIL.get(), new FlyingSwallowTrail());
-        Minecraft.getInstance().particleEngine.register(GenesisParticles.GLOW_CUBE.get(), GlowCubeParticle.Provider::new);
-        Minecraft.getInstance().particleEngine.register(GenesisParticles.OVERLORD_PARTICLE.get(), OverlordParticle.Provider::new);
+        event.registerSpecial(GenesisParticles.GLOW_CUBE.get(), new GlowCubeParticle.Provider());
+        event.registerSpriteSet(GenesisParticles.OVERLORD_PARTICLE.get(), OverlordParticle.Provider::new);
     }
 }

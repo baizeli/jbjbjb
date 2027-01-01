@@ -13,7 +13,12 @@
 - **Genesis - 启动客户端** 用于进游戏。开发实例在 `run`。
 - **Genesis - 客户端调试** 由 Forge 同步时生成。在源码行号旁设置断点，选该配置后按 Shift + F9。若未生成，使用下方的手动调试。
 - **Genesis - 服务端测试** 在隔离目录运行 Forge GameTest，检查日志中 4 项测试是否全部通过。
-- **手动调试** 文件夹内，先运行 **启动客户端等待调试**，显示端口 5005 后再用调试按钮启动 **附加调试 5005**。可在 [本体构造函数](src/main/java/miku/united_as_one/genesis/Genesis.java#L43) 下断点。
+- **手动调试** 文件夹内，先运行 **启动客户端等待调试**，显示端口 5005 后再用调试按钮启动 **附加调试 5005**。可在 [本体构造函数](src/main/java/miku/united_as_one/genesis/Genesis.java#L45) 下断点。
+
+## 数据生成
+
+- 运行 `.\gradlew.bat verifyGeneratedResources` 会在 `build/datagen-check` 单独生成数据，逐个比较路径和 JSON 内容。不会改动源码目录。
+- 修改注册或生成逻辑后，运行 `.\gradlew.bat runData` 更新 [生成资源](src/generated/resources)，检查差异后一起提交。手工模型和完整的中英文译名维护在 [主资源目录](src/main/resources)。Forge 生成缓存不提交或打包。
 
 ## 构建约定
 

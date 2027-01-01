@@ -1,0 +1,40 @@
+// Compare the complete generated pack. Forge cache timestamps are machine-local.
+def checkedOutput = layout.buildDirectory.dir('datagen-check/resources')
+tasks.register('cleanDataCheck', Delete) {
+    delete checkedOutput
+}
+tasks.matching { it.name == 'runDataCheck' }.configureEach {
+    dependsOn 'cleanDataCheck'
+}
+
+tasks.register('verifyGeneratedResources') {
+    group = 'verification'
+    description = 'Generate into build/datagen-check and compare with the checked-in data pack.'
+    dependsOn 'runDataCheck'
+    doLast {
+        def filesIn = { File directory ->
+            def paths = new TreeMap<String, File>()
+            fileTree(directory).matching { exclude '.cache/**' }.visit { f ->
+                if (!f.directory) paths[f.relativePath.pathString] = f.file
+            }
+            paths
+        }
+        def expected = filesIn(file('src/generated/resources'))
+        def actual = filesIn(checkedOutput.get().asFile)
+        if (actual.isEmpty()) throw new GradleException('Forge produced no data')
+        def json = new groovy.json.JsonSlurper()
+        def errors = []
+        (expected.keySet() - actual.keySet()).each { errors.add("missing from generator  $it") }
+        (actual.keySet() - expected.keySet()).each { errors.add("not checked in  $it") }
+        expected.each { path, original ->
+            def generated = actual[path]
+            if (generated == null) return
+            def same = path.endsWith('.json')
+                    ? json.parse(original, 'UTF-8') == json.parse(generated, 'UTF-8')
+                    : java.nio.file.Files.mismatch(original.toPath(), generated.toPath()) == -1L
+            if (!same) errors.add("changed  $path")
+        }
+        if (!errors.isEmpty()) throw new GradleException("Generated resource differences (${errors.size()})\n" + errors.join('\n'))
+        logger.lifecycle("Verified ${actual.size()} generated resources")
+    }
+}

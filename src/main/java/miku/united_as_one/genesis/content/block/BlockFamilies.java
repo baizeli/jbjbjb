@@ -4,7 +4,7 @@ import com.tterrag.registrate.util.DataIngredient;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.item.CreativeTabRegistry;
-import miku.united_as_one.genesis.data.datagen.block.BlockModels;
+import miku.united_as_one.genesis.datagen.block.BlockModels;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;

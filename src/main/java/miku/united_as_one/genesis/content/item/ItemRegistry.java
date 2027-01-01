@@ -41,7 +41,7 @@ import miku.united_as_one.genesis.content.item.weapon.bow.FrostLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.ThunderLongBow;
 import miku.united_as_one.genesis.content.item.weapon.bow.WitchcraftBow;
 import miku.united_as_one.genesis.content.spell.rarity.InnateRarity;
-import miku.united_as_one.genesis.data.datagen.item.ItemModels;
+import miku.united_as_one.genesis.datagen.item.ItemModels;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BowItem;
@@ -97,14 +97,15 @@ public final class ItemRegistry {
     // 混沌原核
     public static final ItemEntry<Item> CHAOS_CORE = epic("chaos_core", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
     public static final ItemEntry<Item> FLESH_SOUL_FRAGMENT = epic("flesh_soul_fragment", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
-    // 星尘，旧语言文件暂无条目
     public static final ItemEntry<Item> STELLAR_DUST = simple("stellar_dust", CreativeTabRegistry.GENIUS_GENESIS_MATERIAL);
 
-    public static final ItemEntry<Laevatain> LAEVATAIN = item("laevatain",
+    public static final ItemEntry<Laevatain> LAEVATAIN = customModel("laevatain",
             properties -> new Laevatain(GenesisTiers.DIVINE_METAL, 3, -2.4F, properties),
             epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 冈格尼尔
-    public static final ItemEntry<SwordItem> GUNGNIR = sword("gungnir", GenesisTiers.LEGENDARY, 2, -1.9F);
+    public static final ItemEntry<SwordItem> GUNGNIR = customModel("gungnir",
+            properties -> new SwordItem(GenesisTiers.LEGENDARY, 2, -1.9F, properties), epicProps(),
+            CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     public static final ItemEntry<MithrilSword> MITHRIL_SWORD = customModel("mithril_sword",
             properties -> new MithrilSword(GenesisTiers.MITHRIL, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 神圣金属工具
@@ -130,7 +131,7 @@ public final class ItemRegistry {
     public static final ItemEntry<VioletHoe> VIOLET_HOE = tool("violet_hoe",
             properties -> new VioletHoe(GenesisTiers.VIOLET, -4, 0.0F, properties));
     // 受火者的匕首
-    public static final ItemEntry<FireBossDagger> FIRE_BOSS_DAGGER = item("fire_boss_dagger", properties -> new FireBossDagger(GenesisTiers.DAGGER, 0, -2.4F, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
+    public static final ItemEntry<FireBossDagger> FIRE_BOSS_DAGGER = customModel("fire_boss_dagger", properties -> new FireBossDagger(GenesisTiers.DAGGER, 0, -2.4F, properties), epicProps(), CreativeTabRegistry.GENIUS_GENESIS_EQUIPMENT);
     // 法术长弓
     public static final ItemEntry<ThunderLongBow> THUNDER_LONGBOW = bow("thunder_longbow", ThunderLongBow::new);
     public static final ItemEntry<FrostLongBow> FROST_LONGBOW = bow("frost_longbow", FrostLongBow::new);

@@ -4,7 +4,7 @@ import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.content.entity.dagger.BloodDaggerEntity;
 import miku.united_as_one.genesis.content.entity.dagger.BloodField;
-import miku.united_as_one.genesis.data.damage.DamageTypes;
+import miku.united_as_one.genesis.content.damage.DamageTypes;
 import miku.united_as_one.genesis.mixin.ironsspellbooks.dagger.FieryDaggerAccessor;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;

@@ -5,7 +5,7 @@ import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.magma_ball.FireField;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
-import miku.united_as_one.genesis.data.damage.DamageTypes;
+import miku.united_as_one.genesis.content.damage.DamageTypes;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;

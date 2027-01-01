@@ -5,7 +5,7 @@ import miku.united_as_one.genesis.content.spell.attribute.SpellAttributesRegistr
 import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
 import io.redspace.ironsspellbooks.api.spells.SchoolType;
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.data.damage.DamageTypes;
+import miku.united_as_one.genesis.content.damage.DamageTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;

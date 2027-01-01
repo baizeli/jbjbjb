@@ -21,6 +21,13 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 evaluationDependsOn(':GenesisLib')
 
+def configureDatagen = { run, File destination ->
+    run.data()
+    run.systemProperty 'ias.skipDisableScanning', 'true'
+    run.programArguments.addAll '--mod', project.mod_id, '--all', '--output', destination.absolutePath,
+            '--existing', file('src/main/resources').absolutePath
+}
+
 legacyForge {
     version = project.minecraft_version + '-' + project.forge_version
 
@@ -50,11 +57,12 @@ legacyForge {
         }
 
         data {
-            data()
-            systemProperty 'ias.skipDisableScanning', 'true'
-            programArguments.addAll '--mod', project.mod_id, '--all',
-                    '--output', file('src/generated/resources/').getAbsolutePath(),
-                    '--existing', file('src/main/resources/').getAbsolutePath()
+            configureDatagen(delegate, file('src/generated/resources'))
+        }
+
+        dataCheck {
+            gameDirectory = file('build/datagen-check/run')
+            configureDatagen(delegate, file('build/datagen-check/resources'))
         }
 
         configureEach {
@@ -128,7 +136,13 @@ jar {
 
 tasks.withType(ProcessResources).configureEach {
     filteringCharset = 'UTF-8'
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    duplicatesStrategy = DuplicatesStrategy.FAIL
+    exclude '.cache/**'
+    // Registrate also emits partial English labels. Both full translations live in main.
+    def generated = file('src/generated/resources').toPath()
+    filesMatching("assets/${mod_id}/lang/en_us.json") { details ->
+        if (details.file.toPath().startsWith(generated)) details.exclude()
+    }
 
     var replaceProperties = [
             minecraft_version      : minecraft_version,
@@ -189,6 +203,7 @@ kotlin {
 
 apply from: 'gradle/protection.gradle'
 apply from: 'gradle/distribution.gradle'
+apply from: 'gradle/datagen.gradle'
 
 idea.module {
     excludeDirs += files('.gradle', 'build', 'run', 'buildSrc/build', 'buildSrc/.gradle').files

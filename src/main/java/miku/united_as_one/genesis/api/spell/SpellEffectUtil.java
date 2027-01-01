@@ -1,15 +1,19 @@
 package miku.united_as_one.genesis.api.spell;
 
-import miku.united_as_one.genesis.data.datagen.provider.ModMobEffectTagProvider;
+import miku.united_as_one.genesis.content.effect.EffectTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.LivingEntity;
 
-public class SpellEffectUtil {
+public final class SpellEffectUtil {
+    private SpellEffectUtil() {
+    }
+
     public static boolean isAffectedByChaosEffect(LivingEntity entity) {
-        return entity.getActiveEffects().stream()
-            .anyMatch(
-                effectInstance ->
-                BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effectInstance.getEffect()).is(ModMobEffectTagProvider.CHAOS_EFFECT)
-            );
+        for (var instance : entity.getActiveEffects()) {
+            if (BuiltInRegistries.MOB_EFFECT.wrapAsHolder(instance.getEffect()).is(EffectTags.CHAOS_EFFECT)) {
+                return true;
+            }
+        }
+        return false;
     }
 }
