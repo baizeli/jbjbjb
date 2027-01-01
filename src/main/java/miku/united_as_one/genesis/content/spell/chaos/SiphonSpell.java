@@ -6,8 +6,8 @@ import io.redspace.ironsspellbooks.api.spells.CastSource;
 import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
-import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.effect.EffectRegistry;
+import miku.united_as_one.genesis.content.effect.chaos.SiphonEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,10 +37,7 @@ public class SiphonSpell extends ChaosBaseSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
-            Component.translatable(
-                "ui." + Genesis.MOD_ID + ".absorption_healing",
-                Utils.stringTruncation(getSpellPower(spellLevel, caster), 1)
-            ),
+            Component.translatable("ui.genius_genesis.siphon_cost", SiphonEffect.HEALTH_COST_PERCENT),
             Component.translatable(
                 "ui.irons_spellbooks.duration",
                 Utils.timeFromTicks(getDuration(spellLevel), 1)

@@ -9,6 +9,8 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 public final class BloodFrenzyEffect extends MobEffect {
+    public static final float DAMAGE_MULTIPLIER = 2.0F;
+
     public BloodFrenzyEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xFF0000);
     }

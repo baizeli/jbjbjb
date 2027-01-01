@@ -28,7 +28,8 @@ public final class BloodFrenzyEvents {
         boolean attack = event.getSource().getEntity() instanceof LivingEntity attacker && attacker.hasEffect(effect);
         boolean defend = event.getEntity().hasEffect(effect);
         if (attack != defend) {
-            event.setAmount(event.getAmount() * (attack ? 2.0F : 0.5F));
+            float multiplier = BloodFrenzyEffect.DAMAGE_MULTIPLIER;
+            event.setAmount(event.getAmount() * (attack ? multiplier : 1.0F / multiplier));
         }
     }
 }

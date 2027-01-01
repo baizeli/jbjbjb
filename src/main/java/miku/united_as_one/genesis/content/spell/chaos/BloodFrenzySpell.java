@@ -7,6 +7,7 @@ import io.redspace.ironsspellbooks.api.spells.CastType;
 import io.redspace.ironsspellbooks.api.spells.SpellRarity;
 import io.redspace.ironsspellbooks.api.util.Utils;
 import miku.united_as_one.genesis.content.effect.EffectRegistry;
+import miku.united_as_one.genesis.content.effect.chaos.BloodFrenzyEffect;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,10 +38,8 @@ public class BloodFrenzySpell extends ChaosBaseSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
         return List.of(
-            Component.translatable(
-                "ui.genius_genesis.damage_multiplier",
-                Utils.stringTruncation(getDamageMultiplier(spellLevel, caster), 1)
-            ),
+            Component.translatable("ui.genius_genesis.damage_multiplier",
+                    Math.round(BloodFrenzyEffect.DAMAGE_MULTIPLIER * 100)),
             Component.translatable(
                 "ui.irons_spellbooks.duration",
                 Utils.timeFromTicks(getDuration(spellLevel, caster), 1)
@@ -48,12 +47,6 @@ public class BloodFrenzySpell extends ChaosBaseSpell {
         );
     }
 
-    // 伤害倍数
-    private float getDamageMultiplier(int spellLevel, LivingEntity caster) {
-        return 200 + (getSpellPower(spellLevel, caster) - 1) * 1;
-    }
-
-    // 持续时间
     private int getDuration(int spellLevel, LivingEntity caster) {
         return 600 * spellLevel + (int) ((getSpellPower(spellLevel, caster) - 1) * 10);
     }

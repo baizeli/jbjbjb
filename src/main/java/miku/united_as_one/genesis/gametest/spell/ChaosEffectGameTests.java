@@ -3,8 +3,10 @@ package miku.united_as_one.genesis.gametest.spell;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.content.effect.EffectRegistry;
 import miku.united_as_one.genesis.content.effect.chaos.WarpedBarrierEffect;
+import miku.united_as_one.genesis.content.spell.SpellRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -68,6 +70,24 @@ public final class ChaosEffectGameTests {
                 }
             });
         }
+    }
+
+    @GameTest(template = "empty", batch = Genesis.MOD_ID)
+    public static void tooltipCostsMatchActualEffects(GameTestHelper helper) {
+        var caster = EntityType.COW.create(helper.getLevel());
+        for (int rank : new int[]{1, 3}) {
+            var frenzy = SpellRegistry.BLOOD_FRENZY_SPELL.get().getUniqueInfo(rank, caster).get(0);
+            helper.assertTrue(frenzy.getContents() instanceof TranslatableContents text
+                    && text.getKey().equals("ui.genius_genesis.damage_multiplier")
+                    && text.getArgs()[0].equals(200), "double damage at rank " + rank);
+        }
+        for (int rank : new int[]{1, 5}) {
+            var siphon = SpellRegistry.SIPHON_SPELL.get().getUniqueInfo(rank, caster).get(0);
+            helper.assertTrue(siphon.getContents() instanceof TranslatableContents text
+                    && text.getKey().equals("ui.genius_genesis.siphon_cost")
+                    && text.getArgs()[0].equals(2), "two percent health cost at rank " + rank);
+        }
+        helper.succeed();
     }
 
     private static void damage(GameTestHelper helper, LivingEntity source, LivingEntity target, float expected) {
