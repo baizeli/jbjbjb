@@ -5,7 +5,7 @@ import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.content.entity.effect.MeleeDamageTextEntity;
 import miku.united_as_one.genesis.content.entity.effect.MithrilImpactRingEntity;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;
-import miku.united_as_one.genesis.content.entity.projectile.ThrownIron;
+import miku.united_as_one.genesis.content.entity.iron.ThrownIron;
 import miku.united_as_one.genesis.content.entity.protected_zombie.ProtectedZombieDummy;
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.BloodBossFireEruptionAoe;
 import miku.united_as_one.genesis.content.entity.spell.blood_boss.blood_dagger.BloodDaggerEntity;

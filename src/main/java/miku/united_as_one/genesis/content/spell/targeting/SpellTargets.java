@@ -22,8 +22,9 @@ public final class SpellTargets {
     @Nullable
     public static LivingEntity resolve(ServerLevel level, LivingEntity caster, MagicData data, float range) {
         if (!(data.getAdditionalCastData() instanceof TargetEntityCastData selection)) return null;
-        var target = selection.getTarget(level);
-        return target != null && target != caster && target.level() == level && target.isAlive()
-                && range >= 0 && caster.distanceToSqr(target) <= (double) range * range ? target : null;
+        var id = selection.getTargetUUID();
+        if (id == null || !(level.getEntity(id) instanceof LivingEntity target)
+                || target == caster || !target.isAlive()) return null;
+        return range >= 0 && caster.distanceToSqr(target) <= (double) range * range ? target : null;
     }
 }

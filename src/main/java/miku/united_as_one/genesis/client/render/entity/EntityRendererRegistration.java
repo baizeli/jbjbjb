@@ -11,7 +11,7 @@ import miku.united_as_one.genesis.client.render.entity.meteor.MeteorShockwaveRen
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorStarRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MithrilImpactRingRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MithrilMeleeSlashRenderer;
-import miku.united_as_one.genesis.client.render.entity.spell.ThrownIronRenderer;
+import miku.united_as_one.genesis.client.render.entity.iron.ThrownIronRenderer;
 import miku.united_as_one.genesis.content.entity.EntityRegistry;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
 import net.minecraft.client.renderer.entity.WardenRenderer;

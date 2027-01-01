@@ -1,4 +1,4 @@
-package miku.united_as_one.genesis.client.render.entity.spell;
+package miku.united_as_one.genesis.client.render.entity.iron;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -7,7 +7,7 @@ import miku.bai_ze_li.genesis.api.render.TrailRenderStyle;
 import miku.bai_ze_li.genesis.api.render.shader.GenesisRenderType;
 import miku.united_as_one.genesis.Genesis;
 import miku.united_as_one.genesis.client.TrailRender;
-import miku.united_as_one.genesis.content.entity.projectile.ThrownIron;
+import miku.united_as_one.genesis.content.entity.iron.ThrownIron;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;

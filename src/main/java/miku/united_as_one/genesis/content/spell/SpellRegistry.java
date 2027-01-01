@@ -10,8 +10,8 @@ import miku.united_as_one.genesis.content.spell.chaos.blood_war.BloodWarSpell;
 import miku.united_as_one.genesis.content.spell.chaos.shatter_fist.ShatterFistSpell;
 import miku.united_as_one.genesis.content.spell.eldritch.SilentAbyssalRealmSpell;
 import miku.united_as_one.genesis.content.spell.eldritch.SummonWardenSpell;
-import miku.united_as_one.genesis.content.spell.evocation.IronSpellSpell;
-import miku.united_as_one.genesis.content.spell.evocation.MultiIronSpellSpell;
+import miku.united_as_one.genesis.content.spell.evocation.IronSpell;
+import miku.united_as_one.genesis.content.spell.evocation.MultiIronSpell;
 import miku.united_as_one.genesis.content.spell.fire.BlazingBladeBarrageSpell;
 import miku.united_as_one.genesis.content.spell.fire.SummonKeeperSpell;
 import miku.united_as_one.genesis.content.spell.ice.FrostThrustArraySpell;
@@ -54,8 +54,8 @@ public final class SpellRegistry {
     public static final RegistryObject<AbstractSpell> SUMMON_KEEPER = SPELLS.register(SummonKeeperSpell.ID, SummonKeeperSpell::new);
     public static final RegistryObject<AbstractSpell> FROST_THRUST_ARRAY = SPELLS.register(FrostThrustArraySpell.ID, FrostThrustArraySpell::new);
     public static final RegistryObject<AbstractSpell> SNOW_BURIAL = SPELLS.register(SnowBurialSpell.ID, SnowBurialSpell::new);
-    public static final RegistryObject<AbstractSpell> IRON_SPELL = SPELLS.register(IronSpellSpell.ID, IronSpellSpell::new);
-    public static final RegistryObject<AbstractSpell> MULTI_IRON_SPELL = SPELLS.register(MultiIronSpellSpell.ID, MultiIronSpellSpell::new);
+    public static final RegistryObject<AbstractSpell> IRON_SPELL = SPELLS.register(IronSpell.ID, IronSpell::new);
+    public static final RegistryObject<AbstractSpell> MULTI_IRON_SPELL = SPELLS.register(MultiIronSpell.ID, MultiIronSpell::new);
     public static final RegistryObject<AbstractSpell> SUMMON_WARDEN = SPELLS.register(SummonWardenSpell.ID, SummonWardenSpell::new);
 
     private SpellRegistry() {

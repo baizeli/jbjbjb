@@ -9,10 +9,10 @@ import miku.united_as_one.genesis.client.render.entity.meteor.MeteorProjectileRe
 import miku.united_as_one.genesis.client.render.entity.meteor.MeteorStarRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MeleeProjBaseRenderer;
 import miku.united_as_one.genesis.client.render.entity.spell.MithrilMeleeSlashRenderer;
-import miku.united_as_one.genesis.client.render.entity.spell.ThrownIronRenderer;
+import miku.united_as_one.genesis.client.render.entity.iron.ThrownIronRenderer;
 import miku.united_as_one.genesis.combat.meleeproj.MeleeProjBase;
 import miku.united_as_one.genesis.content.entity.effect.MithrilMeleeSlashEntity;
-import miku.united_as_one.genesis.content.entity.projectile.ThrownIron;
+import miku.united_as_one.genesis.content.entity.iron.ThrownIron;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorProjectileEntity;
 import miku.united_as_one.genesis.content.entity.meteor.MeteorStarEntity;
 import net.minecraft.client.Minecraft;
