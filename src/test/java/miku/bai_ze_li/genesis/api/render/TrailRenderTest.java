@@ -114,6 +114,21 @@ class TrailRenderTest {
     }
 
     @Test
+    void smoothDirectionsUseTheOriginalThresholdAndDoNotAliasScratchVectors() {
+        var zero = Vec3.ZERO;
+        var forward = new Vec3(1, 0, 0);
+        assertEquals(List.of(zero, zero), TrailHelp.calculateSmoothDirections(List.of(zero, new Vec3(0.00009, 0, 0))));
+        assertEquals(List.of(forward, forward), TrailHelp.calculateSmoothDirections(List.of(zero, new Vec3(0.0001, 0, 0))));
+        var corner = List.of(zero, forward, new Vec3(1, 1, 0), forward);
+        var expected = List.of(forward, new Vec3(1, 1, 0).normalize(), new Vec3(0, 1, 0), new Vec3(0, -1, 0));
+        assertEquals(expected, TrailHelp.calculateSmoothDirections(corner));
+        var axes = TrailHelp.calculatePerpendicularSets(List.of(forward, new Vec3(0, 1, 0)), 4);
+        assertEquals(new Vec3(0, 0, -1), axes.get(0)[0]);
+        assertEquals(new Vec3(0, 0, 1), axes.get(1)[0]);
+        assertEquals(1, axes.get(0)[2].y, 1.0E-12);
+    }
+
+    @Test
     void oldColorCallbacksAndNewOutputBuffersHaveIdenticalChannels() {
         var palette = List.of(0xFF0000, 0x00FF00, 0x0000FF);
         var old = TrailRenderStyle.builder(TEXTURE, (u, t, id) -> TrailHelp.interpolateGradientColor(u, palette)).build();

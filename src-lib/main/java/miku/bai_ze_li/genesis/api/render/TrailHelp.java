@@ -6,6 +6,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -44,12 +45,12 @@ public final class TrailHelp {
 
     public static List<Vec3[]> calculatePerpendicularSets(List<Vec3> directions, int planeCount) {
         List<Vec3[]> result = new ArrayList<>(directions.size());
+        Basis basis = new Basis();
         for (Vec3 direction : directions) {
             Vec3[] axes = new Vec3[planeCount];
-            Vec3 side = sideAxis(direction);
-            Vec3 up = direction.cross(side).normalize();
+            basis.set(direction.x, direction.y, direction.z);
             for (int plane = 0; plane < planeCount; plane++) {
-                axes[plane] = rotateAxis(side, up, plane * Math.PI / planeCount);
+                axes[plane] = basis.axis(plane * Math.PI / planeCount);
             }
             result.add(axes);
         }
@@ -59,44 +60,71 @@ public final class TrailHelp {
     // Group by draw order, without a direction list or a separate array per point.
     static Vec3[][] crossedAxes(List<Vec3> positions) {
         Vec3[][] axes = new Vec3[2][positions.size()];
+        Basis basis = new Basis();
         forEachDirection(positions, (direction, index) -> {
-            Vec3 side = sideAxis(direction);
-            Vec3 up = direction.cross(side).normalize();
-            axes[0][index] = rotateAxis(side, up, 0);
-            axes[1][index] = rotateAxis(side, up, Math.PI / 2);
+            basis.set(direction.x, direction.y, direction.z);
+            axes[0][index] = basis.axis(0);
+            axes[1][index] = basis.axis(Math.PI / 2);
         });
         return axes;
     }
 
-    private static Vec3 sideAxis(Vec3 direction) {
-        Vec3 reference = Math.abs(direction.y) > 0.99 ? RIGHT : UP;
-        return reference.cross(direction).normalize();
-    }
-
-    private static Vec3 rotateAxis(Vec3 side, Vec3 up, double angle) {
-        double cos = Math.cos(angle);
-        double sin = Math.sin(angle);
-        return new Vec3(side.x * cos + up.x * sin, side.y * cos + up.y * sin, side.z * cos + up.z * sin).normalize();
-    }
-
     public static List<Vec3> calculateSmoothDirections(List<Vec3> positions) {
         List<Vec3> directions = new ArrayList<>(positions.size());
-        forEachDirection(positions, (direction, index) -> directions.add(direction));
+        forEachDirection(positions, (v, index) -> directions.add(new Vec3(v.x, v.y, v.z)));
         return directions;
     }
 
-    private static void forEachDirection(List<Vec3> positions, ObjIntConsumer<Vec3> output) {
+    // Only immutable results escape. Scratch vectors belong to this draw, including nested render calls.
+    private static void forEachDirection(List<Vec3> positions, ObjIntConsumer<Vector3d> output) {
         int last = positions.size() - 1;
         if (last < 1) return;
-        Vec3 previous = positions.get(1).subtract(positions.get(0)).normalize();
-        output.accept(previous, 0);
-        for (int i = 1; i < last; i++) {
-            Vec3 next = positions.get(i + 1).subtract(positions.get(i)).normalize();
-            Vec3 sum = previous.add(next);
-            output.accept(sum.lengthSqr() < 0.001 ? previous : sum.normalize(), i);
-            previous = next;
+        Vector3d previous = new Vector3d();
+        Vector3d next = new Vector3d();
+        Vector3d sum = new Vector3d();
+        Vec3 from = positions.get(0);
+        for (int i = 0; i < last; i++) {
+            Vec3 to = positions.get(i + 1);
+            normalize(next.set(to.x - from.x, to.y - from.y, to.z - from.z));
+            if (i == 0) {
+                output.accept(next, i);
+            } else {
+                previous.add(next, sum);
+                output.accept(lengthSquared(sum) < 0.001 ? previous : normalize(sum), i);
+            }
+            previous.set(next);
+            from = to;
         }
         output.accept(previous, last);
+    }
+
+    private static double lengthSquared(Vector3d v) {
+        return v.x * v.x + v.y * v.y + v.z * v.z;
+    }
+
+    // Match Vec3.normalize exactly, including zero-length segments and component-wise division.
+    private static Vector3d normalize(Vector3d v) {
+        double length = Math.sqrt(lengthSquared(v));
+        return length < 1.0E-4 ? v.zero() : v.set(v.x / length, v.y / length, v.z / length);
+    }
+
+    private static final class Basis {
+        private final Vector3d side = new Vector3d();
+        private final Vector3d up = new Vector3d();
+        private final Vector3d result = new Vector3d();
+
+        void set(double x, double y, double z) {
+            Vec3 ref = Math.abs(y) > 0.99 ? RIGHT : UP;
+            normalize(side.set(ref.y * z - ref.z * y, ref.z * x - ref.x * z, ref.x * y - ref.y * x));
+            normalize(up.set(y * side.z - z * side.y, z * side.x - x * side.z, x * side.y - y * side.x));
+        }
+
+        Vec3 axis(double angle) {
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            normalize(result.set(side.x * cos + up.x * sin, side.y * cos + up.y * sin, side.z * cos + up.z * sin));
+            return new Vec3(result.x, result.y, result.z);
+        }
     }
 
     public static float[] interpolateGradientColor(float position, List<Integer> colors) {
