@@ -1,7 +1,6 @@
 package miku.united_as_one.genesis.client.curios;
 
 import miku.united_as_one.genesis.Genesis;
-import miku.united_as_one.genesis.compat.curios.GenesisCurios;
 import miku.united_as_one.genesis.content.item.curios.EternalRing;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -18,7 +17,7 @@ public final class EternalRingOverlay {
     @SubscribeEvent
     public static void onRenderGuiOverlay(RenderGuiOverlayEvent.Pre event) {
         if (!VanillaGuiOverlay.FROSTBITE.id().equals(event.getOverlay().id())) return;
-        if (GenesisCurios.has(Minecraft.getInstance().player, EternalRing::test)) {
+        if (EternalRing.equippedBy(Minecraft.getInstance().player)) {
             event.setCanceled(true);
         }
     }
