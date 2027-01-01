@@ -14,7 +14,7 @@ import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorPr
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorShockwaveEntity;
 import miku.united_as_one.genesis.content.entity.spell.celestial_source.MeteorStarEntity;
 import miku.united_as_one.genesis.content.entity.summon.warden.SummonedWardenEntity;
-import miku.united_as_one.genesis.content.entity.spell.fire.SummonedKeeperEntity;
+import miku.united_as_one.genesis.content.entity.summon.keeper.SummonedKeeperEntity;
 import miku.united_as_one.genesis.content.entity.spell.thunder.DeathLaserEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;

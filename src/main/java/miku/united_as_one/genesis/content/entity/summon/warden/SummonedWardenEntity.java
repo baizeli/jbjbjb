@@ -139,8 +139,7 @@ public final class SummonedWardenEntity extends Warden implements SummonedAlly {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        Entity attacker = source.getEntity();
-        return (attacker == null || attacker != getSummoner()) && super.hurt(source, amount);
+        return !isSummonAlly(source.getEntity()) && super.hurt(source, amount);
     }
 
     @Override

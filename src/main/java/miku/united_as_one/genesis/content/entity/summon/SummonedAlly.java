@@ -25,6 +25,13 @@ public interface SummonedAlly extends IMagicSummon, OwnableEntity {
         return owner == null ? null : owner.getUUID();
     }
 
+    default boolean isSummonAlly(@Nullable Entity attacker) {
+        if (attacker == null) return false;
+        Entity owner = getSummoner();
+        return owner != null && (attacker == owner
+                || attacker instanceof IMagicSummon summon && summon.getSummoner() == owner);
+    }
+
     /** The caller handles itself, its owner and species-specific exceptions first. */
     static boolean sharesSide(@Nullable Entity owner, Entity other) {
         if (other.getType() == EntityType.SLIME || other.getType() == EntityType.MAGMA_CUBE) return false;
